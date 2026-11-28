@@ -84,6 +84,15 @@ jobs:
               for name, a, end in [('worker', worker, addresses[i]), ('handler neighborhood', 0xc0154d00, 0xc015563c)]:
                   f.write(f'\n# {name}: 0x{a:x}..0x{end:x}\n'); f.flush()
                   subprocess.run([prefix+'-objdump','-D',f'--start-address=0x{a:x}',f'--stop-address=0x{end:x}',elf],stdout=f,check=True)
+          # Presence in kallsyms is not proof of an exported module ABI.
+          apis = ['__alloc_workqueue_key','alloc_workqueue','queue_work_on','flush_workqueue','destroy_workqueue','cancel_delayed_work_sync','mod_delayed_work_on','queue_delayed_work_on','mutex_lock','mutex_unlock','__mutex_init','kmalloc_caches','kmem_cache_alloc_trace','__kmalloc','kfree','i2c_master_send','misc_register','misc_deregister','fb_register_client','fb_unregister_client']
+          byname = {n:(a,t) for a,t,n in rows}
+          with (out/'workqueue.abi.txt').open('w') as f:
+              f.write('name | symbol | export marker | crc marker (address, NOT CRC value)\\n')
+              for n in apis:
+                  def describe(k):
+                      return ('%08x %s' % byname[k]) if k in byname else 'not recovered'
+                  f.write(f'{n} | {describe(n)} | {describe("__ksymtab_"+n)} | {describe("__crc_"+n)}\\n')
           if len(found)!=len(required):
               raise SystemExit('Missing or ambiguous handler symbols; inspect diagnostic artifacts')
           PY
