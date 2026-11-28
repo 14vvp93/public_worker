@@ -74,6 +74,16 @@ jobs:
                   subprocess.run([prefix+'-objdump','-D',f'--start-address=0x{a:x}',f'--stop-address=0x{end:x}',elf],stdout=f,check=True)
                   found.add(name)
           (out/'handler.coverage.txt').write_text('\n'.join(f'{n}: {"found" if n in found else "missing"}' for n in required)+'\n')
+          # Worker entry passed to kthread_create_on_node at 0xc01555c4.
+          worker = 0xc01552cc
+          i = bisect.bisect_right(addresses, worker)
+          if worker not in addresses or i == len(addresses) or addresses[i]-worker > 65536:
+              raise SystemExit('Unexpected worker symbol boundary')
+          (out/'worker.symbols.txt').write_text(''.join(f'{a:08x} {t} {n}\n' for a,t,n in rows if 0xc0154d00 <= a <= 0xc0155700 or n == 'handler_thread_init'))
+          with (out/'worker.disasm.S').open('w') as f:
+              for name, a, end in [('worker', worker, addresses[i]), ('handler neighborhood', 0xc0154d00, 0xc015563c)]:
+                  f.write(f'\n# {name}: 0x{a:x}..0x{end:x}\n'); f.flush()
+                  subprocess.run([prefix+'-objdump','-D',f'--start-address=0x{a:x}',f'--stop-address=0x{end:x}',elf],stdout=f,check=True)
           if len(found)!=len(required):
               raise SystemExit('Missing or ambiguous handler symbols; inspect diagnostic artifacts')
           PY
