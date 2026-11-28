@@ -1,0 +1,17 @@
+c0154ddc T handler_create
+c0154ef0 T post_event_arg_delayed
+c0155070 T post_event_delayed
+c01551b4 T remove_event
+c0155250 T handler_destroy
+c015551c T handler_thread_create
+c0155608 T handler_thread_destroy
+c0204f1c t remove_event_file_dir
+c0206210 T trace_remove_event_call
+c055b5b4 t event_callback
+c05add94 t usb5v_event_callback
+c08167a0 t mtk_rtc_irq_handler_thread.constprop.0
+c082e520 t event_callback
+c0832fc8 T dm_table_event_callback
+c08e3484 t snd_seq_ioctl_remove_events
+c08e921c T snd_seq_prioq_remove_events
+c0f0bd6c t handler_thread_init

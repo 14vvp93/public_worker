@@ -1,0 +1,2 @@
+rom/boot.img: Android bootimg, kernel (0x40008000), ramdisk (0x55000000), page size: 2048, cmdline (bootopt=64S3,32N2,32N2 buildvariant=user)
+/home/runner/work/_temp/kernel-audit/vmlinux.elf: ELF 32-bit LSB executable, ARM, version 1 (SYSV), statically linked, not stripped

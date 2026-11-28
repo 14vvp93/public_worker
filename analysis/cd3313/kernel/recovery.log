@@ -1,0 +1,57 @@
+[+] Unpacked Android_Bootimg header at offset 00000000 in 0.00278354 seconds (16 MiB to 6.72789 MiB)
+[+] Decompressed GZIP data at offset 000051e0 in 0.0948851 seconds (6.72789 MiB to 16.6328 MiB)
+[+] Kernel successfully decompressed in-memory (the offsets that follow will be given relative to the decompressed binary)
+[+] Version string: Linux version 4.9.117+ (publisher28@ubuntu128) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Thu Mar 26 17:29:53 CST 2026
+[+]   Other related strings containing the version number: [b'Linux version 4.9.117+ (publisher28@ubuntu128) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Thu Mar 26 17:29:53 CST 2026', b'4.9.117+ SMP preempt mod_unload modversions ARMv7 p2v8 ', b'4.9.117+', b'/lib/firmware/updates/4.9.117+', b'/lib/firmware/4.9.117+', b'4.9.117+']
+[+]   Architecture string: mod_unload modversions ARMv7 p2v8 
+[+] Guessed architecture: armle successfully in 0.21 seconds
+[+] Kernel found in database
+[+]   Read kernel source: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/?id=v4.9
+[+]   Download kernel: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/snapshot/v4.9.tar.gz
+[+]   Kernel release date: 2016-12-11
+[+]   Interesting files:
+[~]     - kernel/kallsyms.c: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/kernel/kallsyms.c?id=v4.9
+[~]     - scripts/kallsyms.c: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/scripts/kallsyms.c?id=v4.9
+[~]     - include/linux/elf.h: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/elf.h?id=v4.9
+[~]     - include/uapi/linux/elf-em.h: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/uapi/linux/elf-em.h?id=v4.9
+[~]     - include/uapi/linux/elf.h: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/uapi/linux/elf.h?id=v4.9
+[~]     - Documentation/Changes: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/Documentation/Changes?id=v4.9
+[+]   Architecture arm (EM_ARM) supports 32-bit, big-endian, little-endian
+[~]     - Documentation/arm/Booting: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/Documentation/arm/Booting?id=v4.9
+[~]     - arch/arm/boot/compressed/vmlinux.lds.S: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/boot/compressed/vmlinux.lds.S?id=v4.9
+[~]     - arch/arm/boot/compressed/head.S: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/boot/compressed/head.S?id=v4.9
+[~]     - arch/arm/boot/compressed/piggy.S: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/boot/compressed/piggy.S?id=v4.9
+[~]     - arch/arm/boot/compressed/Makefile: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/boot/compressed/Makefile?id=v4.9
+[~]     - arch/arm/kernel/vmlinux.lds.S: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/kernel/vmlinux.lds.S?id=v4.9
+[~]     - arch/arm/kernel/head.S: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/kernel/head.S?id=v4.9
+[~]     - arch/arm/kernel/Makefile: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/kernel/Makefile?id=v4.9
+[~]     - arch/arm/boot/Makefile: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/boot/Makefile?id=v4.9
+[~]     - arch/arm/include/asm/elf.h: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm/include/asm/elf.h?id=v4.9
+[+]   Architecture arm26 (EM_ARM) supports 32-bit, little-endian
+[+]   Architecture arm64 (EM_ARM) supports 64-bit, big-endian, little-endian
+[~]     - Documentation/arm64/booting.txt: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/Documentation/arm64/booting.txt?id=v4.9
+[~]     - arch/arm64/kernel/vmlinux.lds.S: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm64/kernel/vmlinux.lds.S?id=v4.9
+[~]     - arch/arm64/kernel/head.S: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm64/kernel/head.S?id=v4.9
+[~]     - arch/arm64/kernel/Makefile: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm64/kernel/Makefile?id=v4.9
+[~]     - arch/arm64/boot/Makefile: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm64/boot/Makefile?id=v4.9
+[~]     - arch/arm64/include/asm/elf.h: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/arm64/include/asm/elf.h?id=v4.9
+[+]   Suggested build environment: docker run -it debian/eol:jessie (Debian 8.0 "Jessie" released 2015-04-25)
+[+] Found kallsyms_token_table at file offset 0x00d4d680
+[+] Found kallsyms_token_index at file offset 0x00d4d9d0
+[+] Found kallsyms_markers at file offset 0x00d4d3f0
+[+] Found kallsyms_names at file offset 0x00ccff90 (41541 symbols)
+[+] Found kallsyms_num_syms at file offset 0x00ccff80
+[!] WARNING: Less than half (0%) of offsets are negative
+             You may want to re-run this utility, overriding the relative base
+[!] WARNING: More than half (100%) of offsets look like absolute addresses
+[!]          You may want to re-run this utility, overriding the relative base
+[+] Note: sometimes there is junk at the beginning of the kernel, and the load address is not the guessed
+          base address. You may need to play around with different load addresses to get everything
+          to line up. There may be some decent tables in the kernel with known patterns that could be
+          used to line things up heuristically, but this has not been explored this yet.
+[+] Negative offsets overall: 0 %
+[+] Null addresses overall: 0 %
+[+] Found kallsyms_offsets at file offset 0x00ca7650
+[+] Guessed the base address using the kallsyms_relative_base value (c0008000)
+[+] Reconstructing ELF with guessed base address (c0008000)
+[+] Successfully wrote the new ELF kernel to /home/runner/work/_temp/kernel-audit/vmlinux.elf
