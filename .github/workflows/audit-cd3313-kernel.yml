@@ -1,0 +1,98 @@
+name: CD3313 kernel handler audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths: ['.github/workflows/audit-cd3313-kernel.yml', 'rom/boot.img']
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils-arm-linux-gnueabi binutils-aarch64-linux-gnu
+          python3 -m venv "$RUNNER_TEMP/kernel-venv"
+          "$RUNNER_TEMP/kernel-venv/bin/pip" install 'git+https://github.com/marin-m/vmlinux-to-elf.git@300aa607c34a44701604e99827b9bd4aa3a65144'
+      - name: Recover kernel ELF and inspect handler API
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=analysis/cd3313/kernel
+          mkdir -p "$out" "$RUNNER_TEMP/kernel-audit"
+          elf="$RUNNER_TEMP/kernel-audit/vmlinux.elf"
+          sha256sum rom/boot.img > "$out/boot.sha256"
+          git hash-object rom/boot.img > "$out/boot.git-sha"
+          test "$(cat "$out/boot.git-sha")" = 57a41f792a59cca8563ca77cf88171c665a4b669
+          file rom/boot.img > "$out/boot.format.txt"
+          "$RUNNER_TEMP/kernel-venv/bin/vmlinux-to-elf" rom/boot.img "$elf" 2>&1 | tee "$out/recovery.log"
+          readelf -hSWl "$elf" > "$out/kernel.elf.txt"
+          file "$elf" >> "$out/boot.format.txt"
+          strings -a "$elf" | grep -m 5 '^Linux version ' > "$out/kernel.version.txt" || true
+          case "$(readelf -h "$elf" | sed -n 's/.*Machine: *//p')" in
+            ARM) prefix=arm-linux-gnueabi ;;
+            AArch64) prefix=aarch64-linux-gnu ;;
+            *) echo "Unexpected kernel architecture" >&2; exit 1 ;;
+          esac
+          "$prefix-nm" -n --defined-only "$elf" > "$RUNNER_TEMP/kernel-audit/kernel.symbols.txt"
+          python3 - "$elf" "$prefix" "$out" "$RUNNER_TEMP/kernel-audit/kernel.symbols.txt" <<'PY'
+          import pathlib, subprocess, sys, bisect, re
+          elf, prefix, out, symbols = sys.argv[1:]
+          out = pathlib.Path(out)
+          rows = []
+          for line in pathlib.Path(symbols).read_text().splitlines():
+              m = re.match(r'^([0-9a-fA-F]+)\s+(\S)\s+(.+)$', line)
+              if m:
+                  rows.append((int(m[1],16),m[2],m[3]))
+          addresses = sorted({a for a,t,n in rows if t.lower() == 't'})
+          required = ['handler_thread_create','handler_thread_destroy','handler_create','handler_destroy','post_event_delayed','remove_event']
+          related = re.compile(r'handler_thread|handler_(create|destroy)|post_event|remove_event|event_callback|__crc_(handler|post_event|remove_event)')
+          (out/'handler.symbols.txt').write_text(''.join(f'{a:08x} {t} {n}\n' for a,t,n in rows if related.search(n)))
+          found = set()
+          with (out/'handler.disasm.S').open('w') as f:
+              for name in required:
+                  matches = [(a,t,n) for a,t,n in rows if n==name and t.lower()=='t']
+                  if len(matches)!=1:
+                      f.write(f'\n# MISSING OR AMBIGUOUS: {name}: {matches}\n')
+                      continue
+                  a,t,n = matches[0]
+                  i = bisect.bisect_right(addresses,a)
+                  if i==len(addresses) or addresses[i]-a>65536:
+                      f.write(f'\n# INVALID FUNCTION BOUND: {name}\n')
+                      continue
+                  end = addresses[i]
+                  f.write(f'\n# {name}: 0x{a:x}..0x{end:x} (next text symbol; inferred)\n')
+                  f.flush()
+                  subprocess.run([prefix+'-objdump','-D',f'--start-address=0x{a:x}',f'--stop-address=0x{end:x}',elf],stdout=f,check=True)
+                  found.add(name)
+          (out/'handler.coverage.txt').write_text('\n'.join(f'{n}: {"found" if n in found else "missing"}' for n in required)+'\n')
+          if len(found)!=len(required):
+              raise SystemExit('Missing or ambiguous handler symbols; inspect diagnostic artifacts')
+          PY
+      - name: Upload diagnostic artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cd3313-kernel-handler-audit
+          path: |
+            analysis/cd3313/kernel/
+            ${{ runner.temp }}/kernel-audit/
+          if-no-files-found: warn
+      - name: Save targeted analysis on audit branch
+        if: success() && github.ref_name == 'cd3313/kernel-handler-audit'
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- analysis/cd3313/kernel
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Recover kernel handler API disassembly from boot.img'
+          git push origin HEAD:cd3313/kernel-handler-audit
