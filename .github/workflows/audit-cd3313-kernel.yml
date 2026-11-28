@@ -9,12 +9,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: cd3313-kernel-handler-audit-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install tools
         run: |
           set -euo pipefail
@@ -114,4 +120,5 @@ jobs:
           git add -- analysis/cd3313/kernel
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Recover kernel handler API disassembly from boot.img'
+          git pull --rebase origin cd3313/kernel-handler-audit
           git push origin HEAD:cd3313/kernel-handler-audit
