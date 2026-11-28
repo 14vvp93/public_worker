@@ -1,10 +1,10 @@
-[+] Unpacked Android_Bootimg header at offset 00000000 in 0.00293922 seconds (16 MiB to 6.72789 MiB)
-[+] Decompressed GZIP data at offset 000051e0 in 0.0957127 seconds (6.72789 MiB to 16.6328 MiB)
+[+] Unpacked Android_Bootimg header at offset 00000000 in 0.00239658 seconds (16 MiB to 6.72789 MiB)
+[+] Decompressed GZIP data at offset 000051e0 in 0.0888333 seconds (6.72789 MiB to 16.6328 MiB)
 [+] Kernel successfully decompressed in-memory (the offsets that follow will be given relative to the decompressed binary)
 [+] Version string: Linux version 4.9.117+ (publisher28@ubuntu128) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Thu Mar 26 17:29:53 CST 2026
 [+]   Other related strings containing the version number: [b'Linux version 4.9.117+ (publisher28@ubuntu128) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Thu Mar 26 17:29:53 CST 2026', b'4.9.117+ SMP preempt mod_unload modversions ARMv7 p2v8 ', b'4.9.117+', b'/lib/firmware/updates/4.9.117+', b'/lib/firmware/4.9.117+', b'4.9.117+']
 [+]   Architecture string: mod_unload modversions ARMv7 p2v8 
-[+] Guessed architecture: armle successfully in 0.22 seconds
+[+] Guessed architecture: armle successfully in 0.17 seconds
 [+] Kernel found in database
 [+]   Read kernel source: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/?id=v4.9
 [+]   Download kernel: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/snapshot/v4.9.tar.gz
