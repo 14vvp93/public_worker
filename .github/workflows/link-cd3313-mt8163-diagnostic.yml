@@ -103,6 +103,9 @@ jobs:
           # Adapt the inline API for compilation only; this is not a semantic backport.
           edit("include/linux/pipe_fs_i.h", "\treturn buf->ops->get(pipe, buf);",
                "\tbuf->ops->get(pipe, buf);\n\treturn true;")
+          # Candidate-specific vermagic deliberately drops the local release suffix.
+          # Restore the standard kernel release macro; keep loader verification strict.
+          edit("include/linux/vermagic.h", 'UTS_RELEASE_MOD " "', 'UTS_RELEASE " "')
           PY
           git -C "$k" diff -- include/linux > "$RUNNER_TEMP/p2-mt8163-link-report/diagnostic-header.diff"
           "$k/scripts/config" --file "$k/.config" -d MTK_LOCK_DEBUG -d CMA_DEBUG -d ANDROID_LOW_MEMORY_KILLER
