@@ -43,7 +43,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: cd3313-stock-kernel-imports
+          name: cd3313-stock-kernel-dependencies
           path: ${{ runner.temp }}/stock-dependencies/
           if-no-files-found: error
       - name: Publish bounded evidence on audit branch
@@ -59,7 +59,7 @@ jobs:
             git fetch origin cd3313/kernel-handler-audit
             git reset --hard FETCH_HEAD
             mkdir -p "$dest"
-            for f in boot.sha256 dependency-coverage.tsv controller-symbols.tsv dependencies.disasm.S exception-summary.json usercopy-exceptions.tsv summary.json; do
+            for f in boot.sha256 dependency-coverage.tsv controller-symbols.tsv dependencies.disasm.S exception-summary.json usercopy-exceptions.tsv usercopy-fixups.disasm.S summary.json; do
               if [ -f "$src/$f" ]; then cp "$src/$f" "$dest/$f"; else rm -f "$dest/$f"; fi
             done
             printf '%s\n' "$GITHUB_RUN_ID" > "$dest/run-id.txt"

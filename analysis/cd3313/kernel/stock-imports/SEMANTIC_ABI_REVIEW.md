@@ -178,3 +178,45 @@ No driver, kernel or sound table changes were made in this stage.
 ## Stage 4 — controller and transitive dependency extraction
 
 Stock CONFIG_I2C_MT65XX=y, CONFIG_I2C_MTK disabled. Pinned candidate drivers/i2c/busses/i2c-mt65xx.c uses DMA, timeout=2*HZ, retries=1, returns -ENXIO on ACK error and -ETIMEDOUT on timeout; both reset controller. Candidate evidence only; stock machine code must confirm. CD3313 retries timeout three times, potentially about six seconds for a single register if candidate timing applies. -ENXIO is not retried. Do not change shared adapter settings. New isolated workflow collects bounded disassembly and symbol coverage for I2C controller, workqueue, mutex, notifier, module loader and usercopy dependencies. Exception table requires recovered start/stop symbols; missing bounds are explicitly reported. Results pending. No deployment approval or driver changes.
+
+## Stage 4 results — stock controller timing and loader
+
+Run 46285575841 succeeded: 34 unique target addresses extracted, 8 names
+missing/ambiguous (including mtk_i2c_do_transfer, plausibly inlined in the
+large mtk_i2c_transfer function, not independently established).
+The stock controller differs materially from the pinned candidate:
+
+- Probe c081e934..c081e978 sets retries=1 at adapter+56 and timeout=600
+  at adapter+52 (2*HZ). Stock CONFIG_HZ=300.
+- Actual transfer c081de88..c081de94 calls wait_for_completion_timeout
+  with literal r1=180 ticks, nominal 600 ms, NOT the adapter timeout.
+  Candidate uses i2c->adap.timeout. This is a confirmed difference.
+- c081df6c..c081df70 and c081e36c..c081e38c: zero completion result
+  causes -ETIMEDOUT (-110) and controller reset/clock disable.
+- c081df80..c081df88 and c081e6f8..c081e70c: status mask 0x6
+  triggers -ENXIO (-6) and reset/clock disable.
+- CD3313 retries timeout up to 3 sends, nominal wait portion up to 1.8 s
+  plus scheduling, allocation, clock, reset, bus locking and retry delays.
+  Not a strict upper bound. Previous 6 s estimate applied only to candidate
+  controller. No shared adapter settings should be modified. No retry policy
+  change yet; review failure replay and lock hold times first.
+
+Loader: check_version c01cfaa0..c01cfb70 uses 64-byte version entries,
+name at +4 and CRC at +0; CRC mismatch returns false. resolve_symbol
+c01d0468..c01d0570 maps this to ERR_PTR(-EINVAL). Stock config has
+MODVERSIONS and MODULE_UNLOAD enabled, FORCE_LOAD and ARM_MODULE_PLTS
+disabled. apply_relocate c010e1bc..c010e4f4 dispatch table at c010e24c
+confirms P3 relocation types 0,2,28,29,42,43,44 have non-rejection
+handlers; ARM CALL/JUMP24 branch range is limited to roughly +/-32 MiB.
+Actual load address and final relocation range are not established by ELF
+preflight. Existing ELF preflight reports all 45 CRCs and module section
+size 512 matching, with release_ready=false.
+
+Usercopy exception symbols omitted from kallsyms. Direct stock
+search_exception_tables c014e1dc..c014e210 loads first=0xc0ea8000 and
+last=0xc0ea8e30 (inclusive); search_extable c049e71c..c049e760 confirms
+8-byte entries and inclusive last. Expected exclusive end 0xc0ea8e38.
+Updated extraction verifies the call instruction bytes against the pinned
+boot ELF, decodes bounds and validates every pair before emitting usercopy
+entries and bounded fixup windows. Actual pair validation pending next
+workflow. No driver binary or source change.

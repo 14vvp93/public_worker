@@ -66,38 +66,70 @@ with (out/"dependency-coverage.tsv").open("w") as f:
         f.write("\t".join(row)+"\n")
 
 # ARM 4.9 exception records are absolute instruction/fixup address pairs.
-# KALLSYMS_ALL=n may omit boundaries; no scanning-based guesses here.
 def unique(name):
     a={a for a,k in symbols[name]}
     return next(iter(a)) if len(a)==1 else None
 
+raw=elf.read_bytes()
+assert raw[:6]==b"\x7fELF\x01\x01"
+shoff,=struct.unpack_from("<I",raw,32)
+entsize,count,namesidx=struct.unpack_from("<HHH",raw,46)
+assert entsize==40 and count>namesidx
+sections=[struct.unpack_from("<10I",raw,shoff+i*entsize) for i in range(count)]
+st=sections[namesidx]
+names=raw[st[4]:st[4]+st[5]]
+kernel=next(s for s in sections if names[s[0]:].split(b"\0",1)[0]==b".kernel")
+va,off,size=kernel[3:6]
+
+def word(address):
+    assert va<=address<=va+size-4 and address%4==0
+    return struct.unpack_from("<I",raw,off+address-va)[0]
+
+def imm16(op):
+    return ((op>>4)&0xf000)|(op&0xfff)
+
 start,end=unique("__start___ex_table"),unique("__stop___ex_table")
+source="recovered kallsyms"
+# Stock search_exception_tables passes r0=start, r1=last record,
+# r2=fault PC to search_extable. Verify the actual instruction bytes before
+# decoding the MOVW/MOVT and PC-relative LDR, not a guessed data range.
+fn=unique("search_exception_tables")
+if (start is None or end is None) and fn==0xc014e1dc:
+    signature={8:0xe3080000,12:0xe1a02004,16:0xe34c00ea,
+               20:0xe59f1014,24:0xeb0d4148}
+    if all(word(fn+k)==v for k,v in signature.items()):
+        first=imm16(word(fn+8))|(imm16(word(fn+16))<<16)
+        last=word(fn+20+8+(word(fn+20)&0xfff))
+        start,end=first,last+8
+        source="verified search_exception_tables call operands; inclusive last + 8"
 ex={"status":"BOUNDARIES_UNAVAILABLE","start":start,"end":end,
-    "source":"recovered kallsyms","usercopy_entries":0}
+    "source":source,"usercopy_entries":0}
 if start is not None and end is not None:
-    raw=elf.read_bytes()
-    assert raw[:6]==b"\x7fELF\x01\x01"
-    shoff,=struct.unpack_from("<I",raw,32)
-    entsize,count,namesidx=struct.unpack_from("<HHH",raw,46)
-    assert entsize==40 and count>namesidx
-    sections=[struct.unpack_from("<10I",raw,shoff+i*entsize) for i in range(count)]
-    st=sections[namesidx]
-    names=raw[st[4]:st[4]+st[5]]
-    kernel=next(s for s in sections if names[s[0]:].split(b"\0",1)[0]==b".kernel")
-    va,off,size=kernel[3:6]
     if va<=start<end<=va+size and (end-start)%8==0:
         pairs=list(struct.iter_unpack("<II",raw[off+start-va:off+end-va]))
         valid=all(va<=a<va+size and va<=b<va+size and a%4==0 and b%4==0 for a,b in pairs)
-        ex.update(status="ABSOLUTE_PAIRS_VALIDATED" if valid else "PAIR_VALIDATION_FAILED",entries=len(pairs))
+        ex.update(status="ABSOLUTE_PAIRS_VALIDATED" if valid else "PAIR_VALIDATION_FAILED",
+                  entries=len(pairs),sorted_on_disk=all(a[0]<=b[0] for a,b in zip(pairs,pairs[1:])))
         if valid:
             ranges=[(0xc049b144,0xc049b4e0,"arm_copy_from_user"),(0xc049b550,0xc049b914,"arm_copy_to_user")]
+            targets=set()
+            counts=collections.Counter()
             with (out/"usercopy-exceptions.tsv").open("w") as f:
                 f.write("symbol\tinstruction\tfixup\n")
                 for a,b in pairs:
                     for lo,hi,name in ranges:
                         if lo<=a<hi:
                             f.write(f"{name}\t{a:08x}\t{b:08x}\n")
-                            ex["usercopy_entries"]+=1
+                            counts[name]+=1
+                            targets.add(b)
+            ex["usercopy_entries"]=sum(counts.values())
+            ex["usercopy_by_symbol"]=dict(counts)
+            with (out/"usercopy-fixups.disasm.S").open("w") as f:
+                for address in sorted(targets):
+                    f.write(f"\n# Fixup entry {address:08x}; bounded 32-byte window, not inferred function\n")
+                    f.flush()
+                    subprocess.run(["arm-linux-gnueabi-objdump","-D","-j",".kernel",
+                        f"--start-address=0x{address:x}",f"--stop-address=0x{min(address+32,va+size):x}",str(elf)],stdout=f,check=True)
     else:
         ex["status"]="INVALID_BOUNDARIES"
 (out/"exception-summary.json").write_text(json.dumps(ex,indent=2)+"\n")
