@@ -1,0 +1,7 @@
+[/home/runner/work/_temp/audio-audit/input/HEQ.apk]
+  End-of-central-directory signature not found.  Either this file is not
+  a zipfile, or it constitutes one disk of a multi-part archive.  In the
+  latter case the central directory and zipfile comment will be found on
+  the last disk(s) of this archive.
+zipinfo:  cannot find zipfile directory in one of /home/runner/work/_temp/audio-audit/input/HEQ.apk or
+          /home/runner/work/_temp/audio-audit/input/HEQ.apk.zip, and cannot find /home/runner/work/_temp/audio-audit/input/HEQ.apk.ZIP, period.

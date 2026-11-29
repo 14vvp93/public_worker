@@ -1,0 +1,6 @@
+  2fed5 _ZN7android37register_android_server_ExtAudioMuxerEP7_JNIEnv
+ 4b8e4f android/sourceservice/ExtAudioMuxer
+ 4b8e82 SendCmdAudioMux
+ 4b8ebf ExtAudioMuxer
+ 4b8ecd ExtAudioMuxer chip [%d] : [%s]
+ 4b8efb /dev/audiomux

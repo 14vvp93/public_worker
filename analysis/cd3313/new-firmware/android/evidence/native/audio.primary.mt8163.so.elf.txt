@@ -1,0 +1,81 @@
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Shared object file)
+  Machine:                           ARM
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          1670772 (bytes into file)
+  Flags:                             0x5000200, Version5 EABI, soft-float ABI
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         8
+  Size of section headers:           40 (bytes)
+  Number of section headers:         27
+  Section header string table index: 26
+
+Dynamic section at offset 0x18f790 contains 58 entries:
+  Tag        Type                         Name/Value
+ 0x00000003 (PLTGOT)                     0x192e50
+ 0x00000002 (PLTRELSZ)                   17224 (bytes)
+ 0x00000017 (JMPREL)                     0x4397c
+ 0x00000014 (PLTREL)                     REL
+ 0x6000000f (Operating System specific: 6000000f)        0x40d84
+ 0x60000010 (Operating System specific: 60000010)        0x2bf8
+ 0x00000013 (RELENT)                     8 (bytes)
+ 0x6ffffffa (RELCOUNT)                   833
+ 0x00000006 (SYMTAB)                     0x216c
+ 0x0000000b (SYMENT)                     16 (bytes)
+ 0x00000005 (STRTAB)                     0xed3c
+ 0x0000000a (STRSZ)                      176257 (bytes)
+ 0x6ffffef5 (GNU_HASH)                   0x39dc0
+ 0x00000001 (NEEDED)                     Shared library: [libhidlbase.so]
+ 0x00000001 (NEEDED)                     Shared library: [libhidltransport.so]
+ 0x00000001 (NEEDED)                     Shared library: [libhwbinder.so]
+ 0x00000001 (NEEDED)                     Shared library: [android.hardware.power@1.0.so]
+ 0x00000001 (NEEDED)                     Shared library: [vendor.mediatek.hardware.power@2.0.so]
+ 0x00000001 (NEEDED)                     Shared library: [libcutils.so]
+ 0x00000001 (NEEDED)                     Shared library: [libutils.so]
+ 0x00000001 (NEEDED)                     Shared library: [libalsautils.so]
+ 0x00000001 (NEEDED)                     Shared library: [libbinder.so]
+ 0x00000001 (NEEDED)                     Shared library: [libhardware_legacy.so]
+ 0x00000001 (NEEDED)                     Shared library: [libhardware.so]
+ 0x00000001 (NEEDED)                     Shared library: [libblisrc_vendor.so]
+ 0x00000001 (NEEDED)                     Shared library: [libnvram.so]
+ 0x00000001 (NEEDED)                     Shared library: [libaudiosetting.so]
+ 0x00000001 (NEEDED)                     Shared library: [libcvsd_mtk.so]
+ 0x00000001 (NEEDED)                     Shared library: [libmsbc_mtk.so]
+ 0x00000001 (NEEDED)                     Shared library: [libaudioutils.so]
+ 0x00000001 (NEEDED)                     Shared library: [libaudiocomponentengine_vendor.so]
+ 0x00000001 (NEEDED)                     Shared library: [libtinyalsa.so]
+ 0x00000001 (NEEDED)                     Shared library: [libtinycompress.so]
+ 0x00000001 (NEEDED)                     Shared library: [libaudiodcrflt_vendor.so]
+ 0x00000001 (NEEDED)                     Shared library: [libtinyxml.so]
+ 0x00000001 (NEEDED)                     Shared library: [libaudiotoolkit_vendor.so]
+ 0x00000001 (NEEDED)                     Shared library: [liblog.so]
+ 0x00000001 (NEEDED)                     Shared library: [libspeech_enh_lib.so]
+ 0x00000001 (NEEDED)                     Shared library: [libladder.so]
+ 0x00000001 (NEEDED)                     Shared library: [libaedv.so]
+ 0x00000001 (NEEDED)                     Shared library: [libbluetooth_mtk_pure.so]
+ 0x00000001 (NEEDED)                     Shared library: [libc++.so]
+ 0x00000001 (NEEDED)                     Shared library: [libc.so]
+ 0x00000001 (NEEDED)                     Shared library: [libm.so]
+ 0x00000001 (NEEDED)                     Shared library: [libdl.so]
+ 0x0000000e (SONAME)                     Library soname: [audio.primary.mt8163.so]
+ 0x0000001a (FINI_ARRAY)                 0x18fca0
+ 0x0000001c (FINI_ARRAYSZ)               4 (bytes)
+ 0x00000019 (INIT_ARRAY)                 0x1926ac
+ 0x0000001b (INIT_ARRAYSZ)               228 (bytes)
+ 0x0000001e (FLAGS)                      BIND_NOW
+ 0x6ffffffb (FLAGS_1)                    Flags: NOW
+ 0x6ffffff0 (VERSYM)                     0x3f37c
+ 0x6ffffffc (VERDEF)                     0x40cf8
+ 0x6ffffffd (VERDEFNUM)                  1
+ 0x6ffffffe (VERNEED)                    0x40d14
+ 0x6fffffff (VERNEEDNUM)                 3
+ 0x00000000 (NULL)                       0x0

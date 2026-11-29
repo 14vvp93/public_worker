@@ -1,0 +1,116 @@
+   e603 _ZN7android32AudioALSAHardwareResourceManager21setHWGain2DigitalGainEj
+   ea64 mixer_ctl_get_enum_string
+   ea7e mixer_ctl_get_num_values
+   ea97 mixer_ctl_get_type
+   eaaa mixer_ctl_get_value
+   eabe mixer_ctl_set_enum_by_string
+   eadb mixer_ctl_set_value
+   f701 _ZN7android22AudioALSAStreamManager14setVolumeIndexEiii
+   f86d _ZN7android22AudioALSAStreamManager15setMasterVolumeEfj
+   feae _ZN7android22AudioALSAStreamManager20GetBesLoudnessStatusEv
+   ff26 _ZN7android22AudioALSAStreamManager20SetBesLoudnessStatusEb
+  106e6 _ZN7android22AudioALSAStreamManager29SetBesLoudnessControlCallbackEPK36_BESLOUDNESS_CONTROL_CALLBACK_STRUCT
+  1122c _ZN7android37PROPERTY_KEY_BESLOUDNESS_SWITCH_STATEE
+  12529 _ZN7android14AudioParameter10keyRoutingE
+  12552 _ZN7android14AudioParameter15keySamplingRateE
+  12580 _ZN7android14AudioParameter25keyStreamSupportedFormatsE
+  125b8 _ZN7android14AudioParameter3addERKNS_7String8ES3_
+  125ea _ZN7android14AudioParameter6removeERKNS_7String8E
+  1261c _ZN7android14AudioParameter9keyFormatE
+  12643 _ZN7android14AudioParameterC1ERKNS_7String8E
+  12670 _ZN7android14AudioParameterD1Ev
+  12cbe _ZN7android18AudioALSAStreamOut9setVolumeEff
+  13189 _ZNK7android14AudioParameter12toStringImplEb
+  131b6 _ZNK7android14AudioParameter3getERKNS_7String8ERS1_
+  131ea _ZNK7android14AudioParameter6getIntERKNS_7String8ERi
+  13399 _ZTVN7android14AudioParameterE
+  13a2d _ZN7android25AudioALSAVolumeController14SetSpeakerGainEi
+  13aa0 _ZN7android25AudioALSAVolumeController14SetVolumeRangeEjiii
+  13cf4 _ZN7android25AudioALSAVolumeController15setMasterVolumeEf12audio_mode_tj
+  13d3d _ZN7android25AudioALSAVolumeController15setMasterVolumeEv
+  1423a _ZN7android25AudioALSAVolumeController20MappingToDigitalGainEh
+  14865 _ZN7android14AudioParameter6addIntERKNS_7String8Ei
+  168da _ZN7android18AudioHfpProcessing17SetMICDigitalGainEil
+  16bc3 _ZN7android20AudioHfpULTaskSource19getSwMicDigitalGainEv
+  18b2c _ZN7android23AudioHfpDLEchoRefSource19getSwMicDigitalGainEv
+  194c5 _ZN7android14AudioParameter14keyInputSourceE
+  1f7e8 _ZN7android8SPELayer17GetMICDigitalGainENS_8SPE_MODEE
+  1f848 _ZN7android8SPELayer17SetMICDigitalGainENS_8SPE_MODEEi
+  20ffa _ZN7android17AudioALSAHardware15setMasterVolumeEf
+  2182a _ZN7android17AudioALSAHardware31onAudioParameterChangedCallbackEPKc
+  2186e _ZN7android17AudioALSAHardware32setAudioParameterChangedCallbackEPFiPKcPvES3_
+  218bc _ZN7android17AudioALSAHardware34clearAudioParameterChangedCallbackEPv
+  21fcb _ZNK7android14AudioParameter8getFloatERKNS_7String8ERf
+  22002 _ZNK7android6VectorIPNS_33AudioParameterChangedHidlCallbackEE10do_destroyEPvj
+  22050 _ZNK7android6VectorIPNS_33AudioParameterChangedHidlCallbackEE12do_constructEPvj
+  220a0 _ZNK7android6VectorIPNS_33AudioParameterChangedHidlCallbackEE15do_move_forwardEPvPKvj
+  220f6 _ZNK7android6VectorIPNS_33AudioParameterChangedHidlCallbackEE16do_move_backwardEPvPKvj
+  2214d _ZNK7android6VectorIPNS_33AudioParameterChangedHidlCallbackEE7do_copyEPvPKvj
+  2219a _ZNK7android6VectorIPNS_33AudioParameterChangedHidlCallbackEE8do_splatEPvPKvj
+  2226e _ZTVN7android6VectorIPNS_33AudioParameterChangedHidlCallbackEEE
+  29990 mixer_ctl_get_array
+  29ce5 _ZN7android28AudioALSADeviceConfigManager11setMixerCtlENS_7String8ES1_
+  29d6b _ZN7android28AudioALSADeviceConfigManager15setMixerByteCtlEP9mixer_ctlPPcj
+  29df6 _ZN7android28AudioALSADeviceConfigManager16setMixerCtlValueENS_7String8ES1_
+  2a3fc mixer_ctl_set_array
+  3360b _ZN7android33AudioALSAPlaybackHandlerHfpClient9setVolumeEj
+  33e30 _ZN7android14AudioParameter11keyChannelsE
+  33e5a _ZN7android14AudioParameter11keyHwAvSyncE
+  33e84 _ZN7android14AudioParameter12keyProgramIdE
+  33eaf _ZN7android14AudioParameter13keyFrameCountE
+  33edb _ZN7android14AudioParameter13keyMonoOutputE
+  33f07 _ZN7android14AudioParameter14keyScreenStateE
+  33f34 _ZN7android14AudioParameter15keyReconfigA2dpE
+  33f62 _ZN7android14AudioParameter16keyStreamConnectE
+  33f91 _ZN7android14AudioParameter17keyPresentationIdE
+  33fc1 _ZN7android14AudioParameter17keyStreamHwAvSyncE
+  33ff1 _ZN7android14AudioParameter18valueListSeparatorE
+  34022 _ZN7android14AudioParameter19keyStreamDisconnectE
+  34054 _ZN7android14AudioParameter24keyReconfigA2dpSupportedE
+  3408b _ZN7android14AudioParameter26keyStreamSupportedChannelsE
+  340c4 _ZN7android14AudioParameter31keyStreamSupportedSamplingRatesE
+  34102 _ZN7android14AudioParameter6addKeyERKNS_7String8E
+  34134 _ZN7android14AudioParameter7valueOnE
+  34159 _ZN7android14AudioParameter8addFloatERKNS_7String8Ef
+  3418e _ZN7android14AudioParameter8valueOffE
+  341b4 _ZN7android14AudioParameter9keyBtNrecE
+  341db _ZN7android14AudioParameterC2ERKNS_7String8E
+  34208 _ZN7android14AudioParameterD0Ev
+  34228 _ZN7android14AudioParameterD2Ev
+  34248 _ZNK7android14AudioParameter5getAtEjRNS_7String8E
+  3427a _ZNK7android14AudioParameter5getAtEjRNS_7String8ES2_
+ 154b1c setHWGain2DigitalGain
+ 15553a persist.vendor.audiohal.besloudness_state
+ 1556e4 firstboot %d mBesLoudnessStatus %d
+ 155fc3 setMasterVolume
+ 1569e3 mBesLoudnessStatus() flag %d
+ 156a00 AUD_ASSERT(mBesLoudnessControlCallback != __null) fail: "vendor/mediatek/proprietary/hardware/audio/mt8163/aud_drv/AudioALSAStreamManager.cpp", %uL
+ 156c6d setVolumeIndex
+ 1580bc SetVolumeRange mode >= Num_of_Audio_gain
+ 1580e5 SetVolumeRange mode=%d, MaxVolume=%d, MinVolume=%d VolumeRange = %d
+ 1584e5 SetRealLSpeakerGain = %d
+ 1584fe Error: SetSpeakerGain invalid value
+ 1588d6 setMasterVolume with device = 0x%x
+ 1588f9 AudioALSAVolumeController setMasterVolume with dual mode
+ 15a941 SetMICDigitalGain
+ 15c446 libaudio_param_parser-vnd.so
+ 15c7f1 audioTypeSaveAudioParamXml
+ 15d183 /vendor/lib/libaudiocompensationfilter_vendor.so
+ 15d1b4 /system/lib/libaudiocompensationfilter.so
+ 162b1a GetMICDigitalGain
+ 166664 SetBesLoudnessStatus
+ 166679 GetBesLoudnessStatus
+ 166a9b MTK_BESLOUDNESS_SUPPORT
+ 166b17 MTK_BESLOUDNESS_RUN_WITH_HAL
+ 166b34 MTK_BESLOUDNESS_MUSIC_PARAM
+ 166b50 MTK_BESLOUDNESS_RINGTONE_PARAM
+ 167861 AUD_ASSERT(len == sizeof(AUDIO_PARAM_MED_STRUCT)) fail: "vendor/mediatek/proprietary/hardware/audio/mt8163/../common/V3/aud_drv/AudioALSAHardware.cpp", %uL
+ 1685e5 mAudioParameterChangedHidlCallbackListLock
+ 168610 setAudioParameterChangedCallback
+ 168749 clearAudioParameterChangedCallback
+ 1687cc onAudioParameterChangedCallback
+ 172e48 setMixerCtlValue
+ 172ecd %s(), Error: Unsupport mixer ctl type %d, cltName = %s, cltValue = %s
+ 172f13 setMixerCtl
+ 18180b SetVolumeVer1ParamToNV
+ 182f40 AudioParameter

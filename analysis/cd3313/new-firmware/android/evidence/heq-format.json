@@ -1,0 +1,59 @@
+{
+  "size": 68640768,
+  "file": "Java archive data (JAR)",
+  "head_hex": "504b03040a00000800000000213a20335a7c06000000060000002b000b004d4554412d494e462f616e64726f6964782e61637469766974795f61637469766974",
+  "tail_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "zip_valid": false,
+  "signatures": {
+    "zip_local": {
+      "first": 0,
+      "last": 68625218,
+      "count": 5596
+    },
+    "zip_central": {
+      "first": -1,
+      "last": -1,
+      "count": 0
+    },
+    "zip_end": {
+      "first": -1,
+      "last": -1,
+      "count": 0
+    },
+    "dex": {
+      "first": -1,
+      "last": -1,
+      "count": 0
+    },
+    "cdex": {
+      "first": -1,
+      "last": -1,
+      "count": 0
+    },
+    "elf": {
+      "first": -1,
+      "last": -1,
+      "count": 0
+    },
+    "android_sparse": {
+      "first": -1,
+      "last": -1,
+      "count": 0
+    },
+    "gzip": {
+      "first": 3373263,
+      "last": 3373263,
+      "count": 1
+    },
+    "7zip": {
+      "first": -1,
+      "last": -1,
+      "count": 0
+    },
+    "apk_signing": {
+      "first": -1,
+      "last": -1,
+      "count": 0
+    }
+  }
+}

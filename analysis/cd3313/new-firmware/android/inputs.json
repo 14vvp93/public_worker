@@ -1,0 +1,93 @@
+[
+  {
+    "name": "HEQ.apk",
+    "path": "/MT8163_China_Firmware/system/app/HEQ/HEQ.apk",
+    "size": 68640768,
+    "content_hash": "9200772b19b80a50c1f28bef5244286a25755828ddd509b5c6d3ec7350dd471a",
+    "sha256": "3709241c82788ac601601b35ae5297a16f37d71c515ebd48d9fbbf8b06f1ea2c"
+  },
+  {
+    "name": "boot-carservices.vdex",
+    "path": "/MT8163_China_Firmware/system/framework/boot-carservices.vdex",
+    "size": 343992,
+    "content_hash": "2f200ff998d8a5814161d4211603ae74ce72d7838fb5213dcbc409288bac4039",
+    "sha256": "af384924cc16755d9ffca03f713132774ad3a4f1b66734d1f4bec5671a931b58"
+  },
+  {
+    "name": "libcarservices_jni.so",
+    "path": "/MT8163_China_Firmware/system/lib/libcarservices_jni.so",
+    "size": 6092616,
+    "content_hash": "d4da64e2c93d0cbb6a3f28c73a34f224b381bf19a271a4a362d0d7e5ea4e3fd2",
+    "sha256": "ed93d034bfecb0e4bc975e16b64c4fc0b3f1bd631b075759f700269c049fdf1f"
+  },
+  {
+    "name": "audio.primary.mt8163.so",
+    "path": "/MT8163_China_Firmware/vendor/lib/hw/audio.primary.mt8163.so",
+    "size": 1671852,
+    "content_hash": "0f8d920c9fda0fc39939f3d8ebcaf3ea2ca0c7d7ede01f73dc491ff2bfcca752",
+    "sha256": "112744a4dad30d809d638d8aecd75ddba1ed7bbfcda8c4d2f9fde4463d8bfde4"
+  },
+  {
+    "name": "vendor-audio_effects.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_effects.xml",
+    "size": 5832,
+    "content_hash": "169a2993a06b453c118d1536af526ccad33706f0a50b0d76b5dfcee58fb3b97f",
+    "sha256": "61c6fe7cdd977c32b0014bdf1b07277b1cb7bebe1369b8907660fdee72d639a3"
+  },
+  {
+    "name": "system-audio_effects.conf",
+    "path": "/MT8163_China_Firmware/system/etc/audio_effects.conf",
+    "size": 5668,
+    "content_hash": "7a2600bc7b49316bba108c0c350d7a7f2962a8a0de947b329bc23a0cf2eba9c9",
+    "sha256": "550ca26f659fa9062ad641db4ef8b2634f38f16eee49206b66249c4999592e3a"
+  },
+  {
+    "name": "vendor-audio_policy_configuration.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_policy_configuration.xml",
+    "size": 11252,
+    "content_hash": "013236655d054bc287d2be336d74c7b0160c4b5122c11481ba371eb3e71d9869",
+    "sha256": "1c7964434ee57913ebfecd0a98203557da19859b3eeb35bb8e1b6f48d7ad3146"
+  },
+  {
+    "name": "vendor-audio_policy_volumes.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_policy_volumes.xml",
+    "size": 10439,
+    "content_hash": "86ea8f7f892ea5342a88b99da93d9f93a53a252cce9b69fd52ac009ebb01d516",
+    "sha256": "2dac8b16c0841fdaafe1e6d0986a5035c4fe2c66e6178eabe24f2711900b0630"
+  },
+  {
+    "name": "vendor-audio_device.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_device.xml",
+    "size": 8407,
+    "content_hash": "081f7ff3b79412152a1e9d457f38d2102c14a41fedf6cc5a451b5b46e3f8c23e",
+    "sha256": "eb3b490a033e26c00514c3a9b54f5ebf5bcc965e9839d746bc4f7a67bcaef56a"
+  },
+  {
+    "name": "vendor-audio_em.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_em.xml",
+    "size": 2549,
+    "content_hash": "476b5c0665ff954df308d8705d55bd366621a86f524905101dd82f36f18a0449",
+    "sha256": "a012adb31a8719461305c9758654947c66055aef079fa930f145b0ddca67b28d"
+  },
+  {
+    "name": "AudioParamOptions.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_param/AudioParamOptions.xml",
+    "size": 2855,
+    "content_hash": "9ca595f51d441878ee67135ddd9af7272a5864b5c6a6a59e99ed89c45c7723fd",
+    "sha256": "e3f1827308fdfb0fbe82f2ce68d0604ced585f053818e2d2500196e2d2cef574"
+  },
+  {
+    "name": "default_volume_tables.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/default_volume_tables.xml",
+    "size": 2617,
+    "content_hash": "763c3a2a8556c18f0ce9946a15b2f8acdc7a1b4c27cd932b7b022f3672722534",
+    "sha256": "8d9025527a672bca499f6276c44ceba4b977470de09c6b1eb60fa03509658c21"
+  },
+  {
+    "name": "vendor-audio_policy.conf",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_policy.conf",
+    "size": 5196,
+    "content_hash": "d653887b9241d1013431dc7306ee98f1927fc03ecbc1ea09da8b0ee85db49032",
+    "sha256": "f8670165c5cd9d4be1fd2196c2a20bfe68e25f3410ab84dae68018f9e4afa7e6"
+  }
+]
