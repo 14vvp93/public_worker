@@ -36,7 +36,7 @@ jobs:
           COMPILE_RESULT: ${{ inputs.compile_result }}
         run: |
           set -euo pipefail
-          case "$CANDIDATE" in autochips|autochips-layout-probe|mt8163-layout-probe|mt8163-genksyms-diff|linked-preflight|mt8163-gcc49|mt8163-modern) ;; *) exit 1 ;; esac
+          case "$CANDIDATE" in autochips|autochips-layout-probe|mt8163-layout-probe|mt8163-genksyms-diff|linked-preflight|mt8163-diagnostic-link|mt8163-gcc49|mt8163-modern) ;; *) exit 1 ;; esac
           tmp="$RUNNER_TEMP/cd3313-evidence"
           mkdir -p "$tmp/artifact" "$tmp/report"
           downloaded=false
@@ -71,6 +71,7 @@ jobs:
               "full-layout-summary.json", "full-layout-comparison.tsv", "layout-comparison.tsv",
               "genksyms-diff.tsv", "genksyms-diff-summary.json",
               "elf-preflight.json", "elf-negative.json",
+              "diagnostic-link-evidence.json", "link.log",
           )
           copied, skipped = [], []
           for name in names:
