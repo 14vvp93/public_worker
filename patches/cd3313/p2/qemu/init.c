@@ -1,0 +1,167 @@
+/* QEMU initramfs integration test; runs as PID 1 on disposable guest. */
+#define _GNU_SOURCE
+#include <sys/mount.h>
+#include <sys/reboot.h>
+#include <sys/syscall.h>
+#include <sys/ioctl.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <errno.h>
+#include <dirent.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static void finish(int ok)
+{
+	puts(ok ? "CD3313_QEMU_PASS" : "CD3313_QEMU_FAIL");
+	fflush(NULL);
+	sync();
+	reboot(RB_POWER_OFF);
+	for (;;) pause();
+}
+#define CHECK(c) do { if (!(c)) { fprintf(stderr,"FAIL line %d: %s errno=%d\n",__LINE__,#c,errno); finish(0); } } while (0)
+#define PARAM "/sys/module/virtual_hw/parameters/"
+static void load(const char *path)
+{
+	int fd = open(path,O_RDONLY);
+	CHECK(fd >= 0);
+	CHECK(!syscall(SYS_finit_module,fd,"",0));
+	close(fd);
+}
+static unsigned int param(const char *name)
+{
+	char path[256], buf[128] = {0};
+	snprintf(path,sizeof(path),PARAM "%s",name);
+	int fd = open(path,O_RDONLY);
+	CHECK(fd >= 0);
+	CHECK(read(fd,buf,sizeof(buf)-1)>0);
+	close(fd);
+	return (unsigned int)strtoul(buf,NULL,0);
+}
+static void set_param(const char *name, const char *value)
+{
+	char path[256];
+	snprintf(path,sizeof(path),PARAM "%s",name);
+	int fd = open(path,O_WRONLY);
+	CHECK(fd >= 0);
+	CHECK(write(fd,value,strlen(value))==(ssize_t)strlen(value));
+	close(fd);
+}
+static void send_cmd(int fd,unsigned int op,unsigned int n,uint32_t *a)
+{
+	unsigned long cmd=0x40000000UL | (n<<16) | (op<<8);
+	for (unsigned int i=0;i<500;i++) {
+		int ret=ioctl(fd,cmd,a);
+		if(ret==12) return;
+		CHECK(ret<0 && errno==EBUSY);
+		usleep(10000);
+	}
+	CHECK(0);
+}
+static int open_mux(void)
+{
+	for (int i=0;i<100;i++) {
+		int fd=open("/dev/audiomux",O_RDWR);
+		if(fd>=0) return fd;
+		usleep(20000);
+	}
+	CHECK(0);
+	return -1;
+}
+static void *producer(void *arg)
+{
+	(void)arg;
+	int fd=open_mux();
+	for(unsigned int i=0;i<100;i++) {
+		uint32_t a[3]={1,i&3,0};
+		send_cmd(fd,3,3,a);
+	}
+	close(fd);
+	return NULL;
+}
+static void unbind(void)
+{
+	DIR *dir=opendir("/sys/bus/i2c/drivers/cd3313");
+	struct dirent *ent;
+	char name[64]={0};
+	CHECK(dir);
+	while((ent=readdir(dir))) {
+		int bus, addr;
+		char trailing;
+		if(sscanf(ent->d_name,"%d-%x%c",&bus,&addr,&trailing)==2 && addr==0x44) {
+			CHECK(strlen(ent->d_name)<sizeof(name));
+			strcpy(name,ent->d_name);
+			break;
+		}
+	}
+	closedir(dir);
+	CHECK(name[0]);
+	int fd=open("/sys/bus/i2c/drivers/cd3313/unbind",O_WRONLY);
+	CHECK(fd>=0);
+	CHECK(write(fd,name,strlen(name))==(ssize_t)strlen(name));
+	close(fd);
+}
+int main(void)
+{
+	setvbuf(stdout,NULL,_IONBF,0);
+	CHECK(!mount("proc","/proc","proc",0,NULL));
+	CHECK(!mount("sysfs","/sys","sysfs",0,NULL));
+	CHECK(!mount("devtmpfs","/dev","devtmpfs",0,NULL));
+	load("/virtual_hw.ko");
+	load("/cd3313.ko");
+	int fd=open_mux();
+	uint32_t a[4]={1,0,0,0};
+	char id[8]={0}, buf[1024]={0};
+	CHECK(ioctl(fd,0x8000f000UL,id)==0);
+	CHECK(!memcmp(id,"cd3313\0",8));
+	CHECK(read(fd,buf,sizeof(buf)-1)>0 && strstr(buf,"Chip CD3313"));
+	CHECK(param("written")==255 && param("transfers")>=16);
+	CHECK(ioctl(fd,0x40001000UL,a)==-1 && errno==EINVAL);
+	a[0]=41;
+	CHECK(ioctl(fd,0x40011000UL,a)==-1 && errno==ERANGE);
+	CHECK(ioctl(fd,0x40011000UL,(void *)1)==-1 && errno==EFAULT);
+	a[0]=1;
+	send_cmd(fd,1,1,a);
+	a[0]=25;
+	send_cmd(fd,0x10,1,a);
+	usleep(900000);
+	CHECK(!(param("gpio_values")&(1u<<9)));
+	puts("PASS: probe, identification, ioctl validation and volume unmute");
+	pthread_t threads[4];
+	for(int i=0;i<4;i++) CHECK(!pthread_create(&threads[i],NULL,producer,NULL));
+	for(int i=0;i<4;i++) CHECK(!pthread_join(threads[i],NULL));
+	usleep(1000000);
+	puts("PASS: 400 concurrent gain ioctls");
+	set_param("fail_count","3");
+	CHECK(write(fd,"69",2)==-1 && errno==EREMOTEIO);
+	CHECK(param("gpio_values")&(1u<<9));
+	a[0]=0;
+	send_cmd(fd,0xf1,1,a);
+	usleep(200000);
+	unsigned int n=param("transfers");
+	CHECK(write(fd,"6a",2)==2);
+	CHECK(param("transfers")==n);
+	a[0]=1;
+	send_cmd(fd,0xf1,1,a);
+	usleep(2500000);
+	CHECK(!(param("gpio_values")&(1u<<9)));
+	CHECK(param("unsafe_unmute")==0);
+	puts("PASS: I2C NACK, safe mute, suspended write and replay");
+	CHECK(syscall(SYS_delete_module,"cd3313",O_NONBLOCK)==-1);
+	unbind();
+	CHECK(write(fd,"60",2)==-1 && errno==ENODEV);
+	CHECK(ioctl(fd,0x40011000UL,a)==-1 && errno==ENODEV);
+	close(fd);
+	CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
+	load("/cd3313.ko");
+	fd=open_mux();
+	close(fd);
+	CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
+	CHECK(!syscall(SYS_delete_module,"virtual_hw",O_NONBLOCK));
+	puts("PASS: open fd lifetime, unbind, unload and reload");
+	finish(1);
+	return 0;
+}
