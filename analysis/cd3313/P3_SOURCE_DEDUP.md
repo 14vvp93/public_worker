@@ -1,0 +1,9 @@
+# P3 repeated source selection (experimental)
+
+Adaptive fade staging passed host 46294422365 and QEMU 46294422371; integrated into audit at 03a9e8f preserving ABI reports. This subsequent source optimization is staged separately. Only identical logical source, active transport, known GPIO route epoch, no pending replay/unmute, all valid registers, matching input and current target attenuation permit skipping the fade. Recompute channel mute and run the existing mute gate. Initial probe route is unknown, suspend invalidates route, replay reapplies GPIO. Different logical sources never use this fast path even if the register selector aliases. Raw input or volume changes force full reselect when mismatched. GPIO software shadow is not electrical feedback. Real source switching timings unchanged, P2 behavior unchanged. QEMU requires 32 repeated requests without I2C writes, followed by one changed gain, and raw override restoration with 19 transfers. Hardware and ABI testing remain required.
+
+Staging host 46299609979 and QEMU 46299609994 passed. Integrated the exact source/tests after confirming unchanged parent blobs; preserved latest published ABI reports (adaptive fade 45/45 in both profiles, all eight workflows passed).
+
+## ELF preflight hardening
+
+Original cd3313.elf.txt records two ABS32 relocations: 0xdc init_module and 0x1e4 cleanup_module. Require exact names, offsets, types, defined functions in allocated executable sections; validate allocated REL format, symbol indices, section target indices and aligned full 4-byte relocation bounds for reviewed ARM types. Add regression cases before diagnostic link. Branch displacement is not checked without actual module placement; runtime loader and hardware validation remain required. Strict CRC and layout gates unchanged. No binary release. CI pending.

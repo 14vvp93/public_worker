@@ -237,6 +237,7 @@ jobs:
                       "mutex", "kref", "work_struct", "timer_list", "list_head"}
           assert all(layouts.get(t) == "LAYOUT_MATCH" for t in required), layouts
           PY
+          /usr/bin/python3 patches/cd3313/p2/tools/test_check_linked_module.py
           /usr/bin/python3 patches/cd3313/p2/tools/link_diagnostic_symvers.py "$k" "$m/cd3313.o" "$out"
           make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ M="$m" KBUILD_MODPOST_FAIL_ON_WARNINGS=1 KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" modules 2>&1 | tee "$out/link.log"
           /usr/bin/python3 patches/cd3313/p2/tools/check_linked_module.py rom/system/vendor/lib/cd3313.ko "$m/cd3313.ko" analysis/cd3313/kernel/loader-exports.tsv --report "$out/elf-preflight.json"

@@ -41,7 +41,7 @@ struct cd3313 {
 	unsigned long replay_at, unmute_at, timed_at;
 	bool dead, sleeping, mixing, hfp, acc, sub, radio_via_arm;
 	bool replay_pending, unmute_pending, timed_pending;
-	bool loudness_requested;
+	bool loudness_requested, route_known;
 	unsigned int source, active_source, percentage, volume, reasons;
 	unsigned int channel_mute[7], gain[7];
 	unsigned int recovery_attempts;
@@ -173,6 +173,7 @@ static void route_gpio(struct cd3313 *d)
 	gpio_set_value_cansleep(GPIO_AUX, d->active_source != 2);
 	gpio_set_value_cansleep(GPIO_RADIO, d->active_source != 0);
 	gpio_set_value_cansleep(GPIO_SUB, !d->sub);
+	d->route_known = true;
 }
 
 static void select_source(struct cd3313 *d, unsigned int source)
@@ -191,6 +192,21 @@ static void select_source(struct cd3313 *d, unsigned int source)
 			       d->gain[effective], &input);
 	if (ret) {
 		remember_error(d, ret);
+		return;
+	}
+
+	/* Skip only a confirmed repeat of the current logical route. A raw
+	 * register override, unknown GPIO epoch or changed volume must take
+	 * the full protected path. Never shorten a real source switch. */
+	if (CD3313_HIFI && active && d->route_known &&
+	    !d->regs.suspended && !d->replay_pending && !d->unmute_pending &&
+	    source == d->active_source && d->regs.valid == CD3313_ALL_REGS &&
+	    d->regs.desired[5] == input && d->regs.applied[5] == input &&
+	    d->regs.desired[0] == volume_target(d) &&
+	    d->regs.applied[0] == d->regs.desired[0]) {
+		cd3313_mute_reason(&d->reasons, MUTE_CHANNEL,
+				  d->channel_mute[source] && !d->hfp && !d->mixing);
+		mute_update(d);
 		return;
 	}
 
@@ -266,6 +282,7 @@ static void recover_locked(struct cd3313 *d, int ret)
 static void suspend_locked(struct cd3313 *d)
 {
 	d->sleeping = true;
+	d->route_known = false;
 	d->recovery_attempts = 0;
 	d->replay_pending = d->unmute_pending = false;
 	d->timed_pending = false;

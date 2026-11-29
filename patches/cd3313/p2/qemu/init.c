@@ -247,6 +247,27 @@ static void hifi(int fd)
 	wait_reg(0,36);
 	CHECK(param("transfers")==before+40);
 	puts("PASS: P3 adaptive volume fade and single-code precision");
+	/* Repeated selection of the same logical source must not fade.
+	 * A changed gain is the ordered queue barrier. */
+	mute_expected(0);
+	before=param("transfers");
+	for (unsigned int i=0;i<32;i++)
+		command(fd,1,1,1,0,0);
+	command(fd,3,3,1,0,0);
+	wait_reg(5,0x55);
+	CHECK(param("transfers")==before+1);
+	command(fd,3,3,1,3,0);
+	wait_reg(5,0x5d);
+	/* A raw override must force a real protected reselect. */
+	CHECK(write(fd,"54",2)==2);
+	before=param("transfers");
+	command(fd,1,1,1,0,0);
+	wait_reg(5,0x5d);
+	wait_reg(0,36);
+	mute_expected(0);
+	CHECK(param("transfers")==before+19);
+	CHECK(param("unsafe_unmute")==0);
+	puts("PASS: P3 repeated source dedup and raw override reselect");
 	/* The ordered loudness write also proves inactive gain did not
 	 * overwrite the currently active input gain. */
 	command(fd,3,3,2,0,0);

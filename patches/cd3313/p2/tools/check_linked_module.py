@@ -9,6 +9,23 @@ from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
 
 MODULE = ".gnu.linkonce.this_module"
+ARM_WORD_RELOCS = {0, 2, 28, 29, 42, 43, 44}
+
+def check_relocation(offset, size, index, count, kind):
+    # The reviewed stock ARM loader performs 32-bit accesses. Do not
+    # accept an offset that starts inside but ends outside its section.
+    if not 0 <= index < count:
+        raise ValueError("relocation symbol index out of bounds")
+    if not 0 <= offset < size:
+        raise ValueError("relocation offset out of bounds")
+    if kind in ARM_WORD_RELOCS and (offset % 4 or offset + 4 > size):
+        raise ValueError("ARM relocation word misaligned or truncated")
+
+def check_module_relocations(entries):
+    expected = [(220, 2, "init_module"), (484, 2, "cleanup_module")]
+    if sorted(entries) != expected:
+        raise ValueError("unexpected struct module init/exit relocation targets")
+
 
 def inspect(path):
     with path.open("rb") as f:
@@ -33,24 +50,44 @@ def inspect(path):
                      if s["st_shndx"] == "SHN_UNDEF" and s.name}
         defined = {s.name for s in sym.iter_symbols()
                    if s["st_shndx"] != "SHN_UNDEF" and s.name}
-        reltypes, module_relocs = set(), []
+        reltypes, module_relocs, module_targets = set(), [], []
+        allocated_relocations = 0
         for sec in elf.iter_sections():
             if not isinstance(sec, RelocationSection):
                 continue
+            if not 0 < sec["sh_info"] < elf.num_sections():
+                raise ValueError("invalid relocation section target: " + sec.name)
             target = elf.get_section(sec["sh_info"])
             if not target["sh_flags"] & 2:
                 continue
+            if sec.is_RELA() or elf.get_section(sec["sh_link"]).name != ".symtab":
+                raise ValueError("unexpected allocated relocation format: " + sec.name)
             for rel in sec.iter_relocations():
-                kind = rel["r_info_type"]
+                kind, offset, index = rel["r_info_type"], rel["r_offset"], rel["r_info_sym"]
+                check_relocation(offset, target["sh_size"], index, sym.num_symbols(), kind)
                 reltypes.add(kind)
-                assert rel["r_offset"] < target["sh_size"], sec.name
+                allocated_relocations += 1
                 if target.name == MODULE:
-                    module_relocs.append([rel["r_offset"], kind])
+                    symbol = sym.get_symbol(index)
+                    shndx = symbol["st_shndx"]
+                    if (symbol["st_info"]["type"] != "STT_FUNC" or
+                            not isinstance(shndx, int) or
+                            not 0 < shndx < elf.num_sections()):
+                        raise ValueError("module entry is not a defined function")
+                    code = elf.get_section(shndx)
+                    if not code["sh_flags"] & 4 or not code["sh_flags"] & 2:
+                        raise ValueError("module entry not in allocated executable section")
+                    if not 0 <= symbol["st_value"] < code["sh_size"]:
+                        raise ValueError("module entry outside executable section")
+                    module_relocs.append([offset, kind])
+                    module_targets.append((offset, kind, symbol.name))
+        check_module_relocations(module_targets)
         assert {"__this_module", "init_module", "cleanup_module"} <= defined
         return {"flags": elf["e_flags"], "vermagic": metadata.get("vermagic"),
                 "depends": metadata.get("depends"), "license": metadata.get("license"),
                 "module_size": mod["sh_size"], "module_align": mod["sh_addralign"],
                 "module_flags": mod["sh_flags"], "module_relocs": sorted(module_relocs),
+                "module_targets": sorted(module_targets), "allocated_relocations": allocated_relocations,
                 "relocation_types": sorted(reltypes), "versions": versions,
                 "undefined": sorted(undefined)}
 
@@ -86,6 +123,9 @@ def main():
               "reference_module_size": ref["module_size"], "candidate_module_size": mod["module_size"],
               "vermagic": mod["vermagic"], "module_relocations": mod["module_relocs"],
               "relocation_types": mod["relocation_types"], "errors": errors,
+              "module_relocation_targets": mod["module_targets"],
+              "allocated_relocations_checked": mod["allocated_relocations"],
+              "branch_range_verified": False,
               "elf_preflight_pass": not errors, "release_ready": False,
               "scope": "Static preflight only; no target load or semantic ABI proof."}
     args.report.write_text(json.dumps(result, indent=2) + "\n")
