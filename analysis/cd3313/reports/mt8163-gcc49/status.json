@@ -1,10 +1,10 @@
 {
   "candidate": "mt8163-gcc49",
-  "run_id": 46276653558,
-  "run_number": 10,
+  "run_id": 46283338501,
+  "run_number": 11,
   "attempt": 1,
-  "commit": "1b4efec89cf069b5fd280682e5311ff55e27e9d6",
-  "url": "https://github.com/14vvp93/public_worker/actions/runs/46276653558",
+  "commit": "759eef0577f6c9294fb6273974ab64c56f093859",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46283338501",
   "compile_result": "success",
   "artifact_downloaded": true,
   "files": [
@@ -30,7 +30,7 @@
   "oversized_files": [],
   "compile_jobs": [
     {
-      "id": 141389305745,
+      "id": 141410262193,
       "conclusion": "success",
       "steps": [
         {
