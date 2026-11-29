@@ -1,0 +1,54 @@
+name: CD3313 targeted native audio audit
+on:
+  push:
+    branches: ['cd3313/new-firmware-audit']
+    paths:
+      - '.github/workflows/audit-cd3313-native-audio.yml'
+      - 'analysis/cd3313/new-firmware/android/extract_native_audio.py'
+      - 'analysis/cd3313/new-firmware/android/inspect_heq_local.py'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            analysis/cd3313/new-firmware/android
+      - uses: actions/download-artifact@v6
+        with:
+          name: verified-new-firmware-audio-inputs
+          run-id: 46319117004
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/audio-recovered
+      - name: Verify inputs and install ARM binutils
+        run: |
+          set -euo pipefail
+          python3 analysis/cd3313/new-firmware/android/restore_inputs.py "$RUNNER_TEMP/audio-recovered" "$RUNNER_TEMP/audio-audit/input" analysis/cd3313/new-firmware/android/inputs.json
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils-arm-linux-gnueabi
+      - name: Native function disassembly and HEQ local member inventory
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/audio-audit/input"
+          out="analysis/cd3313/new-firmware/android/evidence"
+          python3 analysis/cd3313/new-firmware/android/extract_native_audio.py "$src" "$out/native/targeted"
+          python3 analysis/cd3313/new-firmware/android/inspect_heq_local.py "$src/HEQ.apk" "$RUNNER_TEMP/heq-local"
+          cp "$RUNNER_TEMP/heq-local/local-members.json" "$out/heq-local-members.json"
+      - name: Publish static evidence
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- analysis/cd3313/new-firmware/android/evidence
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'CD3313: targeted native gain and BesLoudness evidence [skip ci]'
+          git push origin HEAD:refs/heads/cd3313/new-firmware-audit
+      - uses: actions/upload-artifact@v6
+        with:
+          name: heq-local-member-evidence
+          path: ${{ runner.temp }}/heq-local/
+          if-no-files-found: error
