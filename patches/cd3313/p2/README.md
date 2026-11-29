@@ -23,3 +23,22 @@ Release readiness: BLOCKED. No target-loadable P2 module produced. Keep stock bo
 ## MT8163 source candidate
 
 Pinned `Tec4Sho/android_kernel_mt8163` commit `5e30c60d1811a1f8a307a10c3df2463febe1677b`: `tb8163p3_bsp_defconfig` matches 3871 of 3877 shared configuration keys; 7 keys present in only one file. [Modern toolchain audit](https://github.com/14vvp93/public_worker/actions/runs/46259708463): 26/44 matching CRCs, 16 different, 2 missing evidence; 21 matching type layouts including inode (360 bytes). [GCC 4.9 audit](https://github.com/14vvp93/public_worker/actions/runs/46261211279): compiler version 4.9.x 20150123 (prerelease), 28/45 matching, 16 different, 1 missing evidence (devm_gpio_request_one). Additional import __aeabi_unwind_cpp_pr1 matches. All 16 mismatched CRCs are identical to the modern-toolchain candidate, including module_layout 0xd257e8c3 vs target 0xd3d773b7. Compiler version alone does not resolve the mismatch. Toolchain triplet differs from stock arm-eabi. Next: investigate effective config and recursive genksyms definitions, compare exact vendor source revisions. No forced module loading or CRC substitution.
+
+## Member-level ABI audit (2026-11-29, 12:27 UTC)
+
+[Updated GCC 4.9 audit](https://github.com/14vvp93/public_worker/actions/runs/46262186351), job 141344135994: **28/45 CRC match, 17 differ, zero missing evidence**. Adding the independently generated `devm_gpio_request_one` CRC resolved the previous missing-evidence category, not the mismatch (target `0xf79eba1e`, candidate `0xbd73d6c4`). All 17 mismatches have genksyms dependency evidence across 25 symtypes files. The directly embedded delayed_work layout still matches. The audit job succeeded, but the release gate remains blocked.
+
+Original DWARF was independently inspected from stock module Git blob `5c63e6ef16f0b0e46a33eabc75fb6cd66f67afe7` (DWARF4, two compilation units). Comparison against pinned candidate source `5e30c60d1811a1f8a307a10c3df2463febe1677b` confirms these declaration-level discrepancies:
+
+| Type | Original DWARF | Candidate source | Size original/candidate |
+|---|---|---|---|
+| block_device | bd_bdi pointer at +92, bd_list +96, bd_fsfreeze_mutex +112 | bd_bdi absent in include/linux/fs.h | 136/132 |
+| dentry | d_fsdata +100, anonymous union +104, d_child +112; no d_fsdata_b | additional void *d_fsdata_b[3] in include/linux/dcache.h | 136/152 |
+| timerqueue_head | struct rb_root head +0, next pointer +4 | struct rb_root_cached rb_root in include/linux/timerqueue.h | 8/8 |
+| task_struct | parent_exec_id u32 +1496, self_exec_id u32 +1500 | both u64 in include/linux/sched.h | 1984/1984 |
+
+The timerqueue declaration in stock DWARF also matches stable Linux v4.9.117. The candidate's other type changes demonstrate it is not the exact vendor header tree, even with recovered configuration and GCC 4.9. Equal aggregate size is insufficient. These are verified declaration differences, not proof that they alone explain all 17 CRC mismatches; other recursive definitions or config-dependent declarations can differ.
+
+Effective config is not identical after olddefconfig: examples include CONFIG_MTK_BLOCK_TAG=y and CONFIG_MTK_LOAD_TRACKER=y missing from the candidate, CONFIG_MTK_LOCK_DEBUG=y present only in candidate, and CONFIG_CMA_DEBUG=n becoming y. Initial defconfig overlap is not equivalent to effective build config or ABI.
+
+Next: inspect the existing artifact using the member-level evidence workflow, compare full recursive definitions and candidate source revisions, and independently regenerate CRCs on a matching source tree. Any isolated header experiment must be diagnostic-only and must not be used to produce an installable module. Do not alter recovered CRCs, force loading, or flash boot.img. No changes to driver source or kernel image in this documentation update.
