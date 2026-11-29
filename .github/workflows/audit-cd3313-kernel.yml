@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['cd3313/kernel-handler-audit']
-    paths: ['.github/workflows/audit-cd3313-kernel.yml', 'rom/boot.img']
+    paths: ['.github/workflows/audit-cd3313-kernel.yml', 'rom/boot.img', 'patches/cd3313/p2/tools/audit_kernel_abi.py']
 
 permissions:
   contents: write
