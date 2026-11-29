@@ -142,6 +142,19 @@ index 42868a9b..02c99dd9 100644
 +	head->next = NULL;
  }
  #endif /* _LINUX_TIMERQUEUE_H */
+diff --git a/include/linux/vermagic.h b/include/linux/vermagic.h
+index 94c64b8b..d049237d 100644
+--- a/include/linux/vermagic.h
++++ b/include/linux/vermagic.h
+@@ -26,7 +26,7 @@
+ #endif
+ 
+ #define VERMAGIC_STRING 						\
+-	UTS_RELEASE_MOD " "						\
++	UTS_RELEASE " "						\
+ 	MODULE_VERMAGIC_SMP MODULE_VERMAGIC_PREEMPT 			\
+ 	MODULE_VERMAGIC_MODULE_UNLOAD MODULE_VERMAGIC_MODVERSIONS	\
+ 	MODULE_ARCH_VERMAGIC
 diff --git a/include/linux/vmpressure.h b/include/linux/vmpressure.h
 index 167c221e..944a302a 100644
 --- a/include/linux/vmpressure.h

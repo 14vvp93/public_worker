@@ -3,7 +3,7 @@
   "imports": 45,
   "reference_module_size": 512,
   "candidate_module_size": 512,
-  "vermagic": "4.9.117 SMP preempt mod_unload modversions ARMv7 p2v8 ",
+  "vermagic": "4.9.117+ SMP preempt mod_unload modversions ARMv7 p2v8 ",
   "module_relocations": [
     [
       220,
@@ -23,10 +23,8 @@
     43,
     44
   ],
-  "errors": [
-    "vermagic: '4.9.117 SMP preempt mod_unload modversions ARMv7 p2v8 ' != reference '4.9.117+ SMP preempt mod_unload modversions ARMv7 p2v8 '"
-  ],
-  "elf_preflight_pass": false,
+  "errors": [],
+  "elf_preflight_pass": true,
   "release_ready": false,
   "scope": "Static preflight only; no target load or semantic ABI proof."
 }
