@@ -1,0 +1,94 @@
+name: CD3313 P2 ARM QEMU integration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - 'patches/cd3313/p2/qemu/**'
+      - 'patches/cd3313/p2/src/**'
+      - '.github/workflows/test-cd3313-qemu.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd3313-qemu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qemu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross toolchain and QEMU
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gcc-arm-linux-gnueabi libc6-dev-armel-cross qemu-system-arm bc bison flex libssl-dev xz-utils
+      - name: Build ARM Linux 4.9.117 for virtual machine
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/qemu-report"
+          mkdir -p "$out"
+          curl -fL --retry 3 https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.9.117.tar.xz -o "$RUNNER_TEMP/linux.tar.xz"
+          tar -xJf "$RUNNER_TEMP/linux.tar.xz" -C "$RUNNER_TEMP"
+          k="$RUNNER_TEMP/linux-4.9.117"
+          cd "$k"
+          export ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
+          export HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon"
+          make multi_v7_defconfig
+          # Disable unrelated optional modules. Build the test dependencies in.
+          sed -i -E 's/^(CONFIG_[A-Za-z0-9_]+)=m$/# \1 is not set/' .config
+          scripts/config --enable MODULES --enable MODULE_UNLOAD --disable MODVERSIONS \
+            --enable I2C --enable GPIOLIB --enable FB --enable DEVTMPFS \
+            --enable BLK_DEV_INITRD --enable RD_GZIP --enable BINFMT_ELF \
+            --enable PROC_FS --enable SYSFS --enable TMPFS --enable FUTEX \
+            --enable SERIAL_AMBA_PL011 --enable SERIAL_AMBA_PL011_CONSOLE \
+            --enable SMP --enable PREEMPT --disable DEBUG_INFO \
+            --enable DEBUG_OBJECTS --enable DEBUG_OBJECTS_WORK --enable DEBUG_OBJECTS_TIMERS
+          make olddefconfig
+          cp .config "$out/kernel.config"
+          for opt in MODULES MODULE_UNLOAD I2C GPIOLIB FB DEVTMPFS BLK_DEV_INITRD RD_GZIP BINFMT_ELF SERIAL_AMBA_PL011_CONSOLE; do
+            grep -qx "CONFIG_${opt}=y" .config || { echo "Missing CONFIG_$opt"; exit 1; }
+          done
+          make -j"$(nproc)" zImage modules > "$out/kernel-build.log" 2>&1 || { tail -120 "$out/kernel-build.log"; exit 1; }
+          test -s Module.symvers
+      - name: Build P2 and virtual hardware against the same guest kernel
+        run: |
+          set -euo pipefail
+          k="$RUNNER_TEMP/linux-4.9.117"
+          p="$GITHUB_WORKSPACE/patches/cd3313/p2"
+          out="$RUNNER_TEMP/qemu-report"
+          export ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
+          export HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon"
+          make -C "$k" M="$p/src" modules 2>&1 | tee "$out/p2-build.log"
+          make -C "$k" M="$p/qemu" modules 2>&1 | tee "$out/virtual-build.log"
+          arm-linux-gnueabi-gcc -O2 -Wall -Wextra -static -pthread "$p/qemu/init.c" -o "$RUNNER_TEMP/qemu-init"
+          cat > "$RUNNER_TEMP/initramfs.list" <<EOF
+          dir /dev 0755 0 0
+          nod /dev/console 0600 0 0 c 5 1
+          dir /proc 0555 0 0
+          dir /sys 0555 0 0
+          file /init $RUNNER_TEMP/qemu-init 0755 0 0
+          file /cd3313.ko $p/src/cd3313.ko 0644 0 0
+          file /virtual_hw.ko $p/qemu/virtual_hw.ko 0644 0 0
+          EOF
+          "$k/usr/gen_init_cpio" "$RUNNER_TEMP/initramfs.list" | gzip -9 > "$RUNNER_TEMP/initramfs.cpio.gz"
+      - name: Boot guest and exercise actual kernel module
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/qemu-report"
+          timeout 180 qemu-system-arm -M virt -cpu cortex-a15 -smp 2 -m 768 \
+            -nographic -no-reboot -kernel "$RUNNER_TEMP/linux-4.9.117/arch/arm/boot/zImage" \
+            -initrd "$RUNNER_TEMP/initramfs.cpio.gz" \
+            -append "console=ttyAMA0 rdinit=/init panic=1 loglevel=7" 2>&1 | tee "$out/serial.log"
+          grep -q '^CD3313_QEMU_PASS' "$out/serial.log"
+          if grep -E 'CD3313_QEMU_FAIL|Kernel panic|BUG:|WARNING: CPU:|Oops:|Unable to handle kernel' "$out/serial.log"; then exit 1; fi
+      - name: Upload logs only (QEMU build is not for MT8163)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cd3313-qemu-report
+          path: ${{ runner.temp }}/qemu-report/
+          if-no-files-found: warn
