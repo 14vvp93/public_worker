@@ -1,0 +1,52 @@
+name: CD3313 P2 recovered-config compile check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/compile-cd3313-recovered-config.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gcc-arm-linux-gnueabi bc bison flex libssl-dev
+      - name: Prepare upstream kernel using recovered configuration
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.9.117.tar.xz -o "$RUNNER_TEMP/linux.tar.xz"
+          tar -xJf "$RUNNER_TEMP/linux.tar.xz" -C "$RUNNER_TEMP"
+          k="$RUNNER_TEMP/linux-4.9.117"
+          mkdir -p "$RUNNER_TEMP/p2-config-report"
+          cp analysis/cd3313/kernel/kernel.config "$k/.config"
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- olddefconfig
+          cp "$k/.config" "$RUNNER_TEMP/p2-config-report/upstream-effective.config"
+          diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-config-report/config.diff" || test "$?" = 1
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j2 modules_prepare
+      - name: Compile object and record imports
+        run: |
+          set -euo pipefail
+          k="$RUNNER_TEMP/linux-4.9.117"
+          m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
+          out="$RUNNER_TEMP/p2-config-report"
+          mkdir -p "$m/.tmp_versions"
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M="$m" cd3313.o
+          arm-linux-gnueabi-readelf -hSW "$m/cd3313.o" | tee "$out/object.elf.txt"
+          arm-linux-gnueabi-nm -u "$m/cd3313.o" | tee "$out/object.imports.txt"
+          make -s -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- kernelrelease > "$out/kernelrelease.txt"
+      - name: Upload configuration and object audit (not a deployable module)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-recovered-config-audit
+          path: ${{ runner.temp }}/p2-config-report/
+          if-no-files-found: warn
