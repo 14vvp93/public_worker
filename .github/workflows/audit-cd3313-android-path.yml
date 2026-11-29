@@ -1,0 +1,105 @@
+name: CD3313 Android audio path audit
+on:
+  push:
+    branches: ['cd3313/new-firmware-audit']
+    paths:
+      - 'analysis/cd3313/new-firmware/android/import.request.json'
+permissions:
+  contents: write
+concurrency:
+  group: cd3313-android-audit
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            analysis/cd3313/new-firmware/android
+      - name: Import and verify firmware files
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/audio-audit/input"
+          python3 analysis/cd3313/new-firmware/android/import_inputs.py analysis/cd3313/new-firmware/android/import.request.json "$RUNNER_TEMP/audio-audit/input" analysis/cd3313/new-firmware/android/inputs.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: verified-new-firmware-audio-inputs
+          path: |
+            ${{ runner.temp }}/audio-audit/input/
+            analysis/cd3313/new-firmware/android/inputs.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Inspect HAL and audio configurations
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/audio-audit"
+          out="analysis/cd3313/new-firmware/android/evidence"
+          mkdir -p "$out/config" "$out/native"
+          cp "$work/input/"*.xml "$work/input/"*.conf "$out/config/"
+          for f in "$work/input/"*.so; do
+            n=$(basename "$f")
+            readelf -hWd "$f" > "$out/native/$n.elf.txt"
+            readelf --dyn-syms --wide "$f" | c++filt | grep -Ei 'audio|gain|volume|equal|bass|treble|loud|compensation|filter|pcm|mixer|ioctl' > "$out/native/$n.symbols.txt" || true
+            strings -a -t x "$f" | grep -Ei 'audiomux|SendCmdAudioMux|setBassBoost|setInputGain|setLoud|setTreble|setMasterVolume|BESSOUND|BESLOUD|compensationfilter|bassboost|equalizer|speaker.?gain|digital.?gain|audio.?param|mixer.?ctl|setVolume' > "$out/native/$n.strings.txt" || true
+          done
+          unzip -Z1 "$work/input/HEQ.apk" > "$out/heq-zip-index.txt"
+          # Avoid waiting for JADX before saving verified configuration and native evidence.
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -- analysis/cd3313/new-firmware/android/import.request.json
+          git add -- analysis/cd3313/new-firmware/android/inputs.json "$out"
+          git commit -m 'CD3313: verified Android audio input inventory and native evidence [skip ci]'
+          git push origin HEAD:refs/heads/cd3313/new-firmware-audit
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install JADX and VDEX tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y build-essential zlib1g-dev unzip
+          curl -fsSL --retry 2 https://github.com/skylot/jadx/releases/download/v1.5.2/jadx-1.5.2.zip -o "$RUNNER_TEMP/jadx.zip"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+          git clone --depth 1 https://github.com/anestisb/vdexExtractor.git "$RUNNER_TEMP/vdexExtractor"
+          cd "$RUNNER_TEMP/vdexExtractor"
+          git rev-parse HEAD
+          sed -i 's/-Werror/-Wno-error/' src/Makefile
+          ./make.sh gcc
+          curl -fsSL --retry 2 https://github.com/anestisb/vdexExtractor/files/2351606/compact_dex_converter_linux.zip -o "$RUNNER_TEMP/converter.zip"
+          unzip -q "$RUNNER_TEMP/converter.zip" -d "$RUNNER_TEMP/converter"
+          converter=$(find "$RUNNER_TEMP/converter" -type f -name compact_dex_converter -print -quit)
+          test -n "$converter"
+          chmod +x "$converter"
+          echo "$(dirname "$converter")" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/vdexExtractor/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/jadx/bin" >> "$GITHUB_PATH"
+      - name: Decompile HEQ and CarServices
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/audio-audit"
+          mkdir -p "$work/extracted" "$work/converted" "$work/heq" "$work/carservices"
+          jadx --version
+          jadx --no-res --show-bad-code --threads-count 4 -d "$work/heq" "$work/input/HEQ.apk" || test "$?" -eq 3
+          vdexExtractor -i "$work/input/boot-carservices.vdex" -o "$work/extracted" --ignore-crc-error
+          mapfile -d '' cdex < <(find "$work/extracted" -type f -name '*.cdex' -print0)
+          test "${#cdex[@]}" -gt 0
+          compact_dex_converter -w "$work/converted" "${cdex[@]}"
+          while IFS= read -r -d '' f; do mv "$f" "${f%.cdex}.dex"; done < <(find "$work/converted" -type f -name '*.cdex' -print0)
+          mapfile -d '' dex < <(find "$work/converted" -type f -name '*.dex' -print0)
+          test "${#dex[@]}" -gt 0
+          for f in "${dex[@]}"; do
+            test "$(od -An -tx1 -N4 "$f" | tr -d ' \n')" = 6465780a
+          done
+          jadx --no-res --show-bad-code --threads-count 4 -d "$work/carservices" "${dex[@]}" || test "$?" -eq 3
+          python3 analysis/cd3313/new-firmware/android/extract_evidence.py "$work" analysis/cd3313/new-firmware/android/evidence | tee analysis/cd3313/new-firmware/android/evidence/extraction.txt
+      - name: Publish relevant Java evidence
+        run: |
+          set -euo pipefail
+          git add -- analysis/cd3313/new-firmware/android/evidence
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'CD3313: new firmware HEQ and CarServices control-path evidence [skip ci]'
+          git push origin HEAD:refs/heads/cd3313/new-firmware-audit

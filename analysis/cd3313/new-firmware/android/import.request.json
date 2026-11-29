@@ -1,0 +1,93 @@
+[
+  {
+    "name": "HEQ.apk",
+    "path": "/MT8163_China_Firmware/system/app/HEQ/HEQ.apk",
+    "size": 68640768,
+    "content_hash": "9200772b19b80a50c1f28bef5244286a25755828ddd509b5c6d3ec7350dd471a",
+    "url": "https://uc93739d4348d181deb8bedfc476.dl.dropboxusercontent.com/cd/0/get/DM7tZ_zKfWM8SVlVoBIm1OyglZbpUEuBwH9zaDgL3yMfmABxTN2d8Df6AvhzfLMpv32y_nj3147PRStCDpCDCTh-qznVJqbTlNnWRFE-dQvYLcz3-X1RxLFrSMKW0ADKOwg7SbbilbBWyUik4c091kJYHEf-nOgKkkGF6RAKQVTmtw/file?c_luid=cf561639"
+  },
+  {
+    "name": "boot-carservices.vdex",
+    "path": "/MT8163_China_Firmware/system/framework/boot-carservices.vdex",
+    "size": 343992,
+    "content_hash": "2f200ff998d8a5814161d4211603ae74ce72d7838fb5213dcbc409288bac4039",
+    "url": "https://uc15b0a6345a9ffa33d08b55fe21.dl.dropboxusercontent.com/cd/0/get/DM4TdoXfnz2NPSpKvDczIFASl5zPCpq7mHTmnUIUP1Vzu3Ilo0NS-nLQWPGkA-KKKs-de2Qg34CMI7Wncf_Pj6Iw0LOBq5ZQrI1gFGQNj_wiVaMw94BNqfdYXg29dh4VHoFl-wHqxw5is1E_seOW-G1455wcSdes7VG1CgxClYFjjA/file?c_luid=cf561639"
+  },
+  {
+    "name": "libcarservices_jni.so",
+    "path": "/MT8163_China_Firmware/system/lib/libcarservices_jni.so",
+    "size": 6092616,
+    "content_hash": "d4da64e2c93d0cbb6a3f28c73a34f224b381bf19a271a4a362d0d7e5ea4e3fd2",
+    "url": "https://uc81d15a0a26d38cc52510bc7b51.dl.dropboxusercontent.com/cd/0/get/DM64GY9ZYW-PM3Wi6Vh351Kf8petsCbaLJUjCGRfOIKpB9EqQfa3hUFuYMpXe-7VABqf77ihs2rRFGuuUfTM4Ftp9SddgQnjD36rPbpVFAcXenVyN6mWzzdsdzOIOPG6FfjG9V2xj39gKQYxcgGouc9Shw1hOylqqd68tpUYq_PUEA/file?c_luid=cf561639"
+  },
+  {
+    "name": "audio.primary.mt8163.so",
+    "path": "/MT8163_China_Firmware/vendor/lib/hw/audio.primary.mt8163.so",
+    "size": 1671852,
+    "content_hash": "0f8d920c9fda0fc39939f3d8ebcaf3ea2ca0c7d7ede01f73dc491ff2bfcca752",
+    "url": "https://ucfbffae7e0188f478c95a7cef4e.dl.dropboxusercontent.com/cd/0/get/DM6Ianw_wQC9TWw6QYxkVaRMVhrZGw78ItgQbUIR4p0HWs_XLpf3MXV2eAxK-8w70JMmLQe1Xgs2ZfzZVpMtu329T5Jnt_JAPPbSCCvCosXOYtQvlj8KIJTXuF3tiaGnnHH-Ihsm9KSHEx1PMNq-qLDggMpp_5J5hkJ6WHSfM8JGwg/file?c_luid=cf561639"
+  },
+  {
+    "name": "vendor-audio_effects.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_effects.xml",
+    "size": 5832,
+    "content_hash": "169a2993a06b453c118d1536af526ccad33706f0a50b0d76b5dfcee58fb3b97f",
+    "url": "https://uc1bed897b3ecef3725c806fa9ec.dl.dropboxusercontent.com/cd/0/get/DM7iaqijxjcChVD6QbCEe3rcjNkJmtVyiq41atuh71hm_4sq-joKNdN6O5LWybYUmpNDjZ53_yUC9s4bSkjcURPnAC_VtVLIG36N-V-60T7mxl7QRtHKL8JiYC715a9ZHECfRfCjnONPchascS_ZuhbYJT6cD4_Bn5I3Uaj5VGR-7w/file?c_luid=cf561639"
+  },
+  {
+    "name": "system-audio_effects.conf",
+    "path": "/MT8163_China_Firmware/system/etc/audio_effects.conf",
+    "size": 5668,
+    "content_hash": "7a2600bc7b49316bba108c0c350d7a7f2962a8a0de947b329bc23a0cf2eba9c9",
+    "url": "https://uc3f5f7b1ca81d0defc79d9ef1c4.dl.dropboxusercontent.com/cd/0/get/DM6EuTblu3VvQJM6UDgXXhhYYHxFMt7-7gguqTf306t_loeM_h2jTRVlO-0W2mx-HVvRXZenlYpuEh-gJFNJpAuUJ7TgvOKvpwMxNWFkF-Jr2rcsE9Ibw2q3JFc1PrJWguTt5l_SJ_N27T1vaBaexiTd8LioAk7pW8drDY0cCcyTAA/file?c_luid=cf561639"
+  },
+  {
+    "name": "vendor-audio_policy_configuration.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_policy_configuration.xml",
+    "size": 11252,
+    "content_hash": "013236655d054bc287d2be336d74c7b0160c4b5122c11481ba371eb3e71d9869",
+    "url": "https://ucbe267e47cbfdaa2f7a8b5cb960.dl.dropboxusercontent.com/cd/0/get/DM7pxfbQE5B8TLZDQg5sQ1ka77AH9l26ygWyQqXQn0QtR-5Vtq4C_Kp6_xQ3IGOFot5U9JkXEC-ZNotf2PwU8_ycvxKOz9rSARS8Y7VMXy3YLXs523Ll8B6NT3C112zGoq6dk4oNxOSno7Vc-ucEWRCWPnWXUy5ae5SCVTMklOOymQ/file?c_luid=cf561639"
+  },
+  {
+    "name": "vendor-audio_policy_volumes.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_policy_volumes.xml",
+    "size": 10439,
+    "content_hash": "86ea8f7f892ea5342a88b99da93d9f93a53a252cce9b69fd52ac009ebb01d516",
+    "url": "https://ucf5485133d62a05017bbb969c3a.dl.dropboxusercontent.com/cd/0/get/DM4nyIRMtkcy-ryV21-WPqScggAXGwaWbGqxhlZeL-90GX8Cpkk85g6zdPF-P4C0rapnxzhyStO5K4yIuaKO8GnJfZz2fvcyw9d5QS8tFihS9sImBQikY_Wm5mSl1K1xPLdAW3J2hiFXj3uE98GYR_C9j-atvHB4Ux2Q_CLaYu5qTg/file?c_luid=cf561639"
+  },
+  {
+    "name": "vendor-audio_device.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_device.xml",
+    "size": 8407,
+    "content_hash": "081f7ff3b79412152a1e9d457f38d2102c14a41fedf6cc5a451b5b46e3f8c23e",
+    "url": "https://uc4ab0456297c92ec545396c98ee.dl.dropboxusercontent.com/cd/0/get/DM4gTf6yxg80zGP1433qwRADQNyyNgY9MUS3Z7zAMHe2D3IVCdJaMgNxpbory8D4a87vjNpRANR_aqkCWhmupHaBkr_XrIo6Q9ZuEWxxQJ-lG1G9y1WNWulITpW4_uHDR7P7Kr7Z6WQwdhBeCPuFIkzACHGXv4gjB_gGfN7LjipU-w/file?c_luid=cf561639"
+  },
+  {
+    "name": "vendor-audio_em.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_em.xml",
+    "size": 2549,
+    "content_hash": "476b5c0665ff954df308d8705d55bd366621a86f524905101dd82f36f18a0449",
+    "url": "https://uce1a3e685d94a0af6076e22e419.dl.dropboxusercontent.com/cd/0/get/DM6tmtp0S4si1nRiNsUtbYJdQ7QRxmtnI5qNMyT6mSj7-nLCrLbxJJRdokh338XMo28EPPYKHPQAPYuZ2YbuVb74B1fdy1O3tToqQILk7-XnwyXYz0toB3gOwVA8cfs5ZmsMnN8sDYVjEMMfCNCH_uzX6X2RR2zrIlM1Eam53bhRcA/file?c_luid=cf561639"
+  },
+  {
+    "name": "AudioParamOptions.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_param/AudioParamOptions.xml",
+    "size": 2855,
+    "content_hash": "9ca595f51d441878ee67135ddd9af7272a5864b5c6a6a59e99ed89c45c7723fd",
+    "url": "https://uc2f157ebee3b716ab5ce644f7a6.dl.dropboxusercontent.com/cd/0/get/DM4uzaSFkgyD9gAYrEeR0lQQXPM0RptT9NGdMUZIL4ZPQO4UPOlDx_BMRDh97ksV4yb6cHlxpM7M9Gt7Gtsq5Xv27ZMUudCsV_rX2YOL-KjcorXWgLoLg0hfNECFRxxAefKJ-Fveib0-_RtscWXEY_nqGAqc1Sa0fe0mDv3FqsW7Ng/file?c_luid=cf561639"
+  },
+  {
+    "name": "default_volume_tables.xml",
+    "path": "/MT8163_China_Firmware/vendor/etc/default_volume_tables.xml",
+    "size": 2617,
+    "content_hash": "763c3a2a8556c18f0ce9946a15b2f8acdc7a1b4c27cd932b7b022f3672722534",
+    "url": "https://ucaf0ecde61fa1680b0d1fd7182b.dl.dropboxusercontent.com/cd/0/get/DM5EuhvRwknqpl_rQtoyKjEgZGfyJO6vksJmyem-898MUnQ-yeK3mGb3pAZhCjjcgKjge7iL2tA3tmMRKr6-nykv4yY0trNSZdTMAccu0a0DbgYd4d8m44S5iOY6b3FlZaoF_6h6jMR_ACBCKyoWya5--fd_Oz0h22HSr6PpTcSXuw/file?c_luid=cf561639"
+  },
+  {
+    "name": "vendor-audio_policy.conf",
+    "path": "/MT8163_China_Firmware/vendor/etc/audio_policy.conf",
+    "size": 5196,
+    "content_hash": "d653887b9241d1013431dc7306ee98f1927fc03ecbc1ea09da8b0ee85db49032",
+    "url": "https://uc1ca0c1e8ec355ae85b09d8ffcb.dl.dropboxusercontent.com/cd/0/get/DM7HUnqz273eEfwxck9E6p0pJPam7qpuUNSqaZ-F64wtCfgP_UVSoKJDMcB__6YN4DZXoz-HNy4eqx5ZYv0XwJfy7bo7zqm9AwCK4qIfVIy9UmV3JLZBeddYk-Ckx8mfGBVGCioUpsCv2ogDyJmpu9A_DWcMxYT_RJtrjeSRCRHA7g/file?c_luid=cf561639"
+  }
+]
