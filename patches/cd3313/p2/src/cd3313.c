@@ -139,17 +139,28 @@ static void route_gpio(struct cd3313 *d)
 
 static void select_source(struct cd3313 *d, unsigned int source)
 {
-	unsigned int effective = cd3313_effective_source(source, d->radio_via_arm);
+	unsigned int effective;
+	int ret;
 	unsigned char input;
 	bool active = !d->sleeping && d->regs.ready;
+
+	if (source > 6) {
+		remember_error(d, -EINVAL);
+		return;
+	}
+	effective = cd3313_effective_source(source, d->radio_via_arm);
+	ret = cd3313_input_byte(d->regs.desired[5], effective,
+			       d->gain[effective], &input);
+	if (ret) {
+		remember_error(d, ret);
+		return;
+	}
 
 	/* Conservative GPIO mute also covers HFP during the physical switch. */
 	if (active)
 		bus_mute(d, true);
 	fade(d, 63, 3, 8);
 	d->active_source = source;
-	cd3313_input_byte(d->regs.desired[5], effective,
-			  d->gain[effective], &input);
 	apply(d, input);
 	if (!d->sleeping && !d->replay_pending)
 		route_gpio(d);
@@ -460,32 +471,40 @@ static ssize_t cmd_read(struct file *file, char __user *buf,
 		"0110 xxxx: 0x%02x (bass gain)\n",
 		"0111 xxxx: 0x%02x (treble gain)\n"
 	};
-	char text[1024];
+	char *text;
+	const size_t capacity = 1024;
+	ssize_t ret;
 	unsigned int i;
 	size_t n;
+	text = kmalloc(capacity, GFP_KERNEL);
+	if (!text)
+		return -ENOMEM;
 	mutex_lock(&d->state);
 	if (d->dead) {
 		mutex_unlock(&d->state);
+		kfree(text);
 		return -ENODEV;
 	}
-	n = scnprintf(text, sizeof(text), "Chip CD3313\nRead reg Data:\n");
+	n = scnprintf(text, capacity, "Chip CD3313\nRead reg Data:\n");
 	for (i = 0; i < 8; i++) {
-		n += scnprintf(text+n, sizeof(text)-n, "index ");
-		n += scnprintf(text+n, sizeof(text)-n, labels[i], d->regs.desired[i]);
+		n += scnprintf(text+n, capacity-n, "index ");
+		n += scnprintf(text+n, capacity-n, labels[i], d->regs.desired[i]);
 	}
-	n += scnprintf(text+n, sizeof(text)-n,
+	n += scnprintf(text+n, capacity-n,
 		"master channel : %s(%u)\nmaster volume   : %u\nmaster mute     : 0x%x\n"
 		"mixing state    : %d\nhfp activity    : %d\nacc activity    : %d\n"
 		"loudness on     : %d\nchannel status:\n",
 		names[d->source], d->source, d->volume, d->reasons,
 		d->mixing, d->hfp, d->acc, !(d->regs.desired[5]&4) ? 4 : 0);
 	for (i = 0; i < 7; i++)
-		n += scnprintf(text+n, sizeof(text)-n, "channel %6s(%u) : mute:%x, gain %u\n",
+		n += scnprintf(text+n, capacity-n, "channel %6s(%u) : mute:%x, gain %u\n",
 			names[i], i, d->channel_mute[i], d->gain[i]);
-	n += scnprintf(text+n, sizeof(text)-n, "applied valid: 0x%x; last error: %d\n",
+	n += scnprintf(text+n, capacity-n, "applied valid: 0x%x; last error: %d\n",
 		      d->regs.valid, d->last_error);
 	mutex_unlock(&d->state);
-	return simple_read_from_buffer(buf, count, pos, text, n);
+	ret = simple_read_from_buffer(buf, count, pos, text, n);
+	kfree(text);
+	return ret;
 }
 
 static const struct file_operations fops = {
