@@ -32,6 +32,7 @@ kmem_cache_alloc_trace	DIFFERENT	476	crc-build/mm/slub.symtypes
 kstrtouint	MATCH	0	crc-build/lib/kstrtox.symtypes
 memchr	MATCH	1	crc-build/arch/arm/kernel/armksyms.symtypes
 memcpy	MATCH	1	crc-build/arch/arm/kernel/armksyms.symtypes
+memset	MATCH	1	crc-build/arch/arm/kernel/armksyms.symtypes
 misc_deregister	DIFFERENT	414	crc-build/drivers/char/misc.symtypes
 misc_register	DIFFERENT	414	crc-build/drivers/char/misc.symtypes
 mod_delayed_work_on	MATCH	11	crc-build/kernel/workqueue.symtypes
