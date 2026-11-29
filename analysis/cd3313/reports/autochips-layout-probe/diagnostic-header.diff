@@ -1,0 +1,12 @@
+diff --git a/include/linux/fs.h b/include/linux/fs.h
+index f7371edf..bf56a41e 100644
+--- a/include/linux/fs.h
++++ b/include/linux/fs.h
+@@ -699,6 +699,7 @@ struct inode {
+ 		struct rcu_head		i_rcu;
+ 	};
+ 	u64			i_version;
++	atomic64_t		i_sequence; /* see futex */
+ 	atomic_t		i_count;
+ 	atomic_t		i_dio_count;
+ 	atomic_t		i_writecount;
