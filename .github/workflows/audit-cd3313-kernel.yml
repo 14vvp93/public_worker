@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: Install tools
@@ -123,7 +123,7 @@ jobs:
           python3 patches/cd3313/p2/tools/audit_kernel_abi.py "$elf" rom/system/vendor/lib/cd3313.ko "$RUNNER_TEMP/kernel-audit/kernel.symbols.txt" "$out"
       - name: Upload diagnostic artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: cd3313-kernel-handler-audit
           path: |
