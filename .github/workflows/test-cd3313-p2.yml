@@ -35,3 +35,9 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all \
             patches/cd3313/p2/tests/test_ioctl.c -o "$RUNNER_TEMP/test_ioctl"
           "$RUNNER_TEMP/test_ioctl"
+      - name: Stress virtual CD3313 chip
+        run: |
+          set -eu
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all \
+            patches/cd3313/p2/tests/test_virtual.c -o "$RUNNER_TEMP/test_virtual"
+          "$RUNNER_TEMP/test_virtual"
