@@ -100,17 +100,17 @@ static inline int cd3313_mute_reason(unsigned int *reasons, unsigned int bit,
 }
 
 /* Saturating step, with no byte underflow at attenuation 1 or 2. */
-static inline unsigned int cd3313_fade_step(unsigned int current,
+static inline unsigned int cd3313_fade_step(unsigned int attenuation,
 		unsigned int target, unsigned int step)
 {
-	if (current > 63)
-		current = 63;
+	if (attenuation > 63)
+		attenuation = 63;
 	if (target > 63)
 		target = 63;
-	if (current < target)
-		return target - current < step ? target : current + step;
-	if (current > target)
-		return current - target < step ? target : current - step;
+	if (attenuation < target)
+		return target - attenuation < step ? target : attenuation + step;
+	if (attenuation > target)
+		return attenuation - target < step ? target : attenuation - step;
 	return target;
 }
 
