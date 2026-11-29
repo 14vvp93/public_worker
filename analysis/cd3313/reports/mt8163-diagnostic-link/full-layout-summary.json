@@ -5,6 +5,10 @@
     "MISSING_EVIDENCE": 350,
     "MATCH": 267
   },
+  "missing_breakdown": {
+    "neither": 313,
+    "candidate_only": 37
+  },
   "release_ready": false,
-  "scope": "Named type definitions referenced in emitted symtypes; not proof of semantic ABI."
+  "scope": "Named aggregate DWARF layouts; missing includes scalar typedefs, enums and opaque declarations; not proof of semantic ABI."
 }
