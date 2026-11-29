@@ -100,6 +100,37 @@ int main(void)
 		boot(&r,&v);
 		assert(v.transfers==18 && v.ms==100);
 	}
+	/* Timeout and stock NACK fail immediately, preserving desired state. */
+	for (i=1;i<=16;i++) {
+		for (j=0;j<2;j++) {
+			int err = j ? -ENXIO : -ETIMEDOUT;
+			init(&r,&v);
+			virtual_fault(&v,i,3,err);
+			assert(cd3313_resume_regs(&r)==err);
+			assert(v.transfers==i && v.fail_count==2);
+			assert(v.muted && !r.ready);
+			assert(cd3313_release_mute(&r,true)==-EAGAIN);
+			v.fail_count=0;
+			boot(&r,&v);
+		}
+	}
+	for (i=0;i<2;i++) {
+		int err = i ? -ENXIO : -ETIMEDOUT;
+		init(&r,&v);
+		boot(&r,&v);
+		n=v.transfers;
+		uint64_t before_ms=v.ms;
+		virtual_fault(&v,1,3,err);
+		assert(cd3313_set_reg(&r,0x69)==err);
+		assert(v.transfers==n+1 && v.ms==before_ms);
+		assert(v.muted && !r.ready && !(r.valid & (1u<<6)));
+		assert(r.desired[6]==0x69);
+		assert(cd3313_set_reg(&r,0x75)==-EIO && v.transfers==n+1);
+		assert(cd3313_release_mute(&r,true)==-EAGAIN);
+		v.fail_count=0;
+		boot(&r,&v);
+	}
+	puts("PASS: 34 fail-fast timeout/NACK cases and full replay recovery");
 	/* 1000 power cycles, with settings modified while asleep. */
 	init(&r,&v);
 	boot(&r,&v);

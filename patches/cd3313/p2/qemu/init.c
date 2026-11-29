@@ -216,6 +216,18 @@ static void hifi(int fd)
 	mute_expected(0);
 	wait_reg(6,0x69);
 	CHECK(param("unsafe_unmute")==0);
+	set_param("fail_result","-110");
+	set_param("fail_count","3");
+	before=param("transfers");
+	CHECK(write(fd,"6b",2)==-1 && errno==ETIMEDOUT);
+	CHECK(param("transfers")==before+1);
+	mute_expected(1);
+	set_param("fail_count","0");
+	set_param("fail_result","-121");
+	command(fd,0xf1,1,1,0,0);
+	mute_expected(0);
+	wait_reg(6,0x6b);
+	CHECK(param("unsafe_unmute")==0);
 	puts("PASS: P3 Hi-Fi suspend replay and I2C fault recovery");
 }
 
@@ -297,8 +309,10 @@ static void stress(int fd, const char *suite)
 	const int errors[]={EREMOTEIO,ETIMEDOUT,ENXIO,EIO};
 	for(unsigned int i=0;i<4;i++) {
 		set_param("fail_result",faults[i]);
-		set_param("fail_count",i<2?"3":"1");
+		set_param("fail_count","3");
+		unsigned int before = param("transfers");
 		CHECK(write(fd,"69",2)==-1 && errno==errors[i]);
+		CHECK(param("transfers")==before+(i==0?3:1));
 		mute_expected(1);
 		set_param("fail_count","0");
 		command(fd,0xf1,1,1,0,0);

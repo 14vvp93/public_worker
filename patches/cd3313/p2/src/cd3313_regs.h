@@ -61,7 +61,11 @@ static inline int cd3313_regs_init(struct cd3313_regs *r, struct cd3313_bus bus)
 
 static inline bool cd3313_retryable(int err)
 {
-	return err == -EAGAIN || err == -ETIMEDOUT || err == -EREMOTEIO;
+	/* A controller timeout already waited for completion and reset HW.
+	 * Fail closed and recover via a full replay, not another long wait.
+	 * ENXIO (stock MT65XX NACK) is also terminal for this transaction.
+	 */
+	return err == -EAGAIN || err == -EREMOTEIO;
 }
 
 /* One-byte transfers only. Never update applied state on short writes. */

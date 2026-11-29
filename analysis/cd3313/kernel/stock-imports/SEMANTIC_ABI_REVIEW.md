@@ -220,3 +220,25 @@ Updated extraction verifies the call instruction bytes against the pinned
 boot ELF, decodes bounds and validates every pair before emitting usercopy
 entries and bounded fixup windows. Actual pair validation pending next
 workflow. No driver binary or source change.
+
+## Stage 5 — exception table and fail-fast controller timeout
+
+Run 46285984070: all 455 absolute pairs in 0xc0ea8000..0xc0ea8e38
+(exclusive) validated and sorted on disk. 49 entries for arm_copy_from_user,
+48 for arm_copy_to_user. Six distinct fixup entry addresses; both converge
+on the residual calculation (requested length minus copied bytes), at
+c0b1cfc8..c0b1cfd4 and c049b904..c049b910 respectively, matching pinned
+ARM assembly. This closes the missing table-boundary and residual-fixup
+evidence; individual fault-site completeness and inline access domain
+setup still require review. No claim of full usercopy equivalence.
+
+Shared P2/P3 register transport now treats ETIMEDOUT as terminal, like
+ENXIO. EAGAIN and EREMOTEIO retain three attempts, 5 ms between attempts.
+After timeout, existing callers invalidate applied register and hold mute,
+retain requested values, and require explicit wake/full replay before
+unmute. Nominal controller completion wait for consecutive timeout drops
+from 3*600ms to 600ms; this does not bound wall time or multiple transfers
+within one ramp. No automatic replay, no shared adapter timeout changes.
+Tradeoff: even a transient timeout requires replay rather than immediate
+retry. Added 34 virtual cases, plus QEMU assertions for exact transfer
+counts and P3 recovery. CI pending; hardware untested; release_ready=false.
