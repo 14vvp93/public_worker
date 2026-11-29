@@ -32,6 +32,7 @@ kmem_cache_alloc_trace	0xe4aff1aa	0xe4aff1aa	CRC_MATCH
 kstrtouint	0xa46f2f1b	0xa46f2f1b	CRC_MATCH
 memchr	0xdd27fa87	0xdd27fa87	CRC_MATCH
 memcpy	0x9d669763	0x9d669763	CRC_MATCH
+memset	0x5f754e5a	0x5f754e5a	CRC_MATCH
 misc_deregister	0x32925d5c	0x32925d5c	CRC_MATCH
 misc_register	0x92c098e9	0x92c098e9	CRC_MATCH
 mod_delayed_work_on	0x8b211f01	0x8b211f01	CRC_MATCH

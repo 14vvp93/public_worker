@@ -32,6 +32,7 @@
          U kstrtouint
          U memchr
          U memcpy
+         U memset
          U misc_deregister
          U misc_register
          U mod_delayed_work_on
