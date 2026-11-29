@@ -69,10 +69,10 @@ jobs:
           "$CC49" --version | tee "$RUNNER_TEMP/p2-gcc49-report/compiler.txt"
           cp "$k/arch/arm/configs/tb8163p3_bsp_defconfig" "$RUNNER_TEMP/p2-gcc49-report/candidate-original.config"
           cp analysis/cd3313/kernel/kernel.config "$k/.config"
-          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" olddefconfig
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" olddefconfig 2>&1 | tee -a "$RUNNER_TEMP/p2-gcc49-report/prepare.log"
           cp "$k/.config" "$RUNNER_TEMP/p2-gcc49-report/candidate-effective.config"
           diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-gcc49-report/config.diff" || test "$?" = 1
-          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare 2>&1 | tee -a "$RUNNER_TEMP/p2-gcc49-report/prepare.log"
       - name: Compile object and record imports
         run: |
           set -euo pipefail
@@ -80,7 +80,7 @@ jobs:
           m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
           out="$RUNNER_TEMP/p2-gcc49-report"
           mkdir -p "$m/.tmp_versions"
-          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o 2>&1 | tee "$RUNNER_TEMP/p2-gcc49-report/compile.log"
           arm-linux-androideabi-readelf -hSW "$m/cd3313.o" | tee "$out/object.elf.txt"
           arm-linux-androideabi-nm -u "$m/cd3313.o" | tee "$out/object.imports.txt"
           make -s -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" kernelrelease > "$out/kernelrelease.txt"
@@ -131,6 +131,18 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: p2-mt8163-gcc49-audit
+          name: p2-mt8163-gcc49-audit-${{ github.run_attempt }}
           path: ${{ runner.temp }}/p2-gcc49-report/
           if-no-files-found: warn
+
+  publish:
+    needs: compile
+    if: ${{ always() && github.ref == 'refs/heads/cd3313/kernel-handler-audit' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/publish-cd3313-abi.yml
+    with:
+      candidate: mt8163-gcc49
+      artifact: p2-mt8163-gcc49-audit-${{ github.run_attempt }}
+      compile_result: ${{ needs.compile.result }}
