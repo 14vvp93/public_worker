@@ -23,3 +23,9 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all \
             patches/cd3313/p2/tests/test_regs.c -o "$RUNNER_TEMP/test_regs"
           "$RUNNER_TEMP/test_regs"
+      - name: Compile and test audio command encoding
+        run: |
+          set -eu
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all \
+            patches/cd3313/p2/tests/test_audio.c -o "$RUNNER_TEMP/test_audio"
+          "$RUNNER_TEMP/test_audio"
