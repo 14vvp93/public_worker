@@ -1,0 +1,179 @@
+         U __aeabi_unwind_cpp_pr0
+         U __aeabi_unwind_cpp_pr1
+         U __check_object_size
+         U __memzero
+         U __stack_chk_fail
+         U __stack_chk_guard
+         U arm_copy_from_user
+         U arm_copy_to_user
+         U arm_delay_ops
+         U fb_register_client
+         U fb_unregister_client
+         U filp_close
+         U filp_open
+         U gpio_free
+         U gpio_request
+         U gpio_to_desc
+         U gpiod_direction_output_raw
+         U gpiod_set_raw_value
+         U handler_create
+         U handler_destroy
+         U handler_thread_create
+         U handler_thread_destroy
+         U i2c_del_driver
+         U i2c_master_send
+         U i2c_register_driver
+         U kmem_cache_alloc
+         U kmem_cache_create
+         U kmem_cache_destroy
+         U kmem_cache_free
+         U kstrtouint
+         U memset
+         U misc_deregister
+         U misc_register
+         U msleep
+         U post_event_delayed
+         U printk
+         U remove_event
+         U simple_read_from_buffer
+         U simple_write_to_buffer
+         U sprintf
+         U strcat
+         U strlen
+         U warn_slowpath_null
+00000000 r .ARM.extab
+00000000 d .LANCHOR0
+00000000 b .LANCHOR1
+00000000 r .LANCHOR2
+00000000 r .LC0
+00000000 b .bss
+00000000 d .data
+00000000 N .debug_abbrev
+00000000 N .debug_frame
+00000000 N .debug_info
+00000000 N .debug_line
+00000000 N .debug_loc
+00000000 N .debug_ranges
+00000000 N .debug_str
+00000000 t .exit.text
+00000000 t .init.text
+00000000 r .modinfo
+00000000 r .rodata
+00000000 r .rodata.str1.4
+00000000 t .text
+00000000 0000000c r __UNIQUE_ID_license60
+00000000 00000b00 r ____versions
+00000000 00000200 D __this_module
+00000000 r __versions
+00000000 a cd3313.c
+00000000 a cd3313.mod.c
+00000000 0000000c T cleanup_module
+00000000 00000008 t cmd_open
+00000000 0000000c t dsp_driver_exit
+00000000 00000014 t dsp_driver_init
+00000000 00000004 b event_handler
+00000000 00000014 T init_module
+00000000 0000000c d pm_event_notifier
+00000004 00000004 b dsp_hthread
+00000008 00000004 b cmd_cachep
+00000008 00000070 t dsp_remove
+0000000c 00000022 r __UNIQUE_ID_description59
+0000000c 00000028 d audiomux_misc_device
+0000000c 0000001c r dmesg
+0000000c 00000008 b reg_bufs
+00000010 r .LC10
+00000014 r .LC1
+00000014 00000004 b master_volume
+00000018 00000004 b master_mute
+0000001c 00000004 b is_mixing
+00000020 r .LC2
+00000020 00000004 b hfp_active
+00000024 00000004 b loudness_gain
+00000028 00000029 r cd3313_voltable_40
+00000028 00000007 b channel_gain
+0000002c r .LC3
+0000002e 0000000b r __UNIQUE_ID_author58
+0000002f 00000001 b in_suspend
+00000030 00000004 b gi2c_client
+00000034 00000001 b cur_channel
+00000034 00000004 d master_channel
+00000038 00000004 d acc_on
+00000038 00000004 b bassboost_gain
+0000003c r .LC4
+0000003c 00000009 r __module_depends
+0000003c 0000001c d channel_mute
+00000045 00000009 r __UNIQUE_ID_intree21
+00000048 r .LC5
+0000004c r .LC6
+0000004e 00000041 r __UNIQUE_ID_vermagic20
+00000054 0000003d r cd3313_voltable_60
+00000058 r .LC7
+00000058 00000004 d volume_percentage
+0000005c 00000004 d volume_max
+00000060 r .LC8
+00000060 00000004 d internal_radio
+00000064 00000004 d dstinput.33941
+00000068 r .LC9
+00000068 00000070 d dsp_i2c_driver
+00000070 r .LC11
+00000078 00000188 t print_log
+00000094 00000010 r TAB.33844
+00000098 r .LC12
+0000009c r .LC13
+000000a4 0000000f r cd3313_equalizer
+000000a8 r .LC14
+000000b4 00000018 r CSWTCH.201
+000000cc 00000010 r cd3313_speaker
+000000dc 00000188 r dsp_dt_match
+000000f8 r .LC16
+00000108 r .LC17
+00000118 r .LC18
+00000144 r .LC19
+0000016c r .LC20
+00000194 r .LC21
+000001bc r .LC22
+000001e4 r .LC23
+00000200 000001c4 t cmd_ioctl
+00000208 r .LC24
+00000230 r .LC25
+00000258 r .LC26
+00000264 00000030 r dsp_i2c_id
+00000274 r .LC27
+0000028c r .LC28
+00000294 00000078 r ctl_fops
+000002a4 r .LC29
+000002bc r .LC30
+000002d4 r .LC31
+000002ec r .LC32
+00000304 r .LC33
+00000318 r .LC34
+0000033c r .LC35
+00000380 r .LC36
+000003c4 r .LC37
+000003c4 000002b4 t cmd_read
+000003f4 r .LC38
+00000408 r .LC39
+00000410 r .LC40
+00000438 r .LC41
+00000460 r .LC42
+00000468 r .LC43
+00000470 r .LC44
+00000478 r .LC45
+00000484 r .LC46
+00000494 r .LC47
+000004ac r .LC48
+000004c4 r .LC49
+000004f0 r .LC50
+00000514 r .LC51
+00000530 r .LC52
+00000678 00000090 t set_master_mute
+00000708 000000d8 t dsp_wakeup.part.0
+000007e0 000000a4 t cd3313_write_reg.constprop.3
+00000884 0000029c t dsp_probe
+00000b20 00000118 t set_equalizer_bassboost
+00000c38 00000200 t set_master_volume
+00000e38 00000110 t cmd_write
+00000f48 000003f4 t set_input_channel
+0000133c 0000014c t dsp_shutdown
+00001488 0000007c t pm_event_notify
+00001504 00000a08 t event_callback
