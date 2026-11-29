@@ -154,6 +154,56 @@ static void wait_reg(unsigned int index, unsigned int expected)
 	CHECK(0);
 }
 
+static void auto_recovery(int fd)
+{
+	unsigned int before;
+
+	/* A single timeout: no wake ioctl, exact 16-byte replay. */
+	set_param("fail_result","-110");
+	set_param("fail_count","1");
+	before=param("transfers");
+	CHECK(write(fd,"69",2)==-1 && errno==ETIMEDOUT);
+	mute_expected(1);
+	mute_expected(0);
+	wait_reg(6,0x69);
+	CHECK(param("transfers")==before+17);
+
+	/* Permanent fault: three delayed attempts, then stop. */
+	set_param("fail_count","100");
+	before=param("transfers");
+	CHECK(write(fd,"6a",2)==-1 && errno==ETIMEDOUT);
+	mute_expected(1);
+	wait_param("transfers",~0u,before+4);
+	usleep(1200000);
+	CHECK(param("transfers")==before+4);
+	CHECK(param("gpio_values")&(1u<<9));
+	set_param("fail_count","0");
+	/* Cache updates must not restart exhausted recovery. */
+	command(fd,0x55,2,0,8,0);
+	usleep(1200000);
+	CHECK(param("transfers")==before+4);
+	CHECK(param("gpio_values")&(1u<<9));
+	command(fd,0xf1,1,1,0,0);
+	mute_expected(0);
+	CHECK(param("transfers")==before+20);
+
+	/* Explicit sleep cancels a pending recovery. */
+	set_param("fail_count","1");
+	CHECK(write(fd,"6b",2)==-1 && errno==ETIMEDOUT);
+	command(fd,0xf1,1,0,0,0);
+	wait_reg(0,63);
+	before=param("transfers");
+	usleep(1500000);
+	CHECK(param("transfers")==before);
+	CHECK(param("gpio_values")&(1u<<9));
+	command(fd,0xf1,1,1,0,0);
+	mute_expected(0);
+	wait_reg(6,0x6b);
+	CHECK(param("unsafe_unmute")==0);
+	set_param("fail_result","-121");
+	puts("PASS: automatic recovery, bounded exhaustion, explicit wake and suspend cancellation");
+}
+
 static void hifi(int fd)
 {
 	uint32_t speakers[4]={14,15,13,0};
@@ -229,6 +279,7 @@ static void hifi(int fd)
 	wait_reg(6,0x6b);
 	CHECK(param("unsafe_unmute")==0);
 	puts("PASS: P3 Hi-Fi suspend replay and I2C fault recovery");
+	auto_recovery(fd);
 }
 
 static void *stress_producer(void *arg)
@@ -321,6 +372,7 @@ static void stress(int fd, const char *suite)
 	}
 	set_param("fail_result","-121");
 	puts("PASS: NACK, timeout, missing device, short transfer and direct wake recovery");
+	auto_recovery(fd);
 	}
 }
 

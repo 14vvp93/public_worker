@@ -242,3 +242,23 @@ within one ramp. No automatic replay, no shared adapter timeout changes.
 Tradeoff: even a transient timeout requires replay rather than immediate
 retry. Added 34 virtual cases, plus QEMU assertions for exact transfer
 counts and P3 recovery. CI pending; hardware untested; release_ready=false.
+
+## Stage 6 — bounded asynchronous transport recovery
+
+Stage 5 run results: all eight workflows succeeded for 85552cc. Host 34
+fail-fast cases and 100000 writes, four QEMU guests passed, 45 CRC match.
+Stage 6 now reuses the existing ordered replay worker and state mutex:
+after a genuine ready-to-fault transition, schedule up to three complete
+replays at 250/500/1000 ms delays (relative to previous failure), no new
+kernel imports, no new timer. Explicit wake after exhaustion resets budget;
+suspend/remove cancel pending callbacks. Successful replay retains 1500 ms
+settling interval, and clears budget at its end, not at initial bus success.
+Raw writes retain their errno; cache updates cannot restart exhausted
+recovery. Probe failure still aborts probe. Automatic replay on failed
+wake also bounded. Eligible errors: ETIMEDOUT, ENXIO, EREMOTEIO, EAGAIN,
+EIO. Other errno remain fail-closed until explicit wake. This changes P2
+and P3 fault behavior, not the audio profile. New QEMU tests cover single
+timeout recovery without wake, permanent fault exhaustion, cache updates,
+explicit wake and suspend cancellation in both profiles. CI pending.
+Timing is nominal; bus calls and scheduler delays are not bounded by
+these timers. Hardware/HAL tests and release gate remain outstanding.

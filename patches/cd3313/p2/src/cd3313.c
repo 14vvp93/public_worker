@@ -27,6 +27,7 @@
 #define MUTE_SLEEP 30
 #define MUTE_CHANNEL 31
 #define MUTE_TIMED 24
+#define CD3313_RECOVERY_MAX 3
 
 struct cd3313 {
 	struct i2c_client *client;
@@ -43,6 +44,7 @@ struct cd3313 {
 	bool loudness_requested;
 	unsigned int source, active_source, percentage, volume, reasons;
 	unsigned int channel_mute[7], gain[7];
+	unsigned int recovery_attempts;
 	int last_error;
 };
 
@@ -86,9 +88,23 @@ static void reason(struct cd3313 *d, unsigned int bit, bool on)
 	mute_update(d);
 }
 
+static void recover_locked(struct cd3313 *d, int ret);
+
+static void transport_result(struct cd3313 *d, int ret, bool was_ready)
+{
+	remember_error(d, ret);
+	/* Only a new hardware failure starts recovery. Cached writes while
+	 * faulted must not renew the retry budget or postpone its deadline. */
+	if (was_ready && !d->regs.ready)
+		recover_locked(d, ret);
+}
+
 static void apply(struct cd3313 *d, unsigned char byte)
 {
-	remember_error(d, cd3313_set_reg(&d->regs, byte));
+	bool was_ready = d->regs.ready;
+	int ret = cd3313_set_reg(&d->regs, byte);
+
+	transport_result(d, ret, was_ready);
 }
 
 /* Intermediate attenuation is applied-only; target survives any bus failure. */
@@ -108,7 +124,7 @@ static void fade(struct cd3313 *d, unsigned int target,
 		if (ret) {
 			d->regs.ready = false;
 			bus_mute(d, true);
-			remember_error(d, ret);
+			transport_result(d, ret, true);
 			return;
 		}
 		if (delay)
@@ -193,9 +209,12 @@ static void select_source(struct cd3313 *d, unsigned int source)
 
 static void tone(struct cd3313 *d, bool treble, int value)
 {
-	remember_error(d, CD3313_HIFI ?
+	bool was_ready = d->regs.ready;
+	int ret = CD3313_HIFI ?
 		cd3313_set_tone_index(&d->regs, treble, cd3313_hifi_tone_index(treble, value)) :
-		cd3313_set_tone(&d->regs, treble, value));
+		cd3313_set_tone(&d->regs, treble, value);
+
+	transport_result(d, ret, was_ready);
 }
 
 /* All delayed callbacks recheck the current deadline under the state lock.
@@ -219,9 +238,30 @@ static bool due(struct cd3313 *d, struct delayed_work *w, unsigned long at)
 	return true;
 }
 
+/* State mutex held. Reuse the existing ordered replay worker. */
+static void recover_locked(struct cd3313 *d, int ret)
+{
+	if (d->dead || d->sleeping || d->regs.ready || d->replay_pending ||
+	    d->recovery_attempts >= CD3313_RECOVERY_MAX)
+		return;
+	if (ret != -ETIMEDOUT && ret != -ENXIO && ret != -EREMOTEIO &&
+	    ret != -EAGAIN && ret != -EIO)
+		return;
+
+	bus_mute(d, true);
+	d->unmute_pending = true;
+	cancel_delayed_work(&d->unmute);
+	cd3313_mute_reason(&d->reasons, MUTE_SLEEP, true);
+	d->replay_pending = true;
+	schedule_at(d, &d->replay, &d->replay_at,
+		    250u << d->recovery_attempts);
+	d->recovery_attempts++;
+}
+
 static void suspend_locked(struct cd3313 *d)
 {
 	d->sleeping = true;
+	d->recovery_attempts = 0;
 	d->replay_pending = d->unmute_pending = false;
 	d->timed_pending = false;
 	cancel_delayed_work(&d->replay);
@@ -238,6 +278,7 @@ static void wake_locked(struct cd3313 *d)
 		return;
 	bus_mute(d, true);
 	d->sleeping = false;
+	d->recovery_attempts = 0;
 	d->replay_pending = d->unmute_pending = true;
 	cd3313_mute_reason(&d->reasons, MUTE_SLEEP, true);
 	schedule_at(d, &d->replay, &d->replay_at, 50);
@@ -257,6 +298,8 @@ static void replay_work(struct work_struct *work)
 	remember_error(d, ret);
 	if (!ret)
 		schedule_at(d, &d->unmute, &d->unmute_at, 1500);
+	else
+		recover_locked(d, ret);
 out:
 	mutex_unlock(&d->state);
 }
@@ -269,6 +312,7 @@ static void unmute_work(struct work_struct *work)
 	    d->unmute_pending && d->regs.ready &&
 	    due(d, &d->unmute, d->unmute_at)) {
 		d->unmute_pending = false;
+		d->recovery_attempts = 0;
 		reason(d, MUTE_SLEEP, false);
 	}
 	mutex_unlock(&d->state);
@@ -459,8 +503,12 @@ static ssize_t cmd_write(struct file *file, const char __user *buf,
 	mutex_lock(&d->state);
 	if (d->dead)
 		ret = -ENODEV;
-	else
+	else {
+		bool was_ready = d->regs.ready;
+
 		ret = cd3313_set_reg(&d->regs, value);
+		transport_result(d, ret, was_ready);
+	}
 	mutex_unlock(&d->state);
 	return ret ? ret : (ssize_t)count;
 }

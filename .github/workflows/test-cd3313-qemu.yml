@@ -138,9 +138,9 @@ jobs:
               if grep -E 'CD3313_QEMU_FAIL|Kernel panic|BUG:|WARNING: CPU:|Oops:|Unable to handle kernel' "$out/serial-$suite.log"; then exit 1; fi
               case "$suite" in
                 traffic) grep -q '^PASS: 100000 accepted ioctls' "$out/serial-$suite.log"; grep -q '^PASS: HFP bypass' "$out/serial-$suite.log" ;;
-                power) grep -q '^PASS: 20 complete guest suspend/resume' "$out/serial-$suite.log"; grep -q '^PASS: NACK, timeout' "$out/serial-$suite.log" ;;
+                power) grep -q '^PASS: 20 complete guest suspend/resume' "$out/serial-$suite.log"; grep -q '^PASS: NACK, timeout' "$out/serial-$suite.log"; grep -q '^PASS: automatic recovery' "$out/serial-$suite.log" ;;
                 lifecycle) grep -q '^PASS: 20 unbind/unload/reload races' "$out/serial-$suite.log" ;;
-                hifi) grep -q '^PASS: P3 Hi-Fi gain isolation' "$out/serial-$suite.log"; grep -q '^PASS: P3 Hi-Fi suspend replay' "$out/serial-$suite.log" ;;
+                hifi) grep -q '^PASS: P3 Hi-Fi gain isolation' "$out/serial-$suite.log"; grep -q '^PASS: P3 Hi-Fi suspend replay' "$out/serial-$suite.log"; grep -q '^PASS: automatic recovery' "$out/serial-$suite.log" ;;
               esac
             ) &
             pids+=("$!")
