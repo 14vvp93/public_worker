@@ -87,6 +87,22 @@ jobs:
                "\treturn head->next;")
           edit("include/linux/timerqueue.h", "\thead->rb_root = RB_ROOT_CACHED;",
                "\thead->head = RB_ROOT;\n\thead->next = NULL;")
+          # Second diagnostic stage: differences from independently matching AutoChips symtypes.
+          edit("include/linux/backing-dev-defs.h", "#include <linux/workqueue.h>\n",
+               "#include <linux/workqueue.h>\n#include <linux/kref.h>\n")
+          edit("include/linux/backing-dev-defs.h", "\tchar *name;\n\n\tunsigned int min_ratio;",
+               "\tchar *name;\n\tstruct kref refcnt;\n\n\tunsigned int min_ratio;")
+          edit("include/linux/blk_types.h", "\tstruct key\t*bc_keyring_key;",
+               "\tstruct super_block *bc_sb;\n\tunsigned long bc_ino;\n\tunsigned long bc_iv;\n\tstruct key\t*bc_keyring_key;")
+          edit("include/linux/blkdev.h", "\tstruct backing_dev_info\tbacking_dev_info;",
+               "\tstruct backing_dev_info *backing_dev_info;")
+          edit("include/linux/vmpressure.h", "\tunsigned long stall;\n", "")
+          edit("include/linux/vmpressure.h", "\n\tatomic_long_t users;\n\trwlock_t users_lock;\n", "")
+          edit("include/linux/pipe_fs_i.h", "\tbool (*get)(struct pipe_inode_info *, struct pipe_buffer *);",
+               "\tvoid (*get)(struct pipe_inode_info *, struct pipe_buffer *);")
+          # Adapt the inline API for compilation only; this is not a semantic backport.
+          edit("include/linux/pipe_fs_i.h", "\treturn buf->ops->get(pipe, buf);",
+               "\tbuf->ops->get(pipe, buf);\n\treturn true;")
           PY
           git -C "$k" diff -- include/linux > "$RUNNER_TEMP/p2-mt8163-layout-report/diagnostic-header.diff"
           "$k/scripts/config" --file "$k/.config" -d MTK_LOCK_DEBUG -d CMA_DEBUG -d ANDROID_LOW_MEMORY_KILLER
