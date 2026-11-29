@@ -1,0 +1,21 @@
+# Stock CD3313 old vs new: audio-path comparison
+
+Scope: old rom/system/vendor/lib/cd3313.ko (183368 bytes), new analysis/cd3313/new-firmware/cd3313.ko (188520 bytes, SHA256 6a96207794c770d05a9ba6981a25af9868f38ebac0391c1c6461cd20ed394594). Ghidra 56/56 vs 57/57 including imported stubs. ARM ELF32 LE ET_REL EABI5. Addresses below are section-relative .text offsets in objdump, not Ghidra virtual addresses (Ghidra adds 0x10000).
+
+## A1: Loudness semantics changed — leading hypothesis for excessive bass
+
+Old 0x56: .text 0x119c dispatch; 0x180c–1848 OFF sets bit 2 of reg_bufs[5], 0x193c–1964 ON clears bit 2. Old probe 0x988 loads 0x47 into the input/switch shadow (Loudness off by old ABI convention).
+New 0x56: .text 0x15b8/15bc dispatch to 0x19e0. 0x19f4 movne r3,#4; 0x1a00 reads bassboost_gain; 0x1a04 stores loudness_gain; 0x1a08 add r0,r3,r0; 0x1a0c calls new set_equalizer_bassboost at 0xb20. New 0x55 at 0x1ad0–1b04 computes base index 3 + (clamp(UI-1,0,14)>>1), adds loudness_gain, calls same helper. New probe 0xa30 loads 0x43 instead of 0x47, clearing bit 2. Thus ordinary new 0x56 OFF does NOT restore hardware OFF; the source-selection mask 0xe4 and gain-update mask 0xe7 preserve bit 2. Raw writes may change it. New helper clamps final index to 0..14 (0xb2c,0xb54–b5c), steps one index at a time through .rodata+0xa4, OR 0x60 (0xb84–b8c), waits 20 ms per step. No treble correction or volume threshold in this command.
+At UI 9 or 10 (index 7, nominal neutral according to existing tone map), old target index 7 independent of Loudness, new target index 7 OFF / 11 ON. UI 8 gives 6 / 10, not index-neutral. At UI15 new target 14 ON. Hardware bit state is inferred from original software convention; actual chip variant and analog curve require confirmation. No measured dB or listening proof. Possible double compensation if actual silicon matches legacy convention. Also bassboost_gain/loudness_gain are BSS zero: enabling before first Bass command uses index 4, not assumed neutral; same-index skip can leave alternate tone encoding.
+
+## A2: Volume modes and bounds
+Old 41-entry table; new retains symbol cd3313_voltable_40 and adds 61-byte cd3313_voltable_60 (.rodata+0x54). New ioctl command 0x09 stores arbitrary volume_max (no allowlist); selects 60 table only when max==60. Invalid max>40 other than60 permits out-of-bounds reads in set_master_volume; master_volume stored before validation; wake/source/mute paths index it without same guard. Preserve P3's safe bounds; if implementing 60 support later, allow only 40/60, validate all paths and verify HAL command ABI. No assumption that 60-mode changes analog tone by itself.
+
+## A3: GPIO board mapping
+Old probe .text 0x928/934/944 GPIO398 (0x18e); new 0x9d0/9dc/9ec GPIO474 (0x1da). Old source switch at 0xe14 uses raw0 for radio, new at 0x10c8 uses raw1 for radio. Other source polarity reversed. Do not copy this into P3 without pinctrl/board and physical routing evidence.
+
+## A4: I2C and channel control
+New cd3313_write_reg .text 0x7e0: skip I2C and return success if suspended; up to five sends, require ret==1, update shadow only on success, delay 20ms on failure, return positive1 on exhaustion. Old 0x798 writes shadow even on failed send. New inlined fades/replay continue after exhaustion and may unmute without converged registers; no distinction between terminal timeouts and retryable errors. Probe outer three attempts -> up to fifteen transfers. Keep P2/P3 fail-safe recovery rather than import stock retry behavior. New speaker command 0x15 checks each unsigned channel value <=15 separately, old only checks first argument sentinel. New still tests payload word count >=2 despite reading four words; gain 0x03 still updates inactive source hardware and lacks full index bounds. Loudness 0x56 still lacks payload length check. No claim of full new-driver safety.
+
+## Next evidence
+Extract exact .rodata arrays and .data defaults and compare imports CRC/modinfo directly from binary with reproducible script. Compare Android HAL and actual startup command sequence; determine if Loudness enabled by software, and whether actual CD3313 uses active-low bit 2. Keep old/P3 driver untouched. No deploy without backup and physical validation (kernel panic/loss of audio possible).
