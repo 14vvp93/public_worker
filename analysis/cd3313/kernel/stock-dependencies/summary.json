@@ -6,11 +6,17 @@
     "MISSING_OR_AMBIGUOUS": 8
   },
   "exception_table": {
-    "status": "BOUNDARIES_UNAVAILABLE",
-    "start": null,
-    "end": null,
-    "source": "recovered kallsyms",
-    "usercopy_entries": 0
+    "status": "ABSOLUTE_PAIRS_VALIDATED",
+    "start": 3236593664,
+    "end": 3236597304,
+    "source": "verified search_exception_tables call operands; inclusive last + 8",
+    "usercopy_entries": 97,
+    "entries": 455,
+    "sorted_on_disk": true,
+    "usercopy_by_symbol": {
+      "arm_copy_from_user": 49,
+      "arm_copy_to_user": 48
+    }
   },
   "release_ready": false
 }
