@@ -192,6 +192,7 @@ jobs:
           original = extract("rom/system/vendor/lib/cd3313.ko", names)
           candidate = extract("patches/cd3313/p2/src/cd3313.o", names)
           counts = collections.Counter()
+          missing = collections.Counter()
           with (out / "full-layout-comparison.tsv").open("w") as f:
               f.write("type\toriginal_sizes\tcandidate_sizes\tstatus\n")
               for name in sorted(names):
@@ -200,11 +201,14 @@ jobs:
                             "AMBIGUOUS" if len(a) != 1 or len(b) != 1 else
                             "MATCH" if a == b else "DIFFERENT")
                   counts[status] += 1
+                  if status == "MISSING_EVIDENCE":
+                      missing["original_only" if a else "candidate_only" if b else "neither"] += 1
                   sizes = lambda v: ",".join(str(x["size"]) for x in v) or "-"
                   f.write(f"{name}\t{sizes(a)}\t{sizes(b)}\t{status}\n")
           summary = {"symtypes_files": len(files), "named_types": len(names),
-                     "counts": dict(counts), "release_ready": False,
-                     "scope": "Named type definitions referenced in emitted symtypes; not proof of semantic ABI."}
+                     "counts": dict(counts), "missing_breakdown": dict(missing),
+                     "release_ready": False,
+                     "scope": "Named aggregate DWARF layouts; missing includes scalar typedefs, enums and opaque declarations; not proof of semantic ABI."}
           (out / "full-layout-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
           print(json.dumps(summary, indent=2))
           PY
@@ -222,6 +226,16 @@ jobs:
           assert abi["crc_counts"] == {"CRC_MATCH": 45}, abi
           assert abi["delayed_work_layout"] == "MATCH"
           assert not full["counts"].get("DIFFERENT") and not full["counts"].get("AMBIGUOUS"), full
+          # Directly used complete kernel types must match; delayed_work is checked
+          # independently above, and gpio_desc is opaque to this module.
+          import csv
+          with (p/"layout-comparison.tsv").open() as stream:
+              layouts = {row["type"]: row["status"] for row in csv.DictReader(stream, delimiter="\t")}
+          required = {"module", "i2c_client", "i2c_driver", "i2c_device_id",
+                      "device", "device_driver", "file", "inode", "file_operations",
+                      "miscdevice", "notifier_block", "fb_event", "of_device_id",
+                      "mutex", "kref", "work_struct", "timer_list", "list_head"}
+          assert all(layouts.get(t) == "LAYOUT_MATCH" for t in required), layouts
           PY
           /usr/bin/python3 patches/cd3313/p2/tools/link_diagnostic_symvers.py "$k" "$m/cd3313.o" "$out"
           make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ M="$m" KBUILD_MODPOST_FAIL_ON_WARNINGS=1 KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" modules 2>&1 | tee "$out/link.log"
