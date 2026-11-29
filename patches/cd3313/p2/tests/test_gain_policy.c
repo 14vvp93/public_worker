@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
-/* Host-only experiment. Not linked into the driver. */
+/* Exercise the same gain decision helper used by the driver. */
 #define CD3313_HOST_TEST
 #include "../src/cd3313_audio.h"
 #include <assert.h>
@@ -22,14 +22,12 @@ static void select_source(struct model *m, unsigned int source)
 
 static void update_gain(struct model *m, unsigned int source, unsigned int value)
 {
-	if (source >= 6 || value == 0x7fffffff)
-		return;
-	m->gain[source] = value & 3;
-	if (m->isolated &&
-	    source != cd3313_effective_source(m->active, m->radio_via_arm))
-		return;
-	m->input = (m->input & 0xe7) | (m->gain[source] << 3);
-	m->writes++;
+	unsigned char byte;
+	if (cd3313_gain_command(m->gain, m->active, m->radio_via_arm,
+				m->isolated, source, value, m->input, &byte)) {
+		m->input = byte;
+		m->writes++;
+	}
 }
 
 int main(void)
@@ -69,7 +67,17 @@ int main(void)
 						assert(new.input == before);
 						count++;
 					}
-	puts("PASS: isolated-gain model preserves selector/loudness and defers inactive input writes");
+	/* Raw input bytes are intentionally not synchronized to the source cache.
+	 * A subsequent active gain command changes gain bits only.
+	 */
+	{
+		struct model m = {.input = 0x5e, .active = 1, .isolated = true};
+		update_gain(&m, 2, 5);
+		assert(m.gain[2] == 1 && m.input == 0x5e && !m.writes);
+		update_gain(&m, 1, 6);
+		assert(m.gain[1] == 2 && m.input == 0x56 && m.writes == 1);
+	}
+	puts("PASS: shared gain policy preserves selector/loudness and defers inactive input writes");
 	printf("Cases: %u (host simulation; no hardware or HAL verification)\n", count);
 	return 0;
 }

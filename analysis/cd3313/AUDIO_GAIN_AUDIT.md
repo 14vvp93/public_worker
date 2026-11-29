@@ -24,3 +24,7 @@ With current ARM input register 0x45 (loudness off, gain code 0), updating AUX g
 4. Compare actual output levels and clipping with the same audio signal and identical EQ/loudness/volume settings. Do not judge an unmatched louder signal as better quality.
 
 No audio register tables, ABI CRCs, original module or boot image were changed by this audit. The precise cause of the newer module's poorer sound is not established. No hardware tests performed.
+
+## Shared policy experiment
+
+The driver and host test now share the same gain decision helper. The default build preserves legacy immediate gain application. An explicitly experimental build with KCFLAGS=-DCD3313_ISOLATED_GAIN=1 defers inactive-source gain writes until selection; the effective RADIO fallback and mixing-selected ARM source are respected. Raw register writes remain an explicit override and do not change the per-source cache. The native HAL command ordering remains unverified; do not deploy either candidate based on these host tests. No gain table, EQ, loudness or master attenuation tuning. Host tests cover 672 combinations plus raw-byte mask and cache checks. Actual results pending CI.

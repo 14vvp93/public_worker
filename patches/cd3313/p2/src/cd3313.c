@@ -14,6 +14,11 @@
 #include "cd3313_queue.h"
 #include "cd3313_audio.h"
 
+/* Experimental opt-in at build time; preserve stock behavior by default. */
+#ifndef CD3313_ISOLATED_GAIN
+#define CD3313_ISOLATED_GAIN 0
+#endif
+
 #define GPIO_MUTE 393
 #define GPIO_SUB 409
 #define GPIO_AUX 396
@@ -279,11 +284,10 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 			select_source(d, d->source);
 		break;
 	case 0x03:
-		ch = a[0];
-		if (ch == U32_MAX || ch == 6 || a[1] == 0x7fffffff)
-			break;
-		d->gain[ch] = a[1] & 3;
-		apply(d, (d->regs.desired[5] & 0xe7) | (d->gain[ch] << 3));
+		if (cd3313_gain_command(d->gain, d->active_source,
+				       d->radio_via_arm, CD3313_ISOLATED_GAIN,
+				       a[0], a[1], d->regs.desired[5], &byte))
+			apply(d, byte);
 		break;
 	case 0x04:
 		ch = a[0] == U32_MAX ? 6 : a[0];

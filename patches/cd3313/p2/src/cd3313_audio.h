@@ -106,6 +106,23 @@ static inline int cd3313_input_byte(unsigned char old, unsigned int source,
 	return 0;
 }
 
+/* Cache valid requests; optionally defer writes for inactive sources.
+ * Legacy mode applies gain immediately, even for an inactive source.
+ * Return true when the caller must submit the output byte.
+ */
+static inline bool cd3313_gain_command(unsigned int gain[7], unsigned int active,
+		bool radio_via_arm, bool isolated, unsigned int source,
+		unsigned int value, unsigned char old, unsigned char *out)
+{
+	if (source >= 6 || value == 0x7fffffff)
+		return false;
+	gain[source] = value & 3;
+	if (isolated && source != cd3313_effective_source(active, radio_via_arm))
+		return false;
+	*out = (old & 0xe7) | (gain[source] << 3);
+	return true;
+}
+
 static inline unsigned char cd3313_loudness_byte(unsigned char old, bool on)
 {
 	return on ? old & 0xfb : old | 4;
