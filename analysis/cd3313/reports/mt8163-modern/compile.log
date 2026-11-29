@@ -10,19 +10,19 @@ In file included from /home/runner/work/public_worker/public_worker/patches/cd33
 ./include/linux/i2c.h:751:9: note: in expansion of macro ‘module_driver’
   751 |         module_driver(__i2c_driver, i2c_add_driver, \
       |         ^~~~~~~~~~~~~
-/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:629:1: note: in expansion of macro ‘module_i2c_driver’
-  629 | module_i2c_driver(cd3313_driver);
+/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:658:1: note: in expansion of macro ‘module_i2c_driver’
+  658 | module_i2c_driver(cd3313_driver);
       | ^~~~~~~~~~~~~~~~~
 In file included from ./include/linux/i2c.h:30,
                  from /home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:4:
-/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:629:19: note: ‘cleanup_module’ target declared here
-  629 | module_i2c_driver(cd3313_driver);
+/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:658:19: note: ‘cleanup_module’ target declared here
+  658 | module_i2c_driver(cd3313_driver);
       |                   ^~~~~~~~~~~~~
 ./include/linux/device.h:1356:20: note: in definition of macro ‘module_driver’
  1356 | static void __exit __driver##_exit(void) \
       |                    ^~~~~~~~
-/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:629:1: note: in expansion of macro ‘module_i2c_driver’
-  629 | module_i2c_driver(cd3313_driver);
+/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:658:1: note: in expansion of macro ‘module_i2c_driver’
+  658 | module_i2c_driver(cd3313_driver);
       | ^~~~~~~~~~~~~~~~~
 ./include/linux/module.h:133:13: warning: ‘init_module’ specifies less restrictive attribute than its target ‘cd3313_driver_init’: ‘cold’ [-Wmissing-attributes]
   133 |         int init_module(void) __attribute__((alias(#initfn)));
@@ -33,17 +33,17 @@ In file included from ./include/linux/i2c.h:30,
 ./include/linux/i2c.h:751:9: note: in expansion of macro ‘module_driver’
   751 |         module_driver(__i2c_driver, i2c_add_driver, \
       |         ^~~~~~~~~~~~~
-/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:629:1: note: in expansion of macro ‘module_i2c_driver’
-  629 | module_i2c_driver(cd3313_driver);
+/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:658:1: note: in expansion of macro ‘module_i2c_driver’
+  658 | module_i2c_driver(cd3313_driver);
       | ^~~~~~~~~~~~~~~~~
-/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:629:19: note: ‘init_module’ target declared here
-  629 | module_i2c_driver(cd3313_driver);
+/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:658:19: note: ‘init_module’ target declared here
+  658 | module_i2c_driver(cd3313_driver);
       |                   ^~~~~~~~~~~~~
 ./include/linux/device.h:1351:19: note: in definition of macro ‘module_driver’
  1351 | static int __init __driver##_init(void) \
       |                   ^~~~~~~~
-/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:629:1: note: in expansion of macro ‘module_i2c_driver’
-  629 | module_i2c_driver(cd3313_driver);
+/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:658:1: note: in expansion of macro ‘module_i2c_driver’
+  658 | module_i2c_driver(cd3313_driver);
       | ^~~~~~~~~~~~~~~~~
 In file included from ./include/asm-generic/preempt.h:4,
                  from ./arch/arm/include/generated/asm/preempt.h:1,
@@ -55,7 +55,7 @@ In file included from ./include/asm-generic/preempt.h:4,
                  from ./include/linux/module.h:10:
 In function ‘check_object_size’,
     inlined from ‘copy_from_user’ at ./arch/arm/include/asm/uaccess.h:544:2,
-    inlined from ‘cmd_ioctl’ at /home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:406:11:
+    inlined from ‘cmd_ioctl’ at /home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:429:11:
 ./include/linux/thread_info.h:96:17: warning: ‘args’ may be used uninitialized [-Wmaybe-uninitialized]
    96 |                 __check_object_size(ptr, n, to_user);
       |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -63,12 +63,12 @@ In function ‘check_object_size’,
 ./include/linux/thread_info.h:89:13: note: by argument 1 of type ‘const void *’ to ‘__check_object_size’ declared here
    89 | extern void __check_object_size(const void *ptr, unsigned long n,
       |             ^~~~~~~~~~~~~~~~~~~
-/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:393:13: note: ‘args’ declared here
-  393 |         u32 args[CD3313_MAX_WORDS];
+/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:416:13: note: ‘args’ declared here
+  416 |         u32 args[CD3313_MAX_WORDS];
       |             ^~~~
 In function ‘check_object_size’,
     inlined from ‘copy_from_user’ at ./arch/arm/include/asm/uaccess.h:544:2,
-    inlined from ‘cmd_write’ at /home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:426:6:
+    inlined from ‘cmd_write’ at /home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:449:6:
 ./include/linux/thread_info.h:96:17: warning: ‘text’ may be used uninitialized [-Wmaybe-uninitialized]
    96 |                 __check_object_size(ptr, n, to_user);
       |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -76,7 +76,7 @@ In function ‘check_object_size’,
 ./include/linux/thread_info.h:89:13: note: by argument 1 of type ‘const void *’ to ‘__check_object_size’ declared here
    89 | extern void __check_object_size(const void *ptr, unsigned long n,
       |             ^~~~~~~~~~~~~~~~~~~
-/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:419:14: note: ‘text’ declared here
-  419 |         char text[12];
+/home/runner/work/public_worker/public_worker/patches/cd3313/p2/src/cd3313.c:442:14: note: ‘text’ declared here
+  442 |         char text[12];
       |              ^~~~
 make: Leaving directory '/home/runner/work/public_worker/public_worker/mt8163-candidate'
