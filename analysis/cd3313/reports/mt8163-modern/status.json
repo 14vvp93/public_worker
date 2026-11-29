@@ -1,10 +1,10 @@
 {
   "candidate": "mt8163-modern",
-  "run_id": 46304918338,
-  "run_number": 18,
+  "run_id": 46310165575,
+  "run_number": 19,
   "attempt": 1,
-  "commit": "7ca8daf0316c619567557acb4804256a012a1a95",
-  "url": "https://github.com/14vvp93/public_worker/actions/runs/46304918338",
+  "commit": "83500a03f81e30544dc1adfda1735c29c7059e84",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46310165575",
   "compile_result": "success",
   "artifact_downloaded": true,
   "files": [
@@ -26,7 +26,7 @@
   "oversized_files": [],
   "compile_jobs": [
     {
-      "id": 141477955879,
+      "id": 141494508914,
       "conclusion": "success",
       "steps": [
         {
