@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install ARM toolchain
         run: |
           sudo apt-get update -qq
@@ -51,7 +51,7 @@ jobs:
             rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-config-report"
       - name: Upload configuration and object audit (not a deployable module)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: p2-recovered-config-audit
           path: ${{ runner.temp }}/p2-config-report/
