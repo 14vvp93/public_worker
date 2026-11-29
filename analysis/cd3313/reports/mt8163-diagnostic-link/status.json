@@ -1,10 +1,10 @@
 {
   "candidate": "mt8163-diagnostic-link",
-  "run_id": 46276653505,
-  "run_number": 7,
+  "run_id": 46281964428,
+  "run_number": 8,
   "attempt": 1,
-  "commit": "1b4efec89cf069b5fd280682e5311ff55e27e9d6",
-  "url": "https://github.com/14vvp93/public_worker/actions/runs/46276653505",
+  "commit": "3ef7993d6bd1f6d6392a31904f7952e1492d4cb1",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46281964428",
   "compile_result": "success",
   "artifact_downloaded": true,
   "files": [
@@ -27,12 +27,20 @@
     "layout-comparison.tsv",
     "elf-preflight.json",
     "diagnostic-link-evidence.json",
-    "link.log"
+    "link.log",
+    "p3-target-abi-summary.json",
+    "p3-target-crc-comparison.tsv",
+    "p3-layout-comparison.tsv",
+    "p3-full-layout-summary.json",
+    "p3-diagnostic-link-evidence.json",
+    "p3-elf-preflight.json",
+    "p3-compile.log",
+    "p3-link.log"
   ],
   "oversized_files": [],
   "compile_jobs": [
     {
-      "id": 141389305744,
+      "id": 141405949641,
       "conclusion": "success",
       "steps": [
         {
@@ -89,6 +97,10 @@
         },
         {
           "name": "Gate on independent CRC and layout agreement, then diagnostic link",
+          "conclusion": "success"
+        },
+        {
+          "name": "Independently verify and link the opt-in P3 Hi-Fi profile",
           "conclusion": "success"
         },
         {

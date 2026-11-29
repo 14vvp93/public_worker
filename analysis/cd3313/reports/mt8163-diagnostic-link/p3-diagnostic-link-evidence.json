@@ -1,0 +1,324 @@
+{
+  "imports": 45,
+  "missing": [],
+  "ambiguous": [],
+  "symbols": {
+    "__aeabi_unwind_cpp_pr0": [
+      {
+        "object": "arch/arm/kernel/unwind.o",
+        "crc": 4023832326,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "__aeabi_unwind_cpp_pr1": [
+      {
+        "object": "arch/arm/kernel/unwind.o",
+        "crc": 777523398,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "__alloc_workqueue_key": [
+      {
+        "object": "kernel/workqueue.o",
+        "crc": 1134901045,
+        "class": "EXPORT_SYMBOL_GPL"
+      }
+    ],
+    "__check_object_size": [
+      {
+        "object": "mm/usercopy.o",
+        "crc": 2296094536,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "__kmalloc": [
+      {
+        "object": "mm/slub.o",
+        "crc": 316300210,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "__memzero": [
+      {
+        "object": "arch/arm/kernel/armksyms.o",
+        "crc": 262317150,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "__mutex_init": [
+      {
+        "object": "kernel/locking/mutex.o",
+        "crc": 1456065474,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "__stack_chk_fail": [
+      {
+        "object": "kernel/panic.o",
+        "crc": 3681748385,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "__stack_chk_guard": [
+      {
+        "object": "arch/arm/kernel/process.o",
+        "crc": 2405927687,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "arm_copy_from_user": [
+      {
+        "object": "arch/arm/kernel/armksyms.o",
+        "crc": 684467675,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "arm_copy_to_user": [
+      {
+        "object": "arch/arm/kernel/armksyms.o",
+        "crc": 4110046267,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "cancel_delayed_work": [
+      {
+        "object": "kernel/workqueue.o",
+        "crc": 103147196,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "cancel_delayed_work_sync": [
+      {
+        "object": "kernel/workqueue.o",
+        "crc": 4252577322,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "delayed_work_timer_fn": [
+      {
+        "object": "kernel/workqueue.o",
+        "crc": 1795620302,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "destroy_workqueue": [
+      {
+        "object": "kernel/workqueue.o",
+        "crc": 2349060620,
+        "class": "EXPORT_SYMBOL_GPL"
+      }
+    ],
+    "devm_gpio_request_one": [
+      {
+        "object": "drivers/gpio/devres.o",
+        "crc": 4154374686,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "fb_register_client": [
+      {
+        "object": "drivers/video/fbdev/core/fb_notify.o",
+        "crc": 2161544510,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "fb_unregister_client": [
+      {
+        "object": "drivers/video/fbdev/core/fb_notify.o",
+        "crc": 2972498635,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "filp_close": [
+      {
+        "object": "fs/open.o",
+        "crc": 1391866163,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "filp_open": [
+      {
+        "object": "fs/open.o",
+        "crc": 2271429908,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "gpio_to_desc": [
+      {
+        "object": "drivers/gpio/gpiolib.o",
+        "crc": 3010488199,
+        "class": "EXPORT_SYMBOL_GPL"
+      }
+    ],
+    "gpiod_set_raw_value_cansleep": [
+      {
+        "object": "drivers/gpio/gpiolib.o",
+        "crc": 1995389509,
+        "class": "EXPORT_SYMBOL_GPL"
+      }
+    ],
+    "i2c_del_driver": [
+      {
+        "object": "drivers/i2c/i2c-core.o",
+        "crc": 3601002222,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "i2c_master_send": [
+      {
+        "object": "drivers/i2c/i2c-core.o",
+        "crc": 3291035281,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "i2c_register_driver": [
+      {
+        "object": "drivers/i2c/i2c-core.o",
+        "crc": 2923805197,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "init_timer_key": [
+      {
+        "object": "kernel/time/timer.o",
+        "crc": 1592074274,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "jiffies": [
+      {
+        "object": "kernel/time/jiffies.o",
+        "crc": 1382824556,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "kfree": [
+      {
+        "object": "mm/slub.o",
+        "crc": 58330298,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "kmalloc_caches": [
+      {
+        "object": "mm/slab_common.o",
+        "crc": 381353578,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "kmem_cache_alloc_trace": [
+      {
+        "object": "mm/slub.o",
+        "crc": 3836735914,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "kstrtouint": [
+      {
+        "object": "lib/kstrtox.o",
+        "crc": 2758749979,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "memchr": [
+      {
+        "object": "arch/arm/kernel/armksyms.o",
+        "crc": 3710384775,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "memcpy": [
+      {
+        "object": "arch/arm/kernel/armksyms.o",
+        "crc": 2640746339,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "misc_deregister": [
+      {
+        "object": "drivers/char/misc.o",
+        "crc": 848452956,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "misc_register": [
+      {
+        "object": "drivers/char/misc.o",
+        "crc": 2462095593,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "mod_delayed_work_on": [
+      {
+        "object": "kernel/workqueue.o",
+        "crc": 2334203649,
+        "class": "EXPORT_SYMBOL_GPL"
+      }
+    ],
+    "module_layout": [
+      {
+        "object": "kernel/module.o",
+        "crc": 3554112439,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "msleep": [
+      {
+        "object": "kernel/time/timer.o",
+        "crc": 4188308217,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "mutex_lock": [
+      {
+        "object": "kernel/locking/mutex.o",
+        "crc": 3941711275,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "mutex_unlock": [
+      {
+        "object": "kernel/locking/mutex.o",
+        "crc": 1982227635,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "no_llseek": [
+      {
+        "object": "fs/read_write.o",
+        "crc": 4221664918,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "queue_work_on": [
+      {
+        "object": "kernel/workqueue.o",
+        "crc": 3000273454,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "scnprintf": [
+      {
+        "object": "lib/vsprintf.o",
+        "crc": 4192678018,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "simple_read_from_buffer": [
+      {
+        "object": "fs/libfs.o",
+        "crc": 1384935581,
+        "class": "EXPORT_SYMBOL"
+      }
+    ],
+    "warn_slowpath_null": [
+      {
+        "object": "kernel/panic.o",
+        "crc": 372265609,
+        "class": "EXPORT_SYMBOL"
+      }
+    ]
+  },
+  "release_ready": false,
+  "scope": "Partial independently generated object exports only; not a complete kernel build."
+}
