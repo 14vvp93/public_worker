@@ -68,6 +68,7 @@ jobs:
               "candidate.layouts.json", "object.imports.txt",
               "crc-objects-built.txt", "crc-objects-failed.txt",
               "prepare.log", "compile.log", "diagnostic-header.diff",
+              "full-layout-summary.json", "full-layout-comparison.tsv", "layout-comparison.tsv",
           )
           copied, skipped = [], []
           for name in names:
