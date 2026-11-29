@@ -1,0 +1,1912 @@
+{
+  "inode": {
+    "original": [
+      {
+        "size": 360,
+        "members": [
+          {
+            "name": "i_mode",
+            "offset": 0,
+            "size": 2,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_opflags",
+            "offset": 2,
+            "size": 2,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_uid",
+            "offset": 4,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_gid",
+            "offset": 8,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_flags",
+            "offset": 12,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_acl",
+            "offset": 16,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_default_acl",
+            "offset": 20,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_op",
+            "offset": 24,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_sb",
+            "offset": 28,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_mapping",
+            "offset": 32,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_security",
+            "offset": 36,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_ino",
+            "offset": 40,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "<anonymous>",
+            "offset": 44,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null,
+            "nested": {
+              "size": 4,
+              "members": [
+                {
+                  "name": "i_nlink",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "__i_nlink",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                }
+              ]
+            }
+          },
+          {
+            "name": "i_rdev",
+            "offset": 48,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_size",
+            "offset": 56,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_atime",
+            "offset": 64,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_mtime",
+            "offset": 72,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_ctime",
+            "offset": 80,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_lock",
+            "offset": 88,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_bytes",
+            "offset": 92,
+            "size": 2,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_blkbits",
+            "offset": 96,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_write_hint",
+            "offset": 100,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_blocks",
+            "offset": 104,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_size_seqcount",
+            "offset": 112,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_state",
+            "offset": 116,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_rwsem",
+            "offset": 120,
+            "size": 24,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "dirtied_when",
+            "offset": 144,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "dirtied_time_when",
+            "offset": 148,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_hash",
+            "offset": 152,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_io_list",
+            "offset": 160,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_lru",
+            "offset": 168,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_sb_list",
+            "offset": 176,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_wb_list",
+            "offset": 184,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "<anonymous>",
+            "offset": 192,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null,
+            "nested": {
+              "size": 8,
+              "members": [
+                {
+                  "name": "i_dentry",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_rcu",
+                  "offset": 0,
+                  "size": 8,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                }
+              ]
+            }
+          },
+          {
+            "name": "i_version",
+            "offset": 200,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_sequence",
+            "offset": 208,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_count",
+            "offset": 216,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_dio_count",
+            "offset": 220,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_writecount",
+            "offset": 224,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_fop",
+            "offset": 228,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_flctx",
+            "offset": 232,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_data",
+            "offset": 236,
+            "size": 88,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_devices",
+            "offset": 324,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "<anonymous>",
+            "offset": 332,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null,
+            "nested": {
+              "size": 4,
+              "members": [
+                {
+                  "name": "i_pipe",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_bdev",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_cdev",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_link",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_dir_seq",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                }
+              ]
+            }
+          },
+          {
+            "name": "i_generation",
+            "offset": 336,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_fsnotify_mask",
+            "offset": 340,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_fsnotify_marks",
+            "offset": 344,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_crypt_info",
+            "offset": 348,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_private",
+            "offset": 352,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          }
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "size": 352,
+        "members": [
+          {
+            "name": "i_mode",
+            "offset": 0,
+            "size": 2,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_opflags",
+            "offset": 2,
+            "size": 2,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_uid",
+            "offset": 4,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_gid",
+            "offset": 8,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_flags",
+            "offset": 12,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_acl",
+            "offset": 16,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_default_acl",
+            "offset": 20,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_op",
+            "offset": 24,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_sb",
+            "offset": 28,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_mapping",
+            "offset": 32,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_security",
+            "offset": 36,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_ino",
+            "offset": 40,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "<anonymous>",
+            "offset": 44,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null,
+            "nested": {
+              "size": 4,
+              "members": [
+                {
+                  "name": "i_nlink",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "__i_nlink",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                }
+              ]
+            }
+          },
+          {
+            "name": "i_rdev",
+            "offset": 48,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_size",
+            "offset": 56,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_atime",
+            "offset": 64,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_mtime",
+            "offset": 72,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_ctime",
+            "offset": 80,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_lock",
+            "offset": 88,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_bytes",
+            "offset": 92,
+            "size": 2,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_blkbits",
+            "offset": 96,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_write_hint",
+            "offset": 100,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_blocks",
+            "offset": 104,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_size_seqcount",
+            "offset": 112,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_state",
+            "offset": 116,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_rwsem",
+            "offset": 120,
+            "size": 24,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "dirtied_when",
+            "offset": 144,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "dirtied_time_when",
+            "offset": 148,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_hash",
+            "offset": 152,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_io_list",
+            "offset": 160,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_lru",
+            "offset": 168,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_sb_list",
+            "offset": 176,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_wb_list",
+            "offset": 184,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "<anonymous>",
+            "offset": 192,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null,
+            "nested": {
+              "size": 8,
+              "members": [
+                {
+                  "name": "i_dentry",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_rcu",
+                  "offset": 0,
+                  "size": 8,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                }
+              ]
+            }
+          },
+          {
+            "name": "i_version",
+            "offset": 200,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_count",
+            "offset": 208,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_dio_count",
+            "offset": 212,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_writecount",
+            "offset": 216,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_fop",
+            "offset": 220,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_flctx",
+            "offset": 224,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_data",
+            "offset": 228,
+            "size": 88,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_devices",
+            "offset": 316,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "<anonymous>",
+            "offset": 324,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null,
+            "nested": {
+              "size": 4,
+              "members": [
+                {
+                  "name": "i_pipe",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_bdev",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_cdev",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_link",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                },
+                {
+                  "name": "i_dir_seq",
+                  "offset": 0,
+                  "size": 4,
+                  "bit_size": null,
+                  "bit_offset": null,
+                  "data_bit_offset": null
+                }
+              ]
+            }
+          },
+          {
+            "name": "i_generation",
+            "offset": 328,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_fsnotify_mask",
+            "offset": 332,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_fsnotify_marks",
+            "offset": 336,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_crypt_info",
+            "offset": 340,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "i_private",
+            "offset": 344,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          }
+        ]
+      }
+    ]
+  },
+  "super_block": {
+    "original": [
+      {
+        "size": 1024,
+        "members": [
+          {
+            "name": "s_list",
+            "offset": 0,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_dev",
+            "offset": 8,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_blocksize_bits",
+            "offset": 12,
+            "size": 1,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_blocksize",
+            "offset": 16,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_maxbytes",
+            "offset": 24,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_type",
+            "offset": 32,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_op",
+            "offset": 36,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "dq_op",
+            "offset": 40,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_qcop",
+            "offset": 44,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_export_op",
+            "offset": 48,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_flags",
+            "offset": 52,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_iflags",
+            "offset": 56,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_magic",
+            "offset": 60,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_root",
+            "offset": 64,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_umount",
+            "offset": 68,
+            "size": 24,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_count",
+            "offset": 92,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_active",
+            "offset": 96,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_security",
+            "offset": 100,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_xattr",
+            "offset": 104,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_cop",
+            "offset": 108,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_anon",
+            "offset": 112,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_mounts",
+            "offset": 116,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_bdev",
+            "offset": 124,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_bdi",
+            "offset": 128,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_mtd",
+            "offset": 132,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_instances",
+            "offset": 136,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_quota_types",
+            "offset": 144,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_dquot",
+            "offset": 152,
+            "size": 248,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_writers",
+            "offset": 400,
+            "size": 256,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_id",
+            "offset": 656,
+            "size": 32,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_uuid",
+            "offset": 688,
+            "size": 16,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_fs_info",
+            "offset": 704,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_max_links",
+            "offset": 708,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_mode",
+            "offset": 712,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_time_gran",
+            "offset": 716,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_vfs_rename_mutex",
+            "offset": 720,
+            "size": 24,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_subtype",
+            "offset": 744,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_options",
+            "offset": 748,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_d_op",
+            "offset": 752,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "cleancache_poolid",
+            "offset": 756,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_shrink",
+            "offset": 760,
+            "size": 32,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_remove_count",
+            "offset": 792,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_readonly_remount",
+            "offset": 796,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_dio_done_wq",
+            "offset": 800,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_pins",
+            "offset": 804,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_user_ns",
+            "offset": 808,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_dentry_lru",
+            "offset": 832,
+            "size": 12,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inode_lru",
+            "offset": 896,
+            "size": 12,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "rcu",
+            "offset": 908,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "destroy_work",
+            "offset": 916,
+            "size": 16,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_sync_lock",
+            "offset": 932,
+            "size": 24,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_stack_depth",
+            "offset": 956,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inode_list_lock",
+            "offset": 960,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inodes",
+            "offset": 964,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inode_wblist_lock",
+            "offset": 972,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inodes_wb",
+            "offset": 976,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          }
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "size": 1152,
+        "members": [
+          {
+            "name": "s_list",
+            "offset": 0,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_dev",
+            "offset": 8,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_blocksize_bits",
+            "offset": 12,
+            "size": 1,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_blocksize",
+            "offset": 16,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_maxbytes",
+            "offset": 24,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_type",
+            "offset": 32,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_op",
+            "offset": 36,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "dq_op",
+            "offset": 40,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_qcop",
+            "offset": 44,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_export_op",
+            "offset": 48,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_flags",
+            "offset": 52,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_iflags",
+            "offset": 56,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_magic",
+            "offset": 60,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_root",
+            "offset": 64,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_umount",
+            "offset": 68,
+            "size": 24,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_count",
+            "offset": 92,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_active",
+            "offset": 96,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_security",
+            "offset": 100,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_xattr",
+            "offset": 104,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_cop",
+            "offset": 108,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_anon",
+            "offset": 112,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_mounts",
+            "offset": 116,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_bdev",
+            "offset": 124,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_bdi",
+            "offset": 128,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_mtd",
+            "offset": 132,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_instances",
+            "offset": 136,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_quota_types",
+            "offset": 144,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_dquot",
+            "offset": 152,
+            "size": 248,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_writers",
+            "offset": 400,
+            "size": 256,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_storage_full",
+            "offset": 656,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_autorecovery",
+            "offset": 660,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_restore_path",
+            "offset": 664,
+            "size": 128,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_permissioncheck",
+            "offset": 792,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_id",
+            "offset": 796,
+            "size": 32,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_uuid",
+            "offset": 828,
+            "size": 16,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_fs_info",
+            "offset": 844,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_max_links",
+            "offset": 848,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_mode",
+            "offset": 852,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_time_gran",
+            "offset": 856,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_vfs_rename_mutex",
+            "offset": 860,
+            "size": 24,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_subtype",
+            "offset": 884,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_options",
+            "offset": 888,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_d_op",
+            "offset": 892,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "cleancache_poolid",
+            "offset": 896,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_shrink",
+            "offset": 900,
+            "size": 32,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_remove_count",
+            "offset": 932,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_readonly_remount",
+            "offset": 936,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_dio_done_wq",
+            "offset": 940,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_pins",
+            "offset": 944,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_user_ns",
+            "offset": 948,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_dentry_lru",
+            "offset": 960,
+            "size": 12,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inode_lru",
+            "offset": 1024,
+            "size": 12,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "rcu",
+            "offset": 1036,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "destroy_work",
+            "offset": 1044,
+            "size": 16,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_sync_lock",
+            "offset": 1060,
+            "size": 24,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_stack_depth",
+            "offset": 1084,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inode_list_lock",
+            "offset": 1088,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inodes",
+            "offset": 1092,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inode_wblist_lock",
+            "offset": 1100,
+            "size": 4,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          },
+          {
+            "name": "s_inodes_wb",
+            "offset": 1104,
+            "size": 8,
+            "bit_size": null,
+            "bit_offset": null,
+            "data_bit_offset": null
+          }
+        ]
+      }
+    ]
+  }
+}

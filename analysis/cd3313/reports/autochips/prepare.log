@@ -1,0 +1,157 @@
+make: Entering directory '/home/runner/work/public_worker/public_worker/autochips-candidate'
+  HOSTCC  scripts/basic/fixdep
+  HOSTCC  scripts/kconfig/conf.o
+  SHIPPED scripts/kconfig/zconf.tab.c
+  SHIPPED scripts/kconfig/zconf.lex.c
+  SHIPPED scripts/kconfig/zconf.hash.c
+  HOSTCC  scripts/kconfig/zconf.tab.o
+In file included from scripts/kconfig/zconf.tab.c:2578:
+In function ‘dep_stack_insert’,
+    inlined from ‘sym_check_print_recursive’ at scripts/kconfig/symbol.c:1103:3,
+    inlined from ‘sym_check_deps’ at scripts/kconfig/symbol.c:1280:3:
+scripts/kconfig/symbol.c:1079:19: warning: storing the address of local variable ‘cv_stack’ in ‘check_top’ [-Wdangling-pointer=]
+ 1079 |         check_top = stack;
+      |         ~~~~~~~~~~^~~~~~~
+scripts/kconfig/symbol.c: In function ‘sym_check_deps’:
+scripts/kconfig/symbol.c:1100:26: note: ‘cv_stack’ declared here
+ 1100 |         struct dep_stack cv_stack;
+      |                          ^~~~~~~~
+scripts/kconfig/symbol.c:1070:4: note: ‘check_top’ declared here
+ 1070 | } *check_top;
+      |    ^~~~~~~~~
+  HOSTLD  scripts/kconfig/conf
+scripts/kconfig/conf  --olddefconfig Kconfig
+drivers/misc/Kconfig:794:warning: environment variable ATC_FASTDISP_VERSION undefined
+drivers/misc/Kconfig:798:warning: environment variable ATC_SLUB_DEBUG undefined
+drivers/misc/mediatek/Kconfig:16:warning: environment variable ENABLE_AB_UPDATE undefined
+drivers/misc/mediatek/Kconfig:20:warning: environment variable ATC_MACRO_VTS undefined
+drivers/misc/mediatek/Kconfig:24:warning: environment variable ATC_MULTI_DISP_SUPPORT_ENABLE undefined
+drivers/misc/mediatek/Kconfig:28:warning: environment variable ANDROID_IPOD_CONFIG undefined
+drivers/misc/mediatek/Kconfig:32:warning: environment variable ATC_DISABLE_BATTERY_CHARGER undefined
+warning: (MACH_AC8257) selects PINCTRL_AC8257 which has unmet direct dependencies (PINCTRL && !ARCH_MEDIATEK && MACH_AC8257)
+#
+# configuration written to .config
+#
+make: Leaving directory '/home/runner/work/public_worker/public_worker/autochips-candidate'
+make: Entering directory '/home/runner/work/public_worker/public_worker/autochips-candidate'
+  HOSTCC  scripts/basic/fixdep
+  HOSTCC  scripts/kconfig/conf.o
+  HOSTCC  scripts/kconfig/zconf.tab.o
+In file included from scripts/kconfig/zconf.tab.c:2578:
+In function ‘dep_stack_insert’,
+    inlined from ‘sym_check_print_recursive’ at scripts/kconfig/symbol.c:1103:3,
+    inlined from ‘sym_check_deps’ at scripts/kconfig/symbol.c:1280:3:
+scripts/kconfig/symbol.c:1079:19: warning: storing the address of local variable ‘cv_stack’ in ‘check_top’ [-Wdangling-pointer=]
+ 1079 |         check_top = stack;
+      |         ~~~~~~~~~~^~~~~~~
+scripts/kconfig/symbol.c: In function ‘sym_check_deps’:
+scripts/kconfig/symbol.c:1100:26: note: ‘cv_stack’ declared here
+ 1100 |         struct dep_stack cv_stack;
+      |                          ^~~~~~~~
+scripts/kconfig/symbol.c:1070:4: note: ‘check_top’ declared here
+ 1070 | } *check_top;
+      |    ^~~~~~~~~
+  HOSTLD  scripts/kconfig/conf
+scripts/kconfig/conf  --silentoldconfig Kconfig
+drivers/misc/Kconfig:794:warning: environment variable ATC_FASTDISP_VERSION undefined
+drivers/misc/Kconfig:798:warning: environment variable ATC_SLUB_DEBUG undefined
+drivers/misc/mediatek/Kconfig:16:warning: environment variable ENABLE_AB_UPDATE undefined
+drivers/misc/mediatek/Kconfig:20:warning: environment variable ATC_MACRO_VTS undefined
+drivers/misc/mediatek/Kconfig:24:warning: environment variable ATC_MULTI_DISP_SUPPORT_ENABLE undefined
+drivers/misc/mediatek/Kconfig:28:warning: environment variable ANDROID_IPOD_CONFIG undefined
+drivers/misc/mediatek/Kconfig:32:warning: environment variable ATC_DISABLE_BATTERY_CHARGER undefined
+warning: (MACH_AC8257) selects PINCTRL_AC8257 which has unmet direct dependencies (PINCTRL && !ARCH_MEDIATEK && MACH_AC8257)
+warning: (MACH_AC8257) selects PINCTRL_AC8257 which has unmet direct dependencies (PINCTRL && !ARCH_MEDIATEK && MACH_AC8257)
+  CHK     include/config/kernel.release
+  WRAP    arch/arm/include/generated/asm/bitsperlong.h
+  WRAP    arch/arm/include/generated/asm/clkdev.h
+  WRAP    arch/arm/include/generated/asm/cputime.h
+  WRAP    arch/arm/include/generated/asm/current.h
+  CHK     include/generated/uapi/linux/version.h
+  WRAP    arch/arm/include/generated/asm/early_ioremap.h
+  WRAP    arch/arm/include/generated/asm/emergency-restart.h
+  UPD     include/generated/uapi/linux/version.h
+  WRAP    arch/arm/include/generated/asm/errno.h
+  UPD     include/config/kernel.release
+  WRAP    arch/arm/include/generated/asm/exec.h
+  WRAP    arch/arm/include/generated/asm/ioctl.h
+  WRAP    arch/arm/include/generated/asm/ipcbuf.h
+  WRAP    arch/arm/include/generated/asm/irq_regs.h
+  WRAP    arch/arm/include/generated/asm/kdebug.h
+  WRAP    arch/arm/include/generated/asm/local.h
+  WRAP    arch/arm/include/generated/asm/local64.h
+  WRAP    arch/arm/include/generated/asm/mm-arch-hooks.h
+  WRAP    arch/arm/include/generated/asm/msgbuf.h
+  WRAP    arch/arm/include/generated/asm/msi.h
+  WRAP    arch/arm/include/generated/asm/param.h
+  WRAP    arch/arm/include/generated/asm/parport.h
+  WRAP    arch/arm/include/generated/asm/poll.h
+  WRAP    arch/arm/include/generated/asm/preempt.h
+  WRAP    arch/arm/include/generated/asm/resource.h
+  WRAP    arch/arm/include/generated/asm/rwsem.h
+  HOSTCC  scripts/basic/bin2c
+  WRAP    arch/arm/include/generated/asm/seccomp.h
+  WRAP    arch/arm/include/generated/asm/segment.h
+  WRAP    arch/arm/include/generated/asm/sembuf.h
+  WRAP    arch/arm/include/generated/asm/serial.h
+  WRAP    arch/arm/include/generated/asm/shmbuf.h
+  WRAP    arch/arm/include/generated/asm/siginfo.h
+  WRAP    arch/arm/include/generated/asm/simd.h
+  WRAP    arch/arm/include/generated/asm/socket.h
+  WRAP    arch/arm/include/generated/asm/sizes.h
+  WRAP    arch/arm/include/generated/asm/sockios.h
+  WRAP    arch/arm/include/generated/asm/termbits.h
+  WRAP    arch/arm/include/generated/asm/timex.h
+  WRAP    arch/arm/include/generated/asm/termios.h
+  WRAP    arch/arm/include/generated/asm/trace_clock.h
+  CHK     include/generated/utsrelease.h
+  UPD     include/generated/utsrelease.h
+  GEN     include/generated/mach-types.h
+  HOSTCC  scripts/dtc/dtc.o
+  HOSTCC  scripts/genksyms/genksyms.o
+  CC      scripts/mod/empty.o
+  HOSTCC  scripts/selinux/genheaders/genheaders
+  HOSTCC  scripts/mod/mk_elfconfig
+  HOSTCC  scripts/dtc/flattree.o
+  HOSTCC  scripts/selinux/mdp/mdp
+  CC      scripts/mod/devicetable-offsets.s
+  MKELF   scripts/mod/elfconfig.h
+  CHK     scripts/mod/devicetable-offsets.h
+  UPD     scripts/mod/devicetable-offsets.h
+  HOSTCC  scripts/mod/sumversion.o
+  HOSTCC  scripts/kallsyms
+  SHIPPED scripts/genksyms/parse.tab.c
+  SHIPPED scripts/genksyms/lex.lex.c
+  SHIPPED scripts/genksyms/keywords.hash.c
+  SHIPPED scripts/genksyms/parse.tab.h
+  HOSTCC  scripts/genksyms/parse.tab.o
+  HOSTCC  scripts/mod/modpost.o
+  HOSTCC  scripts/dtc/fstree.o
+  HOSTCC  scripts/genksyms/lex.lex.o
+  CC      kernel/bounds.s
+  HOSTCC  scripts/dtc/data.o
+  CHK     include/generated/timeconst.h
+  UPD     include/generated/timeconst.h
+  CHK     include/generated/bounds.h
+  UPD     include/generated/bounds.h
+  CC      arch/arm/kernel/asm-offsets.s
+  HOSTCC  scripts/dtc/livetree.o
+  CHK     include/generated/asm-offsets.h
+  UPD     include/generated/asm-offsets.h
+  CALL    scripts/checksyscalls.sh
+  HOSTCC  scripts/dtc/treesource.o
+  HOSTLD  scripts/genksyms/genksyms
+  HOSTCC  scripts/dtc/srcpos.o
+  HOSTCC  scripts/dtc/checks.o
+  HOSTCC  scripts/mod/file2alias.o
+  HOSTCC  scripts/pnmtologo
+  HOSTCC  scripts/dtc/util.o
+  HOSTCC  scripts/sortextable
+  SHIPPED scripts/dtc/dtc-lexer.lex.c
+  SHIPPED scripts/dtc/dtc-parser.tab.h
+  SHIPPED scripts/dtc/dtc-parser.tab.c
+  HOSTCC  scripts/dtc/dtc-lexer.lex.o
+  HOSTCC  scripts/dtc/dtc-parser.tab.o
+  HOSTLD  scripts/dtc/dtc
+  HOSTLD  scripts/mod/modpost
+make: Leaving directory '/home/runner/work/public_worker/public_worker/autochips-candidate'
