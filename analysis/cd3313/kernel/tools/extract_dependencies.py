@@ -26,7 +26,7 @@ groups = {
     "controller": "mtk_i2c_transfer mtk_i2c_do_transfer mtk_i2c_irq mtk_i2c_probe mtk_i2c_init_hw mtk_i2c_clock_enable mtk_i2c_clock_disable mtk_i2c_suspend_noirq mtk_i2c_resume_noirq",
     "workqueue": "__cancel_work __cancel_work_timer try_to_grab_pending __queue_work alloc_and_link_pwqs drain_workqueue flush_workqueue start_flush_work put_pwq_unlocked",
     "locking": "__mutex_lock_slowpath __mutex_unlock_slowpath blocking_notifier_chain_register blocking_notifier_chain_unregister blocking_notifier_call_chain",
-    "loader": "load_module simplify_symbols check_modinfo check_modstruct_version check_version resolve_symbol apply_relocate module_finalize do_init_module free_module unwind_module_init unwind_table_add",
+    "loader": "module_alloc __vmalloc_node_range __get_vm_area_node alloc_vmap_area layout_sections move_module load_module simplify_symbols check_modinfo check_modstruct_version check_version resolve_symbol apply_relocate module_finalize do_init_module free_module unwind_module_init unwind_table_add",
     "file": "misc_open fixup_exception search_exception_tables search_extable check_stack_object check_heap_object kmalloc_slab",
 }
 with (out/"controller-symbols.tsv").open("w") as f:
