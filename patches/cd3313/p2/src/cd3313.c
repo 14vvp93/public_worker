@@ -151,7 +151,7 @@ static void select_source(struct cd3313 *d, unsigned int source)
 	cd3313_input_byte(d->regs.desired[5], effective,
 			  d->gain[effective], &input);
 	apply(d, input);
-	if (!d->sleeping)
+	if (!d->sleeping && !d->replay_pending)
 		route_gpio(d);
 	cd3313_mute_reason(&d->reasons, MUTE_CHANNEL,
 			  d->channel_mute[source] != 0);
@@ -198,8 +198,9 @@ static void schedule_at(struct cd3313 *d, struct delayed_work *w,
 
 static bool due(struct cd3313 *d, struct delayed_work *w, unsigned long at)
 {
-	if (time_before(jiffies, at)) {
-		mod_delayed_work(d->queue.wq, w, at - jiffies);
+	unsigned long now = jiffies;
+	if (time_before(now, at)) {
+		mod_delayed_work(d->queue.wq, w, at - now);
 		return false;
 	}
 	return true;
@@ -220,7 +221,7 @@ static void suspend_locked(struct cd3313 *d)
 
 static void wake_locked(struct cd3313 *d)
 {
-	if (!d->sleeping && d->regs.ready)
+	if (!d->sleeping && (d->regs.ready || d->replay_pending))
 		return;
 	bus_mute(d, true);
 	d->sleeping = false;
@@ -294,8 +295,10 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 		break;
 	case 0x04:
 		ch = a[0] == U32_MAX ? 6 : a[0];
-		if (ch == 1 && a[2] == 16)
+		if (ch == 1 && a[2] == 16) {
 			d->hfp = !a[1];
+			mute_update(d);
+		}
 		cd3313_mute_reason(&d->channel_mute[ch], a[2],
 				  a[1] && !(ch == 0 && a[2] == 16));
 		if (ch == d->current) {
@@ -343,7 +346,7 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 		break;
 	case 0xa3:
 		d->sub = !!a[0];
-		if (!d->sleeping)
+		if (!d->sleeping && !d->replay_pending)
 			gpio_set_value_cansleep(GPIO_SUB, !d->sub);
 		break;
 	case 0xf1:
@@ -392,11 +395,12 @@ static long cmd_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 	u32 args[CD3313_MAX_WORDS];
 	unsigned int n = cd3313_words(cmd), dir = cmd >> 30;
 	void __user *ptr = (void __user *)arg;
+	static const char identification[8] = "cd3313";
 	int ret;
 
 	if (dir == 2)
 		return ((cmd >> 8) & 255) == 0xf0 ?
-			copy_to_user(ptr, "cd3313", 8) : -1;
+			copy_to_user(ptr, identification, sizeof(identification)) : -1;
 	if (dir != 1)
 		return CD3313_IOCTL_OK;
 	if (n > CD3313_MAX_WORDS)
