@@ -1,5 +1,5 @@
---- analysis/cd3313/kernel/kernel.config	2026-11-29 17:53:01.548539866 +0000
-+++ /home/runner/work/public_worker/public_worker/mt8163-candidate/.config	2026-11-29 17:54:01.244163163 +0000
+--- analysis/cd3313/kernel/kernel.config	2026-11-29 18:18:05.466703441 +0000
++++ /home/runner/work/public_worker/public_worker/mt8163-candidate/.config	2026-11-29 18:18:58.840080323 +0000
 @@ -278,7 +278,6 @@
  # CONFIG_BLK_DEV_BSGLIB is not set
  # CONFIG_BLK_DEV_INTEGRITY is not set
