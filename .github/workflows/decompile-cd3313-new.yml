@@ -23,21 +23,19 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Import binary from Dropbox only if absent
-        env:
-          DROPBOX_URL: ${{ secrets.CD3313_DROPBOX_URL }}
         run: |
           set -euo pipefail
           dest=analysis/cd3313/new-firmware/cd3313.ko
           if test -s "$dest"; then exit 0; fi
-          if test -z "$DROPBOX_URL"; then
-            echo "::error::Set repository secret CD3313_DROPBOX_URL to a fresh direct-download link."
-            exit 1
-          fi
-          # Single-use URL: exactly one GET, no preliminary HEAD, retries or URL logging.
+          test -s analysis/cd3313/new-firmware/import.request
+          IFS= read -r url < analysis/cd3313/new-firmware/import.request
+          case "$url" in https://*.dl.dropboxusercontent.com/*) ;; *) echo "::error::Invalid Dropbox download URL"; exit 1;; esac
+          echo "::add-mask::$url"
+          # One GET, no HEAD and no retry; the URL is single-use.
           curl --silent --fail --location --proto '=https' --proto-redir '=https' \
-            --max-time 120 --max-filesize 188520 --output "$dest.tmp" -- "$DROPBOX_URL" || {
+            --max-time 120 --max-filesize 188520 --output "$dest.tmp" -- "$url" || {
               rm -f "$dest.tmp"
-              echo "::error::Dropbox transfer failed; verify the link or obtain a fresh one."
+              echo "::error::Dropbox transfer failed or URL expired."
               exit 1
             }
           mv "$dest.tmp" "$dest"
@@ -61,6 +59,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f -- "$file"
+          git rm -- analysis/cd3313/new-firmware/import.request
           git commit -m 'CD3313: import verified new firmware binary [skip ci]'
           git push origin HEAD:refs/heads/cd3313/new-firmware-audit
       - uses: actions/setup-java@v5
