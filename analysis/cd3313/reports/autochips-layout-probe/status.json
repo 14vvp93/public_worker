@@ -1,10 +1,10 @@
 {
   "candidate": "autochips-layout-probe",
-  "run_id": 46264778908,
-  "run_number": 2,
+  "run_id": 46267044555,
+  "run_number": 3,
   "attempt": 1,
-  "commit": "ca098d3d4854551829fbfafa0a7f7f00f2159891",
-  "url": "https://github.com/14vvp93/public_worker/actions/runs/46264778908",
+  "commit": "d960f5ff090ce3d062b9e3a789b3fee3983e78e0",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46267044555",
   "compile_result": "success",
   "artifact_downloaded": true,
   "files": [
@@ -15,10 +15,6 @@
     "kernelrelease.txt",
     "config.diff",
     "platform-overrides.diff",
-    "effective-config-differences.tsv",
-    "dependency-coverage.tsv",
-    "ranked-dependencies.tsv",
-    "recursive-layout-differences.json",
     "original.layouts.json",
     "candidate.layouts.json",
     "object.imports.txt",
@@ -31,7 +27,7 @@
   "oversized_files": [],
   "compile_jobs": [
     {
-      "id": 141352201883,
+      "id": 141359225813,
       "conclusion": "success",
       "steps": [
         {

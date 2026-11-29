@@ -1,5 +1,5 @@
---- analysis/cd3313/kernel/kernel.config	2026-11-29 12:57:55.839105651 +0000
-+++ /home/runner/work/public_worker/public_worker/autochips-candidate/.config	2026-11-29 12:58:44.277609308 +0000
+--- analysis/cd3313/kernel/kernel.config	2026-11-29 13:23:48.907767863 +0000
++++ /home/runner/work/public_worker/public_worker/autochips-candidate/.config	2026-11-29 13:24:33.491030166 +0000
 @@ -362,7 +362,7 @@
  # CONFIG_MACH_MT8135 is not set
  # CONFIG_MACH_MT6765 is not set

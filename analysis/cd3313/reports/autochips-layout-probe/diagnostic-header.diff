@@ -1,8 +1,18 @@
 diff --git a/include/linux/fs.h b/include/linux/fs.h
-index f7371edf..bf56a41e 100644
+index f7371edf..a875a4c8 100644
 --- a/include/linux/fs.h
 +++ b/include/linux/fs.h
-@@ -699,6 +699,7 @@ struct inode {
+@@ -38,9 +38,6 @@
+ #include <asm/byteorder.h>
+ #include <uapi/linux/fs.h>
+ 
+-#ifndef CONFIG_ATC_AOSP_ENHANCEMENT
+-#define CONFIG_ATC_AOSP_ENHANCEMENT 1
+-#endif
+ 
+ struct backing_dev_info;
+ struct bdi_writeback;
+@@ -699,6 +696,7 @@ struct inode {
  		struct rcu_head		i_rcu;
  	};
  	u64			i_version;
