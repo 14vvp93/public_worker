@@ -42,3 +42,11 @@ The timerqueue declaration in stock DWARF also matches stable Linux v4.9.117. Th
 Effective config is not identical after olddefconfig: examples include CONFIG_MTK_BLOCK_TAG=y and CONFIG_MTK_LOAD_TRACKER=y missing from the candidate, CONFIG_MTK_LOCK_DEBUG=y present only in candidate, and CONFIG_CMA_DEBUG=n becoming y. Initial defconfig overlap is not equivalent to effective build config or ABI.
 
 Next: inspect the existing artifact using the member-level evidence workflow, compare full recursive definitions and candidate source revisions, and independently regenerate CRCs on a matching source tree. Any isolated header experiment must be diagnostic-only and must not be used to produce an installable module. Do not alter recovered CRCs, force loading, or flash boot.img. No changes to driver source or kernel image in this documentation update.
+
+## Alternative common-header source experiment
+
+Screened eight MT8163 repository heads by Makefile version. Amazon Karnak 4.9.117 (`ba0177b658f2f6486fd72afd1c7ef3d9b63010a9`) has all four declaration differences found in Tec4Sho. Power535 MT8163 4.9.77 (`fac0ca61708d61b8ccda1f6de53c4e2dc07305be`) matches stock timerqueue_head and exec-ID types, but lacks bd_bdi and contains d_fsdata_b.
+
+[LibreHU AutoChips AC8257](https://github.com/LibreHU/android_kernel_autochips_ac8257_4.9), pinned `83fca99a8027cb85d70ebc3838f04859a40fd0f5`, is Linux 4.9.117 and matches all four observed stock declarations: bd_bdi present, d_fsdata_b absent, timerqueue_head has head/next, task exec IDs are u32. It lacks MACH_MT8163, so is **not** a target kernel source or deployable replacement. No claim of full layout or CRC compatibility.
+
+[Diagnostic workflow](../../../.github/workflows/compare-cd3313-autochips-abi.yml), commit `2029368a9484630c6e1654c991f1e96ababaa102`, independently builds ARM32 objects with GCC 4.9 and genksyms. It starts from recovered stock config, explicitly switches MACH/MTK_PLATFORM/ARCH_MTK_PROJECT to the candidate's AC8257 values and records the overrides and effective config. Only compile/CRC/DWARF evidence is collected; no boot image or loadable module is built. Result not yet verified. Baseline remains 28/45 CRC matches; release blocked.
