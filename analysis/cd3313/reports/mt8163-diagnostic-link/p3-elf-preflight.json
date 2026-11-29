@@ -1,0 +1,30 @@
+{
+  "candidate": "cd3313.ko",
+  "imports": 45,
+  "reference_module_size": 512,
+  "candidate_module_size": 512,
+  "vermagic": "4.9.117+ SMP preempt mod_unload modversions ARMv7 p2v8 ",
+  "module_relocations": [
+    [
+      220,
+      2
+    ],
+    [
+      484,
+      2
+    ]
+  ],
+  "relocation_types": [
+    0,
+    2,
+    28,
+    29,
+    42,
+    43,
+    44
+  ],
+  "errors": [],
+  "elf_preflight_pass": true,
+  "release_ready": false,
+  "scope": "Static preflight only; no target load or semantic ABI proof."
+}

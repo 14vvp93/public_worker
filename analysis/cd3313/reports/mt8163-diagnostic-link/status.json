@@ -1,11 +1,11 @@
 {
   "candidate": "mt8163-diagnostic-link",
-  "run_id": 46290983357,
-  "run_number": 10,
+  "run_id": 46291973751,
+  "run_number": 11,
   "attempt": 1,
-  "commit": "973f514fd4b06ec6cc239ce1d9011b48c1489573",
-  "url": "https://github.com/14vvp93/public_worker/actions/runs/46290983357",
-  "compile_result": "failure",
+  "commit": "eea271fd33dd1ec72fa4d6710bd51da8f0ade46e",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46291973751",
+  "compile_result": "success",
   "artifact_downloaded": true,
   "files": [
     "target-abi-summary.json",
@@ -24,13 +24,24 @@
     "diagnostic-header.diff",
     "full-layout-summary.json",
     "full-layout-comparison.tsv",
-    "layout-comparison.tsv"
+    "layout-comparison.tsv",
+    "elf-preflight.json",
+    "diagnostic-link-evidence.json",
+    "link.log",
+    "p3-target-abi-summary.json",
+    "p3-target-crc-comparison.tsv",
+    "p3-layout-comparison.tsv",
+    "p3-full-layout-summary.json",
+    "p3-diagnostic-link-evidence.json",
+    "p3-elf-preflight.json",
+    "p3-compile.log",
+    "p3-link.log"
   ],
   "oversized_files": [],
   "compile_jobs": [
     {
-      "id": 141434301103,
-      "conclusion": "failure",
+      "id": 141437375489,
+      "conclusion": "success",
       "steps": [
         {
           "name": "Set up job",
@@ -86,11 +97,11 @@
         },
         {
           "name": "Gate on independent CRC and layout agreement, then diagnostic link",
-          "conclusion": "failure"
+          "conclusion": "success"
         },
         {
           "name": "Independently verify and link the opt-in P3 Hi-Fi profile",
-          "conclusion": "skipped"
+          "conclusion": "success"
         },
         {
           "name": "Upload configuration and object audit (not a deployable module)",
