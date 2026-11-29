@@ -128,6 +128,97 @@ static void command(int fd,unsigned int op,unsigned int n,
 	uint32_t a[3]={x,y,z};
 	send_cmd(fd,op,n,a);
 }
+static unsigned int reg_value(unsigned int index)
+{
+	char buf[128] = {0};
+	unsigned int regs[8];
+	int fd = open(PARAM "regs", O_RDONLY);
+	CHECK(fd >= 0);
+	CHECK(read(fd, buf, sizeof(buf)-1) > 0);
+	close(fd);
+	CHECK(sscanf(buf, "%u,%u,%u,%u,%u,%u,%u,%u",
+		     &regs[0], &regs[1], &regs[2], &regs[3],
+		     &regs[4], &regs[5], &regs[6], &regs[7]) == 8);
+	CHECK(index < 8);
+	return regs[index];
+}
+
+static void wait_reg(unsigned int index, unsigned int expected)
+{
+	for (unsigned int i=0;i<1000;i++) {
+		if (reg_value(index)==expected) return;
+		usleep(5000);
+	}
+	fprintf(stderr,"Register %u: actual=%u expected=%u\n",
+		index,reg_value(index),expected);
+	CHECK(0);
+}
+
+static void hifi(int fd)
+{
+	uint32_t speakers[4]={14,15,13,0};
+	unsigned int before;
+
+	CHECK(reg_value(5)==0x5f);
+	mute_expected(1);
+	command(fd,1,1,1,0,0);
+	command(fd,0x10,1,10,0,0);
+	wait_reg(0,36);
+	wait_reg(5,0x5d);
+	mute_expected(0);
+	/* The ordered loudness write also proves inactive gain did not
+	 * overwrite the currently active input gain. */
+	command(fd,3,3,2,0,0);
+	command(fd,0x56,1,1,0,0);
+	wait_reg(5,0x59);
+	command(fd,3,3,1,0,0);
+	wait_reg(5,0x51);
+	command(fd,0x10,1,13,0,0);
+	wait_reg(0,33);
+	wait_reg(5,0x55);
+	command(fd,1,1,2,0,0);
+	wait_reg(5,0x54);
+	wait_reg(0,33);
+	mute_expected(0);
+	command(fd,1,1,1,0,0);
+	wait_reg(5,0x55);
+	wait_reg(0,33);
+	mute_expected(0);
+	command(fd,0x55,2,0,8,0);
+	command(fd,0x5c,2,0,8,0);
+	wait_reg(6,0x67);
+	wait_reg(7,0x77);
+	send_cmd(fd,0x15,4,speakers);
+	wait_reg(3,0x81);
+	wait_reg(4,0xa0);
+	wait_reg(1,0xc2);
+	wait_reg(2,0xff);
+	command(fd,0x10,1,40,0,0);
+	wait_reg(0,6);
+	puts("PASS: P3 Hi-Fi gain isolation, volume, EQ, loudness and speaker encoding");
+
+	command(fd,0xf1,1,0,0,0);
+	mute_expected(1);
+	wait_reg(0,63);
+	before=param("transfers");
+	CHECK(write(fd,"6a",2)==2);
+	CHECK(param("transfers")==before);
+	command(fd,0xf1,1,1,0,0);
+	mute_expected(0);
+	wait_reg(0,6);
+	wait_reg(6,0x6a);
+	wait_reg(5,0x55);
+	CHECK(param("transfers")==before+16);
+	set_param("fail_count","3");
+	CHECK(write(fd,"69",2)==-1 && errno==EREMOTEIO);
+	mute_expected(1);
+	command(fd,0xf1,1,1,0,0);
+	mute_expected(0);
+	wait_reg(6,0x69);
+	CHECK(param("unsafe_unmute")==0);
+	puts("PASS: P3 Hi-Fi suspend replay and I2C fault recovery");
+}
+
 static void *stress_producer(void *arg)
 {
 	(void)arg;
@@ -344,7 +435,7 @@ int main(void)
 	setvbuf(stdout,NULL,_IONBF,0);
 	const char *suite=getenv("CD3313_SUITE");
 	if (!suite) suite="all";
-	CHECK(!strcmp(suite,"all") || !strcmp(suite,"traffic") || !strcmp(suite,"power") || !strcmp(suite,"lifecycle"));
+	CHECK(!strcmp(suite,"all") || !strcmp(suite,"traffic") || !strcmp(suite,"power") || !strcmp(suite,"lifecycle") || !strcmp(suite,"hifi"));
 #ifdef CD3313_DEBUG_TEST
 	CHECK(!strcmp(suite,"all"));
 #endif
@@ -362,6 +453,13 @@ int main(void)
 	char id[8]={0}, buf[1024]={0};
 	CHECK(ioctl(fd,0x8000f000UL,id)==0);
 	CHECK(!memcmp(id,"cd3313\0",8));
+	if (!strcmp(suite,"hifi")) {
+		hifi(fd);
+		close(fd);
+		CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
+		CHECK(!syscall(SYS_delete_module,"virtual_hw",O_NONBLOCK));
+		finish(1);
+	}
 	CHECK(read(fd,buf,sizeof(buf)-1)>0 && strstr(buf,"Chip CD3313"));
 	CHECK(param("written")==255 && param("transfers")>=16);
 	CHECK(ioctl(fd,0x40001000UL,a)==-1 && errno==EINVAL);

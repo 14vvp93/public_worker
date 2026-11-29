@@ -108,17 +108,29 @@ jobs:
           file /virtual_hw.ko $p/qemu/virtual_hw.ko 0644 0 0
           EOF
           "$k/usr/gen_init_cpio" "$RUNNER_TEMP/initramfs.list" | gzip -9 > "$RUNNER_TEMP/initramfs.cpio.gz"
-      - name: Run three independent ARM guests in parallel
+      - name: Build experimental P3 using the same cached guest kernel
+        run: |
+          set -euo pipefail
+          k="$RUNNER_TEMP/linux-4.9.117"
+          p="$GITHUB_WORKSPACE/patches/cd3313/p2"
+          out="$RUNNER_TEMP/qemu-report"
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M="$p/src" clean
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" M="$p/src" KCFLAGS=-DCD3313_HIFI=1 modules 2>&1 | tee "$out/p3-build.log"
+          test -s "$p/src/cd3313.ko"
+          "$k/usr/gen_init_cpio" "$RUNNER_TEMP/initramfs.list" | gzip -9 > "$RUNNER_TEMP/initramfs-hifi.cpio.gz"
+      - name: Run four independent ARM guests in parallel
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/qemu-report"
           pids=()
-          suites=(traffic power lifecycle)
+          suites=(traffic power lifecycle hifi)
           for suite in "${suites[@]}"; do
             (
+              image="$RUNNER_TEMP/initramfs.cpio.gz"
+              if [ "$suite" = hifi ]; then image="$RUNNER_TEMP/initramfs-hifi.cpio.gz"; fi
               timeout 180 qemu-system-arm -M virt,gic-version=2 -cpu cortex-a15 -smp 2 -m 768 \
                 -display none -serial stdio -monitor none -nic none -no-reboot -kernel "$RUNNER_TEMP/linux-4.9.117/arch/arm/boot/zImage" \
-                -initrd "$RUNNER_TEMP/initramfs.cpio.gz" \
+                -initrd "$image" \
                 -append "console=ttyAMA0 rdinit=/init panic=1 loglevel=7 earlycon=pl011,0x09000000 CD3313_SUITE=$suite" \
                 > "$out/serial-$suite.log" 2>&1
               grep -q "^SUITE: $suite" "$out/serial-$suite.log"
@@ -128,6 +140,7 @@ jobs:
                 traffic) grep -q '^PASS: 100000 accepted ioctls' "$out/serial-$suite.log"; grep -q '^PASS: HFP bypass' "$out/serial-$suite.log" ;;
                 power) grep -q '^PASS: 20 complete guest suspend/resume' "$out/serial-$suite.log"; grep -q '^PASS: NACK, timeout' "$out/serial-$suite.log" ;;
                 lifecycle) grep -q '^PASS: 20 unbind/unload/reload races' "$out/serial-$suite.log" ;;
+                hifi) grep -q '^PASS: P3 Hi-Fi gain isolation' "$out/serial-$suite.log"; grep -q '^PASS: P3 Hi-Fi suspend replay' "$out/serial-$suite.log" ;;
               esac
             ) &
             pids+=("$!")
