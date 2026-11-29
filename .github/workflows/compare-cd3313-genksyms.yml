@@ -1,0 +1,107 @@
+name: CD3313 genksyms cross-candidate comparison
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/compare-cd3313-genksyms.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Download independently generated ABI artifacts (no rebuild)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/genksyms"/{mt,ac,out}
+          gh run download 46267882700 --repo "$GITHUB_REPOSITORY" --name p2-mt8163-layout-audit-1 --dir "$RUNNER_TEMP/genksyms/mt"
+          gh run download 46267690797 --repo "$GITHUB_REPOSITORY" --name p2-autochips-layout-audit-1 --dir "$RUNNER_TEMP/genksyms/ac"
+      - name: Compare exported symbol type definitions
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/genksyms" <<'PY'
+          import collections, csv, json, pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          pattern = re.compile(r'(?<!\w)[tsueE]#[A-Za-z_][A-Za-z0-9_]*')
+          def tables(side):
+              result = {}
+              for p in sorted((root / side / "crc-build").rglob("*.symtypes")):
+                  d = {}
+                  for line in p.read_text(errors="replace").splitlines():
+                      parts = line.split()
+                      if parts and parts[0] == "override":
+                          parts = parts[1:]
+                      if len(parts) >= 2:
+                          d[parts[0]] = " ".join(parts[1:])
+                  result[str(p.relative_to(root / side / "crc-build"))] = d
+              assert result, side
+              return result
+          mt, ac = tables("mt"), tables("ac")
+          def rows(side):
+              with (root / side / "target-crc-comparison.tsv").open() as f:
+                  return {r["symbol"]:r for r in csv.DictReader(f, delimiter="\t")}
+          m, a = rows("mt"), rows("ac")
+          assert all(r["status"] == "CRC_MATCH" for r in a.values())
+          bad = sorted(n for n,r in m.items() if r["status"] == "CRC_DIFFERENT")
+          def closure(d, n):
+              seen, todo = set(), [n]
+              while todo:
+                  x = todo.pop()
+                  if x in seen:
+                      continue
+                  seen.add(x)
+                  todo.extend(pattern.findall(d.get(x,"")))
+              return seen
+          diffs = collections.Counter()
+          covered = set()
+          out = root / "out"
+          with (out / "genksyms-diff.tsv").open("w") as f:
+              w = csv.writer(f, delimiter="\t", lineterminator="\n")
+              w.writerow(["symbol","symtypes_file","type","mt8163_definition","autochips_definition"])
+              for n in bad:
+                  for p in sorted(mt.keys() & ac.keys()):
+                      x, y = mt[p], ac[p]
+                      if n not in x or n not in y:
+                          continue
+                      covered.add(n)
+                      for t in sorted(closure(x,n) | closure(y,n)):
+                          v, u = x.get(t), y.get(t)
+                          if v != u:
+                              diffs[t] += 1
+                              w.writerow([n,p,t,v or "<ABSENT>",u or "<ABSENT>"])
+          summary = {"mt8163_run":46267882700,"autochips_run":46267690797,
+                     "remaining_symbols":bad,"covered_symbols":sorted(covered),
+                     "uncovered_symbols":sorted(set(bad)-covered),
+                     "changed_definitions":len(diffs),
+                     "ranked_differences":diffs.most_common(40),
+                     "release_ready":False}
+          (out/"genksyms-diff-summary.json").write_text(json.dumps(summary,indent=2)+"\n")
+          print(json.dumps(summary,indent=2))
+          assert covered == set(bad), "Incomplete same-translation-unit evidence"
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p2-genksyms-diff-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/genksyms/out/
+          if-no-files-found: warn
+
+  publish:
+    needs: compile
+    if: ${{ always() && github.ref == 'refs/heads/cd3313/kernel-handler-audit' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/publish-cd3313-abi.yml
+    with:
+      candidate: mt8163-genksyms-diff
+      artifact: p2-genksyms-diff-${{ github.run_attempt }}
+      compile_result: ${{ needs.compile.result }}
