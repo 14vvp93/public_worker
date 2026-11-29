@@ -117,3 +117,60 @@ level, 3/8 extra dependencies from stage 1, 3 data addresses recovered.
 16 text imports remain, including usercopy assembly, workqueue creation and
 destruction, formatting/parsing, stack/unwind and module-layout evidence.
 No confirmed incompatible contract in reviewed paths. No release approval.
+
+## Stage 3 — remaining imported functions and data addresses
+
+All 42 direct text imports have now been examined at least at the entry,
+wrapper or contract level. 40 have scoped matching observations; the two
+ARM usercopy routines remain explicitly partial. This is a coverage count,
+not a release or full semantic equivalence percentage.
+
+| Function | Stock evidence | Pinned candidate source | Result |
+|---|---|---|---|
+| __alloc_workqueue_key | c014ce74..c014d2ec: unbound flag 0x2 and max_active=1 imply ordered 0x20000; power-efficient 0x80; zero allocation; default max_active 256; failure cleanup and NULL | kernel/workqueue.c; include/linux/workqueue.h | Observed creation contract agrees; internal ordered-pool and explicit 0x80000 flag handling remain to review |
+| destroy_workqueue | c014ac7c..c014ae98: drain first, mutex, in-flight/refcount checks, RCU or pwq reference release | kernel/workqueue.c | Observed teardown contract agrees; transitive drain and release pending |
+| filp_open | c0292690..c02926d8: getname_kernel, ERR_PTR test, file_open_name, putname | fs/open.c | Observed contract agrees |
+| filp_close | c02912f8..c0291374: count +28, f_op +20, flush +52, f_mode +36 and FMODE_PATH 0x4000, fput, return flush result | fs/open.c | Observed contract agrees |
+| kstrtouint | c04bafe4..c04bb058: optional plus, _kstrtoull, overflow of upper 32 bits gives -ERANGE, output only on success | lib/kstrtox.c | Observed contract agrees; parser internals not exhaustively reviewed |
+| scnprintf | c04ac5f0..c04ac660: vsnprintf, return min(result,size-1), size=0 returns 0 | lib/vsprintf.c: scnprintf and vscnprintf | Observed contract agrees |
+| warn_slowpath_null | c012d918..c012d940: __warn(file,line,return address,9,NULL,NULL) | kernel/panic.c | Observed wrapper agrees |
+| __stack_chk_fail | c012d3cc..c012d3d4: UDF #18, no return path | kernel/panic.c: vendor BUG() implementation | Observed fatal contract agrees |
+| module_layout | c01ce2c0: bx lr; target CRC 0xd3d773b7 independently matched; linked module layout 512 bytes | kernel/module.c: empty function for modversions type CRC | Metadata contract agrees; not proof of loader semantics |
+| __aeabi_unwind_cpp_pr0 | c01101b0: bx lr | arch/arm/kernel/unwind.c: dummy function | Stub agrees; actual EHABI unwinding pending |
+| __aeabi_unwind_cpp_pr1 | c01101b4: bx lr | arch/arm/kernel/unwind.c: dummy function | Stub agrees; actual EHABI unwinding pending |
+| memchr | c049d040..c049d060: decrement count, byte compare, return match or NULL | arch/arm/lib/memchr.S | Observed assembly sequence agrees for driver's bounded counts |
+| memcpy | c049d060..c049d390: destination saved, alignment branches, bulk and tail copy, original destination returned | arch/arm/lib/memcpy.S and copy_template.S | Observed contract agrees; not an instruction-by-instruction comparison |
+| __memzero | c049d7c0..c049d83c: zero register, alignment handling, 64-byte loop and tail stores | arch/arm/lib/memzero.S, non-CALGN path | Observed main path agrees; preceding alignment helper still inferred |
+| arm_copy_from_user | c049b144..c049b4e0: three-argument aligned/unaligned copying, zero residual on normal exit | arch/arm/lib/copy_from_user.S and copy_template.S | Partial; out-of-range fixups and exception table not recovered |
+| arm_copy_to_user | c049b550..c049b914: weak alias of __copy_to_user_std, zero residual on normal exit, residual calculation c049b904..c049b910 | arch/arm/lib/copy_to_user.S: WEAK alias and .text.fixup | Partial; actual fault-to-fixup mappings not validated |
+
+### Data symbols and inline ABI
+
+| Symbol | Stock export / observed usage | Candidate declaration | Scope |
+|---|---|---|---|
+| __stack_chk_guard | c1004548; 32-bit load in i2c_master_send and kstrtouint, compare before return | arch/arm/include/asm/stackprotector.h: unsigned long | Address and width agree; initialization not reviewed |
+| jiffies | c1002d00; 32-bit load in __queue_delayed_work and retry timing | kernel/time/jiffies.c exports jiffies; ARM32, stock CONFIG_HZ=300 | Address and access width observed; clock behavior and candidate effective HZ still need explicit comparison |
+| kmalloc_caches | c10d6a28; pointer indexed at +36 in __alloc_workqueue_key for 260-byte request | mm/slab_common.c and include/linux/slab.h: pointer array | Address and 4-byte stride observed; complete cache index mapping pending |
+
+Stock CONFIG_NR_CPUS=4 agrees with the immediate WORK_CPU_UNBOUND=4 in
+__queue_delayed_work. Candidate workqueue.h defines WORK_CPU_UNBOUND=NR_CPUS.
+CD3313 uses alloc_ordered_workqueue("cd3313",0); candidate macro passes
+WQ_UNBOUND | __WQ_ORDERED | __WQ_ORDERED_EXPLICIT with max_active=1.
+The stock entry confirms WQ_UNBOUND and __WQ_ORDERED bits, but this is
+not yet proof of __WQ_ORDERED_EXPLICIT behavior in alloc_and_link_pwqs.
+
+### Consolidated progress and remaining gates
+
+- 45/45 import addresses/CRCs recovered and independently matched.
+- 42/42 text imports examined, 40 scoped agreement, 2 partial usercopy.
+- 3/3 data export addresses with observed access patterns, not fully verified.
+- 3/8 extra dependencies reviewed in stage 1.
+- Next priorities: exception table and usercopy fixups, workqueue internal
+  cancellation/ordered pool/drain, mutex slowpaths, actual MT8163 controller
+  timeout and GPIO mapping, misc_open, notifier synchronization, inline ABI
+  (GFP, cache indexes, HZ, CPU count), module loader and unwind.
+- No confirmed incompatible contract found in these reviewed paths.
+  release_ready remains false; no diagnostic module should be installed.
+
+Source paths above refer to pinned Tec4Sho revision from stage 1.
+No driver, kernel or sound table changes were made in this stage.
