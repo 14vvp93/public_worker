@@ -40,6 +40,9 @@ jobs:
           grep -F '.section ".proc.info.init", #alloc' arch/arm/mm/proc-v7.S
           sed -i 's/\.section "\.proc\.info\.init", #alloc/.section ".proc.info.init", "a"/' arch/arm/mm/proc-v7.S
           grep -F '.section ".proc.info.init", "a"' arch/arm/mm/proc-v7.S
+          grep -F '.section ".start", #alloc, #execinstr' arch/arm/boot/compressed/head.S
+          sed -i 's/\.section "\.start", #alloc, #execinstr/.section ".start", "ax"/' arch/arm/boot/compressed/head.S
+          grep -F '.section ".start", "ax"' arch/arm/boot/compressed/head.S
           export ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
           export HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon"
           # Makefile assigns HOSTCFLAGS; command-line override takes precedence.
