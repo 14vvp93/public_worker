@@ -1,0 +1,241 @@
+name: CD3313 P2 MT8163 diagnostic module link
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/link-cd3313-mt8163-diagnostic.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            analysis/cd3313/kernel
+            patches/cd3313/p2
+            rom/system/vendor/lib/cd3313.ko
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check out pinned MT8163 Android 9 source candidate
+        uses: actions/checkout@v6
+        with:
+          repository: Tec4Sho/android_kernel_mt8163
+          ref: 5e30c60d1811a1f8a307a10c3df2463febe1677b
+          path: mt8163-candidate
+          persist-credentials: false
+      - name: Check out pinned GCC 4.9 toolchain candidate
+        uses: actions/checkout@v6
+        with:
+          repository: LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9
+          ref: 111258a10e017f067b27e6cfcea7619d753f3309
+          path: gcc49
+          persist-credentials: false
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bc bison flex libssl-dev python3-pyelftools
+      - name: Verify GCC 4.9 and binutils before build
+        run: |
+          set -euo pipefail
+          bin="$GITHUB_WORKSPACE/gcc49/bin"
+          cc="$bin/real-arm-linux-androideabi-gcc"
+          test -x "$cc"
+          "$cc" --version
+          "$cc" -dumpversion | grep -E '^4\.9([.x]|$)'
+          "$bin/arm-linux-androideabi-as" --version
+          printf 'int probe;\n' | "$cc" -x c -c -o "$RUNNER_TEMP/gcc49-probe.o" -
+          "$bin/arm-linux-androideabi-readelf" -h "$RUNNER_TEMP/gcc49-probe.o" | tee "$RUNNER_TEMP/gcc49-probe.elf"
+          grep -q 'Machine:.*ARM' "$RUNNER_TEMP/gcc49-probe.elf"
+          echo "CROSS49=$bin/arm-linux-androideabi-" >> "$GITHUB_ENV"
+          echo "CC49=$cc" >> "$GITHUB_ENV"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Prepare MT8163 candidate with recovered configuration
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/mt8163-candidate"
+          mkdir -p "$RUNNER_TEMP/p2-mt8163-link-report"
+          git -C "$k" rev-parse HEAD | tee "$RUNNER_TEMP/p2-mt8163-link-report/source-commit.txt"
+          "$CC49" --version | tee "$RUNNER_TEMP/p2-mt8163-link-report/compiler.txt"
+          cp "$k/arch/arm/configs/tb8163p3_bsp_defconfig" "$RUNNER_TEMP/p2-mt8163-link-report/candidate-original.config"
+          cp analysis/cd3313/kernel/kernel.config "$k/.config"
+          # Diagnostic only: reproduce four declarations independently observed in stock DWARF.
+          # Never build a boot image or distribute a linked module from this incomplete backport.
+          python3 - "$k" <<'PY'
+          import pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          def edit(name, before, after):
+              p = root / name
+              s = p.read_text()
+              assert s.count(before) == 1, name
+              p.write_text(s.replace(before, after))
+          edit("include/linux/fs.h", "\tstruct request_queue *  bd_queue;\n",
+               "\tstruct request_queue *  bd_queue;\n\tstruct backing_dev_info *bd_bdi;\n")
+          edit("include/linux/dcache.h", "\t/* MTK:debug for hard to find reason issue */\n\tvoid *d_fsdata_b[3];\n", "")
+          edit("include/linux/sched.h", "\tu64 parent_exec_id;\n\tu64 self_exec_id;",
+               "\tu32 parent_exec_id;\n\tu32 self_exec_id;")
+          edit("include/linux/timerqueue.h", "\tstruct rb_root_cached rb_root;",
+               "\tstruct rb_root head;\n\tstruct timerqueue_node *next;")
+          edit("include/linux/timerqueue.h",
+               "\tstruct rb_node *leftmost = rb_first_cached(&head->rb_root);\n\n\treturn rb_entry(leftmost, struct timerqueue_node, node);",
+               "\treturn head->next;")
+          edit("include/linux/timerqueue.h", "\thead->rb_root = RB_ROOT_CACHED;",
+               "\thead->head = RB_ROOT;\n\thead->next = NULL;")
+          # Second diagnostic stage: differences from independently matching AutoChips symtypes.
+          edit("include/linux/backing-dev-defs.h", "#include <linux/workqueue.h>\n",
+               "#include <linux/workqueue.h>\n#include <linux/kref.h>\n")
+          edit("include/linux/backing-dev-defs.h", "\tchar *name;\n\n\tunsigned int min_ratio;",
+               "\tchar *name;\n\tstruct kref refcnt;\n\n\tunsigned int min_ratio;")
+          edit("include/linux/blk_types.h", "\tstruct key\t*bc_keyring_key;",
+               "\tstruct super_block *bc_sb;\n\tunsigned long bc_ino;\n\tunsigned long bc_iv;\n\tstruct key\t*bc_keyring_key;")
+          edit("include/linux/blkdev.h", "\tstruct backing_dev_info\tbacking_dev_info;",
+               "\tstruct backing_dev_info *backing_dev_info;")
+          edit("include/linux/vmpressure.h", "\tunsigned long stall;\n", "")
+          edit("include/linux/vmpressure.h", "\n\tatomic_long_t users;\n\trwlock_t users_lock;\n", "")
+          edit("include/linux/pipe_fs_i.h", "\tbool (*get)(struct pipe_inode_info *, struct pipe_buffer *);",
+               "\tvoid (*get)(struct pipe_inode_info *, struct pipe_buffer *);")
+          # Adapt the inline API for compilation only; this is not a semantic backport.
+          edit("include/linux/pipe_fs_i.h", "\treturn buf->ops->get(pipe, buf);",
+               "\tbuf->ops->get(pipe, buf);\n\treturn true;")
+          PY
+          git -C "$k" diff -- include/linux > "$RUNNER_TEMP/p2-mt8163-link-report/diagnostic-header.diff"
+          "$k/scripts/config" --file "$k/.config" -d MTK_LOCK_DEBUG -d CMA_DEBUG -d ANDROID_LOW_MEMORY_KILLER
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" olddefconfig 2>&1 | tee -a "$RUNNER_TEMP/p2-mt8163-link-report/prepare.log"
+          cp "$k/.config" "$RUNNER_TEMP/p2-mt8163-link-report/candidate-effective.config"
+          grep -qx 'CONFIG_ARM=y' "$k/.config"
+          grep -qx 'CONFIG_MACH_MT8163=y' "$k/.config"
+          grep -qx 'CONFIG_MODVERSIONS=y' "$k/.config"
+          diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-mt8163-link-report/config.diff" || test "$?" = 1
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare 2>&1 | tee -a "$RUNNER_TEMP/p2-mt8163-link-report/prepare.log"
+      - name: Compile object and record imports
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/mt8163-candidate"
+          m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
+          out="$RUNNER_TEMP/p2-mt8163-link-report"
+          mkdir -p "$m/.tmp_versions"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o 2>&1 | tee "$RUNNER_TEMP/p2-mt8163-link-report/compile.log"
+          arm-linux-androideabi-readelf -hSW "$m/cd3313.o" | tee "$out/object.elf.txt"
+          arm-linux-androideabi-nm -u "$m/cd3313.o" | tee "$out/object.imports.txt"
+          make -s -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" kernelrelease > "$out/kernelrelease.txt"
+      - name: Compare original and candidate DWARF layouts
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 patches/cd3313/p2/tools/compare_layouts.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-mt8163-link-report"
+      - name: Generate independent candidate export CRC evidence
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/mt8163-candidate"
+          out="$RUNNER_TEMP/p2-mt8163-link-report"
+          grep -qx 'CONFIG_MODVERSIONS=y' "$k/.config"
+          mkdir -p "$out/crc-build"
+          : > "$out/crc-objects-built.txt"
+          : > "$out/crc-objects-failed.txt"
+          objects=(
+            kernel/workqueue.o kernel/locking/mutex.o kernel/module.o
+            kernel/time/timer.o kernel/time/time.o kernel/panic.o kernel/time/jiffies.o
+            kernel/sched/core.o
+            mm/slub.o mm/slab_common.o mm/usercopy.o
+            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o drivers/gpio/devres.o
+            drivers/video/fbdev/core/fb_notify.o fs/open.o fs/read_write.o fs/libfs.o
+            drivers/i2c/i2c-core.o drivers/char/misc.o
+            lib/kstrtox.o lib/vsprintf.o lib/string.o
+            arch/arm/kernel/armksyms.o arch/arm/kernel/unwind.o arch/arm/kernel/process.o
+          )
+          for obj in "${objects[@]}"; do
+            if make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" KBUILD_SYMTYPES=1 "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
+              echo "$obj" >> "$out/crc-objects-built.txt"
+            else
+              echo "$obj" >> "$out/crc-objects-failed.txt"
+            fi
+          done
+          cat "$out/crc-objects-built.txt" "$out/crc-objects-failed.txt"
+          (cd "$k" && find . -name "*.symtypes" -type f -exec cp --parents -t "$out/crc-build/" {} +)
+      - name: Compare actual imports and vendor workqueue offsets
+        run: |
+          /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" \
+            patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-mt8163-link-report" "$GITHUB_WORKSPACE/mt8163-candidate"
+      - name: Locate shared genksyms dependencies and compare recursive DWARF layouts
+        run: |
+          grep -q CRC_DIFFERENT "$RUNNER_TEMP/p2-mt8163-link-report/target-crc-comparison.tsv" || exit 0
+          /usr/bin/python3 patches/cd3313/p2/tools/trace_abi_dependencies.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o \
+            "$RUNNER_TEMP/p2-mt8163-link-report" analysis/cd3313/kernel/kernel.config
+      - name: Compare all shared named DWARF layouts including matching CRC dependencies
+        run: |
+          set -euo pipefail
+          PYTHONPATH=patches/cd3313/p2/tools /usr/bin/python3 - "$RUNNER_TEMP/p2-mt8163-link-report" <<'PY'
+          import collections, json, pathlib, re, sys
+          from compare_layouts import extract
+          out = pathlib.Path(sys.argv[1])
+          files = sorted((out / "crc-build").rglob("*.symtypes"))
+          assert files, "No independent genksyms type evidence"
+          names = set()
+          for path in files:
+              names.update(re.findall(r"(?<!\w)[stu]#([A-Za-z_][A-Za-z0-9_]*)",
+                                      path.read_text(errors="replace")))
+          original = extract("rom/system/vendor/lib/cd3313.ko", names)
+          candidate = extract("patches/cd3313/p2/src/cd3313.o", names)
+          counts = collections.Counter()
+          with (out / "full-layout-comparison.tsv").open("w") as f:
+              f.write("type\toriginal_sizes\tcandidate_sizes\tstatus\n")
+              for name in sorted(names):
+                  a, b = original.get(name, []), candidate.get(name, [])
+                  status = ("MISSING_EVIDENCE" if not a or not b else
+                            "AMBIGUOUS" if len(a) != 1 or len(b) != 1 else
+                            "MATCH" if a == b else "DIFFERENT")
+                  counts[status] += 1
+                  sizes = lambda v: ",".join(str(x["size"]) for x in v) or "-"
+                  f.write(f"{name}\t{sizes(a)}\t{sizes(b)}\t{status}\n")
+          summary = {"symtypes_files": len(files), "named_types": len(names),
+                     "counts": dict(counts), "release_ready": False,
+                     "scope": "Named type definitions referenced in emitted symtypes; not proof of semantic ABI."}
+          (out / "full-layout-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          print(json.dumps(summary, indent=2))
+          PY
+      - name: Gate on independent CRC and layout agreement, then diagnostic link
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/mt8163-candidate"
+          m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
+          out="$RUNNER_TEMP/p2-mt8163-link-report"
+          /usr/bin/python3 - "$out" <<'PY'
+          import json, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          abi = json.loads((p/"target-abi-summary.json").read_text())
+          full = json.loads((p/"full-layout-summary.json").read_text())
+          assert abi["crc_counts"] == {"CRC_MATCH": 45}, abi
+          assert abi["delayed_work_layout"] == "MATCH"
+          assert not full["counts"].get("DIFFERENT") and not full["counts"].get("AMBIGUOUS"), full
+          PY
+          /usr/bin/python3 patches/cd3313/p2/tools/link_diagnostic_symvers.py "$k" "$m/cd3313.o" "$out"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" KBUILD_MODPOST_FAIL_ON_WARNINGS=1 KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" modules 2>&1 | tee "$out/link.log"
+          /usr/bin/python3 patches/cd3313/p2/tools/check_linked_module.py rom/system/vendor/lib/cd3313.ko "$m/cd3313.ko" analysis/cd3313/kernel/loader-exports.tsv --report "$out/elf-preflight.json"
+          # The binary is deliberately not uploaded. Only static evidence is published.
+          rm -f "$m/cd3313.ko"
+      - name: Upload configuration and object audit (not a deployable module)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: p2-mt8163-link-audit-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p2-mt8163-link-report/
+          if-no-files-found: warn
+
+  publish:
+    needs: compile
+    if: ${{ always() && github.ref == 'refs/heads/cd3313/kernel-handler-audit' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/publish-cd3313-abi.yml
+    with:
+      candidate: mt8163-diagnostic-link
+      artifact: p2-mt8163-link-audit-${{ github.run_attempt }}
+      compile_result: ${{ needs.compile.result }}
