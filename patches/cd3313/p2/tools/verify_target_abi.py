@@ -44,7 +44,7 @@ with (report / "target-crc-comparison.tsv").open("w") as f:
                 + f"\t{status}\n")
 layouts = json.loads((report / "candidate.layouts.json").read_text())
 # Vendor disassembly delayed_work_timer_fn 0xc0147680:
-# wq [r0+44], cpu [r3+40]. __queue_delayed_work: timer +16,
+# cpu [r0+44], wq [r3+40]. __queue_delayed_work: timer +16,
 # timer.expires +24, function +28, data +32.
 expected = {"work": 0, "timer": 16, "wq": 40, "cpu": 44}
 variants = layouts.get("delayed_work", [])

@@ -103,7 +103,7 @@ jobs:
             kernel/time/timer.o kernel/time/time.o kernel/panic.o kernel/time/jiffies.o
             kernel/sched/core.o
             mm/slub.o mm/slab_common.o mm/usercopy.o
-            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o drivers/gpio/gpiolib-devres.o
+            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o drivers/gpio/devres.o
             drivers/video/fbdev/core/fb_notify.o fs/open.o fs/read_write.o fs/libfs.o
             drivers/i2c/i2c-core.o drivers/char/misc.o
             lib/kstrtox.o lib/vsprintf.o lib/string.o
@@ -122,6 +122,11 @@ jobs:
         run: |
           /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" \
             patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-gcc49-report" "$GITHUB_WORKSPACE/mt8163-candidate"
+      - name: Locate shared genksyms dependencies and compare recursive DWARF layouts
+        run: |
+          /usr/bin/python3 patches/cd3313/p2/tools/trace_abi_dependencies.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o \
+            "$RUNNER_TEMP/p2-gcc49-report" analysis/cd3313/kernel/kernel.config
       - name: Upload configuration and object audit (not a deployable module)
         if: always()
         uses: actions/upload-artifact@v6
