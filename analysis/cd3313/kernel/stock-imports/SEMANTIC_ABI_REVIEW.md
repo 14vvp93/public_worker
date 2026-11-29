@@ -282,3 +282,33 @@ for a runtime conversion call without hardcoding HZ. Timing, retry
 budget, mute and lifecycle policy are unchanged. Strict ABI gate remains
 unchanged; new compile/link evidence required before claiming 45 imports.
 No CRC substitution or diagnostic module deployment.
+
+## Stage 7 — teardown and callback synchronization
+
+Stock dependency evidence run 46285984070 compared with pinned candidate
+kernel/workqueue.c, kernel/notifier.c and drivers/char/misc.c.
+
+| Internal function | Stock instruction evidence | Reviewed contract |
+|---|---|---|
+| try_to_grab_pending | c0149c30..c0149c54 IRQ save, pending bit 0; c0149cb4..c0149cc8 del_timer at work+16; c0149cd4..c0149d38 pool lock, unlink and decrement in-flight; c0149c94..c0149cd0 restore IRQ and -EAGAIN/-ENOENT | Matches timer/pending/pool handling |
+| __cancel_work | c0149e28..c0149e3c retries -EAGAIN, returns false for negative; c0149e40..c0149e80 clears pending and restores IRQ | Non-sync cancel does not wait for running callback |
+| __cancel_work_timer | c014a394..c014a3e0 waits/retries competing cancels then sets pending/canceling bits; c014a3ec..c014a418 flush barrier and completion wait then clear work data; c014a444 wakes other cancelers | Synchronous cancel waits for executing work |
+| drain_workqueue | c014ab60..c014ab8c increments drainer count and sets 0x10000; c014abe4..c014ac38 flush and test active/delayed list; c014ac3c..c014ac60 clear draining | Matches candidate drain loop; no fixed duration |
+| blocking_notifier_chain_unregister | c0151888..c01518e8 write semaphore across list deletion; separate boot-only branch | Matches runtime unregister |
+| blocking_notifier_call_chain | c0151d54..c0151db8 read semaphore held during callbacks, stop mask 0x8000 | Runtime unregister excludes concurrent callbacks |
+| misc_open | c052d898..c052d93c misc mutex held during module reference acquisition, private_data at file+148, f_op at +20, open callback at fops+48 | Matches open handoff and serialization against deregister |
+
+CD3313 suspend holds state mutex and uses non-sync cancel; dequeued
+callbacks recheck state/deadline after acquiring state. Remove closes
+queue submissions, deregisters misc, unregisters FB outside state mutex,
+sets dead/cancels under state mutex, then sync-cancels outside it before
+destroy_workqueue. This agrees with the observed stock contracts.
+No confirmed deadlock in these specific paths. Worker may still block
+on hardware or state mutex; cancel/drain have no strict time bound.
+Actual device removal remains untested; no full equivalence claim.
+
+Next: managed-write deduplication only when ready, not suspended, and
+valid applied byte equals requested byte; raw writes and full replay
+must remain explicit transfers. Test faults on changed bytes and ensure
+identical raw writes are not suppressed. Driver unchanged pending GCC49
+correction diagnostic gates.
