@@ -1,0 +1,36 @@
+{
+  "source_sha256": "6a96207794c770d05a9ba6981a25af9868f38ebac0391c1c6461cd20ed394594",
+  "release_ready": false,
+  "variants": {
+    "A_hardware_loudness_off": {
+      "sha256": "8586e45e429564aed42ae76a3ced5ae5f6f2b04437f8c7eed6bf36ee15967ffd",
+      "changes": [
+        {
+          "text_offset": "0xa30",
+          "file_offset": "0xa64",
+          "before": "0xe3a03043",
+          "after": "0xe3a03047"
+        }
+      ],
+      "byte_diff_count": 1
+    },
+    "B_both_loudness_off": {
+      "sha256": "b2e9912f062844256b6fb0402914c9e35266ee9124fafeb25c1199485d7a086a",
+      "changes": [
+        {
+          "text_offset": "0xa30",
+          "file_offset": "0xa64",
+          "before": "0xe3a03043",
+          "after": "0xe3a03047"
+        },
+        {
+          "text_offset": "0x19f4",
+          "file_offset": "0x1a28",
+          "before": "0x13a03004",
+          "after": "0x13a03000"
+        }
+      ],
+      "byte_diff_count": 2
+    }
+  }
+}
