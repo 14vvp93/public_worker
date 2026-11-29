@@ -102,6 +102,7 @@ jobs:
           if len(found)!=len(required):
               raise SystemExit('Missing or ambiguous handler symbols; inspect diagnostic artifacts')
           PY
+          python3 patches/cd3313/p2/tools/audit_kernel_abi.py "$elf" rom/system/vendor/lib/cd3313.ko "$RUNNER_TEMP/kernel-audit/kernel.symbols.txt" "$out"
       - name: Upload diagnostic artifacts
         if: always()
         uses: actions/upload-artifact@v4
