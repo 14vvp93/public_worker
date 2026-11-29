@@ -106,13 +106,15 @@ jobs:
           PY
           git -C "$k" diff -- include/linux > "$RUNNER_TEMP/p2-mt8163-link-report/diagnostic-header.diff"
           "$k/scripts/config" --file "$k/.config" -d MTK_LOCK_DEBUG -d CMA_DEBUG -d ANDROID_LOW_MEMORY_KILLER
-          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" olddefconfig 2>&1 | tee -a "$RUNNER_TEMP/p2-mt8163-link-report/prepare.log"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ olddefconfig 2>&1 | tee -a "$RUNNER_TEMP/p2-mt8163-link-report/prepare.log"
           cp "$k/.config" "$RUNNER_TEMP/p2-mt8163-link-report/candidate-effective.config"
           grep -qx 'CONFIG_ARM=y' "$k/.config"
           grep -qx 'CONFIG_MACH_MT8163=y' "$k/.config"
           grep -qx 'CONFIG_MODVERSIONS=y' "$k/.config"
+          grep -qx 'CONFIG_LOCALVERSION=""' "$k/.config"
+          grep -qx '# CONFIG_LOCALVERSION_AUTO is not set' "$k/.config"
           diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-mt8163-link-report/config.diff" || test "$?" = 1
-          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare 2>&1 | tee -a "$RUNNER_TEMP/p2-mt8163-link-report/prepare.log"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare 2>&1 | tee -a "$RUNNER_TEMP/p2-mt8163-link-report/prepare.log"
       - name: Compile object and record imports
         run: |
           set -euo pipefail
@@ -120,10 +122,12 @@ jobs:
           m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
           out="$RUNNER_TEMP/p2-mt8163-link-report"
           mkdir -p "$m/.tmp_versions"
-          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o 2>&1 | tee "$RUNNER_TEMP/p2-mt8163-link-report/compile.log"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o 2>&1 | tee "$RUNNER_TEMP/p2-mt8163-link-report/compile.log"
           arm-linux-androideabi-readelf -hSW "$m/cd3313.o" | tee "$out/object.elf.txt"
           arm-linux-androideabi-nm -u "$m/cd3313.o" | tee "$out/object.imports.txt"
-          make -s -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" kernelrelease > "$out/kernelrelease.txt"
+          make -s -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ kernelrelease > "$out/kernelrelease.txt"
+          grep -qx '4.9.117+' "$out/kernelrelease.txt"
+          grep -Fx '#define UTS_RELEASE "4.9.117+"' "$k/include/generated/utsrelease.h"
       - name: Compare original and candidate DWARF layouts
         run: |
           set -euo pipefail
@@ -150,7 +154,7 @@ jobs:
             arch/arm/kernel/armksyms.o arch/arm/kernel/unwind.o arch/arm/kernel/process.o
           )
           for obj in "${objects[@]}"; do
-            if make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" KBUILD_SYMTYPES=1 "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
+            if make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" KBUILD_SYMTYPES=1 "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
               echo "$obj" >> "$out/crc-objects-built.txt"
             else
               echo "$obj" >> "$out/crc-objects-failed.txt"
@@ -216,7 +220,7 @@ jobs:
           assert not full["counts"].get("DIFFERENT") and not full["counts"].get("AMBIGUOUS"), full
           PY
           /usr/bin/python3 patches/cd3313/p2/tools/link_diagnostic_symvers.py "$k" "$m/cd3313.o" "$out"
-          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" KBUILD_MODPOST_FAIL_ON_WARNINGS=1 KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" modules 2>&1 | tee "$out/link.log"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ M="$m" KBUILD_MODPOST_FAIL_ON_WARNINGS=1 KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" modules 2>&1 | tee "$out/link.log"
           /usr/bin/python3 patches/cd3313/p2/tools/check_linked_module.py rom/system/vendor/lib/cd3313.ko "$m/cd3313.ko" analysis/cd3313/kernel/loader-exports.tsv --report "$out/elf-preflight.json"
           # The binary is deliberately not uploaded. Only static evidence is published.
           rm -f "$m/cd3313.ko"
