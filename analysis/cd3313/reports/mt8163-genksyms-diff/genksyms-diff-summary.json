@@ -1,0 +1,43 @@
+{
+  "mt8163_run": 46267882700,
+  "autochips_run": 46267690797,
+  "remaining_symbols": [
+    "filp_close",
+    "filp_open",
+    "kmalloc_caches",
+    "kmem_cache_alloc_trace",
+    "no_llseek"
+  ],
+  "covered_symbols": [
+    "filp_close",
+    "filp_open",
+    "kmalloc_caches",
+    "kmem_cache_alloc_trace",
+    "no_llseek"
+  ],
+  "uncovered_symbols": [],
+  "changed_definitions": 5,
+  "ranked_differences": [
+    [
+      "s#backing_dev_info",
+      4
+    ],
+    [
+      "s#bio_crypt_ctx",
+      2
+    ],
+    [
+      "s#request_queue",
+      2
+    ],
+    [
+      "s#vmpressure",
+      2
+    ],
+    [
+      "s#pipe_buf_operations",
+      1
+    ]
+  ],
+  "release_ready": false
+}
