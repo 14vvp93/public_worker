@@ -6,6 +6,7 @@ on:
     branches: ['cd3313/kernel-handler-audit']
     paths:
       - '.github/workflows/link-cd3313-mt8163-diagnostic.yml'
+      - 'patches/cd3313/p2/src/**'
 
 permissions:
   contents: read
