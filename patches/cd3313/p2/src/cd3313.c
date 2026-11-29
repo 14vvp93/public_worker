@@ -12,7 +12,7 @@
 #include <linux/kref.h>
 #include <linux/jiffies.h>
 #include "cd3313_queue.h"
-#include "cd3313_audio.h"
+#include "cd3313_hifi.h"
 
 /* Experimental opt-in at build time; preserve stock behavior by default. */
 #ifndef CD3313_ISOLATED_GAIN
@@ -40,6 +40,7 @@ struct cd3313 {
 	unsigned long replay_at, unmute_at, timed_at;
 	bool dead, sleeping, mixing, hfp, acc, sub, radio_via_arm;
 	bool replay_pending, unmute_pending, timed_pending;
+	bool loudness_requested;
 	unsigned int source, active_source, percentage, volume, reasons;
 	unsigned int channel_mute[7], gain[7];
 	int last_error;
@@ -119,14 +120,27 @@ static unsigned int volume_target(struct cd3313 *d)
 {
 	if (d->channel_mute[d->active_source] && !d->hfp && !d->mixing)
 		return 63;
-	return cd3313_attenuation(d->volume, d->percentage);
+	return CD3313_HIFI ? cd3313_hifi_attenuation(d->volume, d->percentage) :
+		cd3313_attenuation(d->volume, d->percentage);
+}
+
+static void loudness_update(struct cd3313 *d)
+{
+	unsigned char byte = cd3313_loudness_byte(d->regs.desired[5],
+			cd3313_hifi_loudness(d->loudness_requested, d->volume));
+	if (byte != d->regs.desired[5])
+		apply(d, byte);
 }
 
 static void volume_update(struct cd3313 *d)
 {
 	if (!d->volume)
 		reason(d, MUTE_VOLUME, true);
+	if (CD3313_HIFI && !cd3313_hifi_loudness(d->loudness_requested, d->volume))
+		loudness_update(d);
 	fade(d, volume_target(d), 1, 1);
+	if (CD3313_HIFI && cd3313_hifi_loudness(d->loudness_requested, d->volume))
+		loudness_update(d);
 	if (d->volume) {
 		if (!d->sleeping && d->regs.ready &&
 		    (d->reasons & BIT(MUTE_VOLUME)))
@@ -179,7 +193,9 @@ static void select_source(struct cd3313 *d, unsigned int source)
 
 static void tone(struct cd3313 *d, bool treble, int value)
 {
-	remember_error(d, cd3313_set_tone(&d->regs, treble, value));
+	remember_error(d, CD3313_HIFI ?
+		cd3313_set_tone_index(&d->regs, treble, cd3313_hifi_tone_index(treble, value)) :
+		cd3313_set_tone(&d->regs, treble, value));
 }
 
 /* All delayed callbacks recheck the current deadline under the state lock.
@@ -285,8 +301,9 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 		break;
 	case 0x03:
 		if (cd3313_gain_command(d->gain, d->active_source,
-				       d->radio_via_arm, CD3313_ISOLATED_GAIN,
-				       a[0], a[1], d->regs.desired[5], &byte))
+				       d->radio_via_arm, CD3313_ISOLATED_GAIN || CD3313_HIFI,
+				       a[0], CD3313_HIFI ? cd3313_hifi_gain(a[1]) : a[1],
+				       d->regs.desired[5], &byte))
 			apply(d, byte);
 		break;
 	case 0x04:
@@ -327,7 +344,8 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 	case 0x15:
 		if (a[0] != 0x7fffffff)
 			for (i = 0; i < 4; i++)
-				if (!cd3313_speaker_byte(i, a[i], &byte))
+				if (!(CD3313_HIFI ? cd3313_hifi_speaker_byte(i, a[i], &byte) :
+				      cd3313_speaker_byte(i, a[i], &byte)))
 					apply(d, byte);
 		break;
 	case 0x20:
@@ -340,7 +358,12 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 		tone(d, op == 0x5c, (int)a[1]);
 		break;
 	case 0x56:
-		apply(d, cd3313_loudness_byte(d->regs.desired[5], !!a[0]));
+		if (CD3313_HIFI) {
+			d->loudness_requested = !!a[0];
+			loudness_update(d);
+		} else {
+			apply(d, cd3313_loudness_byte(d->regs.desired[5], !!a[0]));
+		}
 		break;
 	case 0xa3:
 		d->sub = !!a[0];
@@ -557,6 +580,12 @@ static int probe(struct i2c_client *client, const struct i2c_device_id *id)
 	d->sleeping = true;
 	bus.ctx = d;
 	cd3313_regs_init(&d->regs, bus);
+	if (CD3313_HIFI) {
+		unsigned int i;
+		for (i = 0; i < 7; i++)
+			d->gain[i] = 3;
+		d->regs.desired[5] = 0x5f;
+	}
 	ret = devm_gpio_request_one(&client->dev, GPIO_MUTE, GPIOF_OUT_INIT_HIGH, "mute");
 	if (ret)
 		goto free;

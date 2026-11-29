@@ -36,3 +36,10 @@ jobs:
           make -C "$RUNNER_TEMP/linux-4.9.117" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M="$GITHUB_WORKSPACE/patches/cd3313/p2/src" cd3313.o
           arm-linux-gnueabi-readelf -h patches/cd3313/p2/src/cd3313.o
           arm-linux-gnueabi-nm -u patches/cd3313/p2/src/cd3313.o
+      - name: Compile experimental P3 Hi-Fi object (not for deployment)
+        run: |
+          set -euo pipefail
+          m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
+          rm -f "$m/cd3313.o"
+          make -C "$RUNNER_TEMP/linux-4.9.117" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M="$m" KCFLAGS=-DCD3313_HIFI=1 cd3313.o
+          arm-linux-gnueabi-readelf -h "$m/cd3313.o"
