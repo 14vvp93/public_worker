@@ -6,7 +6,10 @@ on:
     branches: ['cd3313/kernel-handler-audit']
     paths:
       - '.github/workflows/compile-cd3313-recovered-config.yml'
-      - 'patches/cd3313/p2/tools/compare_layouts.py'
+      - 'patches/cd3313/p2/tools/**'
+      - 'patches/cd3313/p2/src/**'
+      - 'analysis/cd3313/kernel/kernel.config'
+      - 'analysis/cd3313/kernel/loader-exports.tsv'
 
 permissions:
   contents: read
@@ -14,7 +17,7 @@ permissions:
 jobs:
   compile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - name: Install ARM toolchain
@@ -32,7 +35,7 @@ jobs:
           make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- olddefconfig
           cp "$k/.config" "$RUNNER_TEMP/p2-config-report/upstream-effective.config"
           diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-config-report/config.diff" || test "$?" = 1
-          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j2 modules_prepare
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare
       - name: Compile object and record imports
         run: |
           set -euo pipefail
@@ -49,6 +52,37 @@ jobs:
           set -euo pipefail
           /usr/bin/python3 patches/cd3313/p2/tools/compare_layouts.py \
             rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-config-report"
+      - name: Generate independent upstream export CRC evidence
+        run: |
+          set -euo pipefail
+          k="$RUNNER_TEMP/linux-4.9.117"
+          out="$RUNNER_TEMP/p2-config-report"
+          grep -qx 'CONFIG_MODVERSIONS=y' "$k/.config"
+          mkdir -p "$out/crc-build"
+          : > "$out/crc-objects-built.txt"
+          : > "$out/crc-objects-failed.txt"
+          objects=(
+            kernel/workqueue.o kernel/locking/mutex.o kernel/module.o
+            kernel/time/timer.o kernel/time/sleep_timeout.o kernel/panic.o
+            mm/slub.o mm/slab_common.o mm/usercopy.o
+            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o
+            drivers/video/fbdev/core/fb_notify.o fs/open.o fs/read_write.o
+            drivers/i2c/i2c-core.o drivers/char/misc.o
+            lib/kstrtox.o lib/vsprintf.o lib/string.o
+            arch/arm/kernel/armksyms.o arch/arm/kernel/unwind.o
+          )
+          for obj in "${objects[@]}"; do
+            if make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
+              echo "$obj" >> "$out/crc-objects-built.txt"
+            else
+              echo "$obj" >> "$out/crc-objects-failed.txt"
+            fi
+          done
+          cat "$out/crc-objects-built.txt" "$out/crc-objects-failed.txt"
+      - name: Compare actual imports and vendor workqueue offsets
+        run: |
+          /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" \
+            patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-config-report" "$RUNNER_TEMP/linux-4.9.117"
       - name: Upload configuration and object audit (not a deployable module)
         if: always()
         uses: actions/upload-artifact@v6
