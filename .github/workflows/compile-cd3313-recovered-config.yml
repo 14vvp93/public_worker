@@ -6,6 +6,7 @@ on:
     branches: ['cd3313/kernel-handler-audit']
     paths:
       - '.github/workflows/compile-cd3313-recovered-config.yml'
+      - 'patches/cd3313/p2/tools/compare_layouts.py'
 
 permissions:
   contents: read
@@ -19,7 +20,7 @@ jobs:
       - name: Install ARM toolchain
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y gcc-arm-linux-gnueabi bc bison flex libssl-dev
+          sudo apt-get install -y gcc-arm-linux-gnueabi bc bison flex libssl-dev python3-pyelftools
       - name: Prepare upstream kernel using recovered configuration
         run: |
           set -euo pipefail
@@ -39,10 +40,15 @@ jobs:
           m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
           out="$RUNNER_TEMP/p2-config-report"
           mkdir -p "$m/.tmp_versions"
-          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M="$m" cd3313.o
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o
           arm-linux-gnueabi-readelf -hSW "$m/cd3313.o" | tee "$out/object.elf.txt"
           arm-linux-gnueabi-nm -u "$m/cd3313.o" | tee "$out/object.imports.txt"
           make -s -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- kernelrelease > "$out/kernelrelease.txt"
+      - name: Compare original and candidate DWARF layouts
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 patches/cd3313/p2/tools/compare_layouts.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-config-report"
       - name: Upload configuration and object audit (not a deployable module)
         if: always()
         uses: actions/upload-artifact@v4
