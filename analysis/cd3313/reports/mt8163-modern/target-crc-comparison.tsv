@@ -4,6 +4,7 @@ __alloc_workqueue_key	0x43a53735	0x43a53735	CRC_MATCH
 __check_object_size	0x88db9f48	0x88db9f48	CRC_MATCH
 __kmalloc	0x12da5bb2	0x12da5bb2	CRC_MATCH
 __memzero	0x0fa2a45e	0x0fa2a45e	CRC_MATCH
+__msecs_to_jiffies	0x7f02188f	0x7f02188f	CRC_MATCH
 __mutex_init	0x56c9cbc2	0x5006db6d	CRC_DIFFERENT
 __stack_chk_fail	0xdb7305a1	0xdb7305a1	CRC_MATCH
 __stack_chk_guard	0x8f678b07	0x8f678b07	CRC_MATCH
