@@ -10,6 +10,7 @@
 #include <dirent.h>
 #include <pthread.h>
 #include <stdint.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -212,12 +213,135 @@ static void stress(int fd)
 	puts("PASS: NACK, timeout, missing device, short transfer and direct wake recovery");
 }
 
+/* Exercise remove while open descriptors submit work and timers are pending. */
+static pthread_barrier_t race_barrier;
+static atomic_uint race_accepted;
+
+static void *remove_producer(void *arg)
+{
+	(void)arg;
+	int fd=open_mux();
+	uint32_t a[3]={1,2,0};
+	char buf[128];
+	int ret;
+	send_cmd(fd,3,3,a);
+	pthread_barrier_wait(&race_barrier);
+	for (;;) {
+		ret=ioctl(fd,0x40030300UL,a);
+		if (ret==12) {
+			atomic_fetch_add(&race_accepted,1);
+		} else {
+			CHECK(ret==-1);
+			if (errno==ENODEV) break;
+			CHECK(errno==EBUSY);
+			usleep(1000);
+		}
+		ret=write(fd,"69",2);
+		if (ret==-1) {
+			CHECK(errno==ENODEV);
+			break;
+		}
+		CHECK(ret==2);
+	}
+	CHECK(ioctl(fd,0x40030300UL,a)==-1 && errno==ENODEV);
+	/* Queue closure may precede dead=true. Wait for remove to publish dead. */
+	for (unsigned int i=0;i<5000;i++) {
+		ret=read(fd,buf,sizeof(buf));
+		if (ret<0) break;
+		usleep(1000);
+	}
+	CHECK(ret==-1 && errno==ENODEV);
+	CHECK(write(fd,"69",2)==-1 && errno==ENODEV);
+	close(fd);
+	return NULL;
+}
+
+static void lifecycle(void)
+{
+	for (unsigned int round=0;round<20;round++) {
+		pthread_t t[4];
+		int fd=open_mux();
+		command(fd,1,1,1,0,0);
+		command(fd,0x10,1,20,0,0);
+		mute_expected(0);
+		if (round&1) {
+			command(fd,0x11,2,1,24,0);
+			mute_expected(1);
+		} else {
+			command(fd,0xf1,1,0,0,0);
+			mute_expected(1);
+			command(fd,0xf1,1,1,0,0);
+		}
+		atomic_store(&race_accepted,0);
+		CHECK(!pthread_barrier_init(&race_barrier,NULL,5));
+		for (int i=0;i<4;i++) CHECK(!pthread_create(&t[i],NULL,remove_producer,NULL));
+		pthread_barrier_wait(&race_barrier);
+		for (int i=0;i<5000 && atomic_load(&race_accepted)<64;i++) usleep(1000);
+		CHECK(atomic_load(&race_accepted)>=64);
+		unbind();
+		for (int i=0;i<4;i++) CHECK(!pthread_join(t[i],NULL));
+		CHECK(!pthread_barrier_destroy(&race_barrier));
+		CHECK(write(fd,"69",2)==-1 && errno==ENODEV);
+		close(fd);
+		mute_expected(1);
+		unsigned int before=param("transfers");
+		/* The final round outlives the longest scheduled mute timer. */
+		if (round==19) usleep(1700000);
+		CHECK(param("transfers")==before);
+		CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
+		load("/cd3313.ko");
+	}
+	puts("PASS: 20 unbind/unload/reload races, 4 live producers, pending timers, old fds");
+}
+
+#ifdef CD3313_DEBUG_TEST
+static void leak_control(const char *cmd)
+{
+	int fd=open("/sys/kernel/debug/kmemleak",O_WRONLY);
+	CHECK(fd>=0);
+	CHECK(write(fd,cmd,strlen(cmd))==(ssize_t)strlen(cmd));
+	close(fd);
+}
+static void leak_begin(void)
+{
+	CHECK(!mount("debugfs","/sys/kernel/debug","debugfs",0,NULL));
+	leak_control("scan=off");
+	sleep(6);
+	leak_control("scan");
+	leak_control("clear");
+	puts("DEBUG: kmemleak baseline cleared before module load");
+}
+static void leak_end(void)
+{
+	char buf[4096];
+	ssize_t n;
+	unsigned int bytes=0;
+	sleep(6);
+	leak_control("scan");
+	sleep(1);
+	leak_control("scan");
+	int fd=open("/sys/kernel/debug/kmemleak",O_RDONLY);
+	CHECK(fd>=0);
+	while ((n=read(fd,buf,sizeof(buf)))>0) {
+		bytes+=(unsigned int)n;
+		fwrite(buf,1,(size_t)n,stdout);
+	}
+	CHECK(n==0);
+	close(fd);
+	CHECK(bytes==0);
+	puts("PASS: no new kmemleak reports after module removal");
+}
+#endif
+
 int main(void)
 {
 	setvbuf(stdout,NULL,_IONBF,0);
 	CHECK(!mount("proc","/proc","proc",0,NULL));
 	CHECK(!mount("sysfs","/sys","sysfs",0,NULL));
 	CHECK(!mount("devtmpfs","/dev","devtmpfs",0,NULL));
+#ifdef CD3313_DEBUG_TEST
+	leak_begin();
+#endif
 	load("/virtual_hw.ko");
 	load("/cd3313.ko");
 	int fd=open_mux();
@@ -268,9 +392,13 @@ int main(void)
 	load("/cd3313.ko");
 	fd=open_mux();
 	close(fd);
+	lifecycle();
 	CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
 	CHECK(!syscall(SYS_delete_module,"virtual_hw",O_NONBLOCK));
 	puts("PASS: open fd lifetime, unbind, unload and reload");
+#ifdef CD3313_DEBUG_TEST
+	leak_end();
+#endif
 	finish(1);
 	return 0;
 }
