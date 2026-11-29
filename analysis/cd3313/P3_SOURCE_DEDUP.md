@@ -35,3 +35,7 @@ functions explicitly reported. Once confirmed, conservative whole-region
 branch bounds can avoid guessing individual section addresses. Need
 actual linked branch addends and symbol kinds; do not infer branch targets
 from import list alone. No release binary and no device changes.
+
+## Whole-window ARM branch preflight
+
+Stock dependency run 46309321475: module_alloc c010e168 loads r2=bf000000 and r3=bfe00000, calls __vmalloc_node_range at c010e1b0 and returns without fallback. __vmalloc_node_range c02736c4..c02736dc forwards start/end; __get_vm_area_node c0272a18..c0272a2c forwards to alloc_vmap_area. Final allocator checks c02727f0..c0272808 enforce start >= lower and end <= upper. Region 14 MiB, end exclusive. layout_sections/move_module not recovered as distinct symbols. New preflight reads actual ARM B/BL instruction addends (signed imm24<<2, includes PC bias already), verifies local executable symbols and exact external stock export addresses, and checks the entire region conservatively: S+A-P with P between start and end-4; local S independently within same interval (covers separate init/core blocks). Reject equality at +/-32 MiB and misaligned target. Report every branch, counts and extrema; no module bytes exported. This is a static bound conditional on verified boot image and successful allocation, not actual load or semantic ABI proof. Tests include both strict boundary values, opcode/addend decoding and missing/misaligned exports. CI pending.

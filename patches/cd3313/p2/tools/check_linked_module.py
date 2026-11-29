@@ -10,6 +10,52 @@ from elftools.elf.relocation import RelocationSection
 
 MODULE = ".gnu.linkonce.this_module"
 ARM_WORD_RELOCS = {0, 2, 28, 29, 42, 43, 44}
+ARM_BRANCH_RELOCS = {1, 28, 29}
+# Verified stock module_alloc c010e168 and alloc_vmap_area c02725ec,
+# evidence run 46309321475. End is exclusive; last word starts at END-4.
+MODULE_START, MODULE_END = 0xbf000000, 0xbfe00000
+BRANCH_LIMIT = 0x02000000
+
+def branch_addend(word):
+    if word & 0x0e000000 != 0x0a000000 or word >> 28 == 15:
+        raise ValueError("ARM branch relocation is not an ARM B/BL instruction")
+    value = (word & 0xffffff) << 2
+    return value - 0x04000000 if value & 0x02000000 else value
+
+def branch_bounds(addend, address=None):
+    # Model S and P independently over the entire module region for
+    # local branches (including separate core/init allocations).
+    # For external branches, S is the exact stock export address.
+    # This overapproximates all possible valid placements.
+    if addend % 4 or (address is not None and address % 4):
+        raise ValueError("unaligned ARM branch target or addend")
+    low = MODULE_START if address is None else address
+    high = MODULE_END - 4 if address is None else address
+    return low + addend - (MODULE_END - 4), high + addend - MODULE_START
+
+def branch_in_range(low, high):
+    # Stock c010e32c..c010e338 rejects equality at BOTH boundaries.
+    return -BRANCH_LIMIT < low <= high < BRANCH_LIMIT
+
+def verify_branches(branches, addresses):
+    result = []
+    for row in branches:
+        entry = dict(row)
+        try:
+            if row["external"]:
+                if row["symbol"] not in addresses:
+                    raise ValueError("missing stock export address")
+                address = addresses[row["symbol"]]
+            else:
+                address = None
+            low, high = branch_bounds(row["addend"], address)
+            entry.update(symbol_address=address, min_displacement=low,
+                         max_displacement=high, pass_range=branch_in_range(low, high))
+        except ValueError as exc:
+            entry.update(pass_range=False, error=str(exc))
+        result.append(entry)
+    return result
+
 
 def check_relocation(offset, size, index, count, kind):
     # The reviewed stock ARM loader performs 32-bit accesses. Do not
@@ -52,6 +98,7 @@ def inspect(path):
                    if s["st_shndx"] != "SHN_UNDEF" and s.name}
         reltypes, module_relocs, module_targets = set(), [], []
         allocated_relocations = 0
+        branches = []
         for sec in elf.iter_sections():
             if not isinstance(sec, RelocationSection):
                 continue
@@ -67,6 +114,25 @@ def inspect(path):
                 check_relocation(offset, target["sh_size"], index, sym.num_symbols(), kind)
                 reltypes.add(kind)
                 allocated_relocations += 1
+                if kind in ARM_BRANCH_RELOCS:
+                    if not target["sh_flags"] & 4 or target["sh_type"] == "SHT_NOBITS":
+                        raise ValueError("ARM branch not in executable code")
+                    symbol = sym.get_symbol(index)
+                    shndx = symbol["st_shndx"]
+                    external = shndx == "SHN_UNDEF"
+                    if not external:
+                        if not isinstance(shndx, int) or not 0 < shndx < elf.num_sections():
+                            raise ValueError("unsupported local branch symbol")
+                        code = elf.get_section(shndx)
+                        if code["sh_flags"] & 6 != 6:
+                            raise ValueError("local branch symbol not in allocated executable section")
+                        if not 0 <= symbol["st_value"] < code["sh_size"] or symbol["st_value"] % 4:
+                            raise ValueError("local ARM branch symbol invalid")
+                    word = int.from_bytes(target.data()[offset:offset+4], "little")
+                    branches.append({"section": target.name, "offset": offset,
+                                     "kind": kind, "symbol": symbol.name,
+                                     "external": external, "word": f"0x{word:08x}",
+                                     "addend": branch_addend(word)})
                 if target.name == MODULE:
                     symbol = sym.get_symbol(index)
                     shndx = symbol["st_shndx"]
@@ -89,7 +155,7 @@ def inspect(path):
                 "module_flags": mod["sh_flags"], "module_relocs": sorted(module_relocs),
                 "module_targets": sorted(module_targets), "allocated_relocations": allocated_relocations,
                 "relocation_types": sorted(reltypes), "versions": versions,
-                "undefined": sorted(undefined)}
+                "undefined": sorted(undefined), "branches": branches}
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -100,8 +166,9 @@ def main():
     args = p.parse_args()
     ref, mod = inspect(args.reference), inspect(args.candidate)
     with args.exports.open() as f:
-        exports = {r["symbol"]: int(r["crc"], 16)
-                   for r in csv.DictReader(f, delimiter="\t")}
+        rows = list(csv.DictReader(f, delimiter="\t"))
+        exports = {r["symbol"]: int(r["crc"], 16) for r in rows}
+        addresses = {r["symbol"]: int(r["value"], 16) for r in rows}
     errors = []
     for key in ("flags", "vermagic", "depends", "license", "module_size",
                 "module_align", "module_flags", "module_relocs"):
@@ -119,13 +186,28 @@ def main():
     novel = sorted(set(mod["relocation_types"]) - set(ref["relocation_types"]))
     if novel:
         errors.append("New allocated-section relocation types need review: " + repr(novel))
+    checked = verify_branches(mod["branches"], addresses)
+    reference_checked = verify_branches(ref["branches"], addresses)
+    if not checked:
+        errors.append("No ARM branch relocations checked")
+    for row in checked:
+        if not row["pass_range"]:
+            errors.append(f"Branch placement unproven: {row['section']}+{row['offset']:#x} {row['symbol']}")
     result = {"candidate": args.candidate.name, "imports": len(required),
               "reference_module_size": ref["module_size"], "candidate_module_size": mod["module_size"],
               "vermagic": mod["vermagic"], "module_relocations": mod["module_relocs"],
               "relocation_types": mod["relocation_types"], "errors": errors,
               "module_relocation_targets": mod["module_targets"],
               "allocated_relocations_checked": mod["allocated_relocations"],
-              "branch_range_verified": False,
+              "branch_range_verified": bool(checked) and all(x["pass_range"] for x in checked),
+              "module_address_window": [hex(MODULE_START), hex(MODULE_END)],
+              "branch_count": len(checked),
+              "external_branches": sum(x["external"] for x in checked),
+              "reference_branch_count": len(reference_checked),
+              "reference_branch_range_verified": bool(reference_checked) and all(x["pass_range"] for x in reference_checked),
+              "branch_displacement_min": min((x["min_displacement"] for x in checked if "min_displacement" in x), default=None),
+              "branch_displacement_max": max((x["max_displacement"] for x in checked if "max_displacement" in x), default=None),
+              "branch_checks": checked,
               "elf_preflight_pass": not errors, "release_ready": False,
               "scope": "Static preflight only; no target load or semantic ABI proof."}
     args.report.write_text(json.dumps(result, indent=2) + "\n")

@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/link-cd3313-mt8163-diagnostic.yml'
       - 'patches/cd3313/p2/src/**'
+      - 'patches/cd3313/p2/tools/check_linked_module.py'
+      - 'patches/cd3313/p2/tools/test_check_linked_module.py'
 
 permissions:
   contents: read
