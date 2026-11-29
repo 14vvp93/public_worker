@@ -1,0 +1,253 @@
+name: CD3313 P2 AutoChips diagnostic layout probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/probe-cd3313-autochips-layout.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            analysis/cd3313/kernel
+            patches/cd3313/p2
+            rom/system/vendor/lib/cd3313.ko
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check out pinned AutoChips 4.9.117 source (different SoC)
+        uses: actions/checkout@v6
+        with:
+          repository: LibreHU/android_kernel_autochips_ac8257_4.9
+          ref: 83fca99a8027cb85d70ebc3838f04859a40fd0f5
+          path: autochips-candidate
+          persist-credentials: false
+      - name: Check out pinned GCC 4.9 toolchain candidate
+        uses: actions/checkout@v6
+        with:
+          repository: LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9
+          ref: 111258a10e017f067b27e6cfcea7619d753f3309
+          path: gcc49
+          persist-credentials: false
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bc bison flex libssl-dev python3-pyelftools
+      - name: Verify GCC 4.9 and binutils before build
+        run: |
+          set -euo pipefail
+          bin="$GITHUB_WORKSPACE/gcc49/bin"
+          cc="$bin/real-arm-linux-androideabi-gcc"
+          test -x "$cc"
+          "$cc" --version
+          "$cc" -dumpversion | grep -E '^4\.9([.x]|$)'
+          "$bin/arm-linux-androideabi-as" --version
+          printf 'int probe;\n' | "$cc" -x c -c -o "$RUNNER_TEMP/gcc49-probe.o" -
+          "$bin/arm-linux-androideabi-readelf" -h "$RUNNER_TEMP/gcc49-probe.o" | tee "$RUNNER_TEMP/gcc49-probe.elf"
+          grep -q 'Machine:.*ARM' "$RUNNER_TEMP/gcc49-probe.elf"
+          echo "CROSS49=$bin/arm-linux-androideabi-" >> "$GITHUB_ENV"
+          echo "CC49=$cc" >> "$GITHUB_ENV"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Prepare diagnostic ARM32 configuration (record platform overrides)
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/autochips-candidate"
+          mkdir -p "$RUNNER_TEMP/p2-autochips-layout-report"
+          git -C "$k" rev-parse HEAD | tee "$RUNNER_TEMP/p2-autochips-layout-report/source-commit.txt"
+          "$CC49" --version | tee "$RUNNER_TEMP/p2-autochips-layout-report/compiler.txt"
+          cp analysis/cd3313/kernel/kernel.config "$k/.config"
+          # This tree lacks MT8163 support. These are diagnostic configuration changes only.
+          "$k/scripts/config" --file "$k/.config" -d MACH_MT8163 -e MACH_AC8257 \
+            --set-str MTK_PLATFORM ac8257 --set-str ARCH_MTK_PROJECT ac8257_demo
+          # Diagnostic-only: remove two candidate-only configuration-dependent fields groups.
+          "$k/scripts/config" --file "$k/.config" -d STORAGE_FULL_WRITE_FORBIDDEN -d ATC_AOSP_ENHANCEMENT
+          # Reproduce the observed stock inode declaration from the independently pinned MT8163 tree.
+          # This is a header sensitivity probe, NOT a complete kernel backport or deployable source.
+          python3 - "$k/include/linux/fs.h" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          s = p.read_text()
+          anchor = "\tu64\t\t\ti_version;\n\tatomic_t\t\ti_count;"
+          assert s.count(anchor) == 1 and "i_sequence;" not in s
+          p.write_text(s.replace(anchor, "\tu64\t\t\ti_version;\n\tatomic64_t\t\ti_sequence; /* see futex */\n\tatomic_t\t\ti_count;"))
+          PY
+          git -C "$k" diff -- include/linux/fs.h > "$RUNNER_TEMP/p2-autochips-layout-report/diagnostic-header.diff"
+          cp "$k/.config" "$RUNNER_TEMP/p2-autochips-layout-report/candidate-input.config"
+          diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-autochips-layout-report/platform-overrides.diff" || test "$?" = 1
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" olddefconfig 2>&1 | tee -a "$RUNNER_TEMP/p2-autochips-layout-report/prepare.log"
+          cp "$k/.config" "$RUNNER_TEMP/p2-autochips-layout-report/candidate-effective.config"
+          grep -qx "CONFIG_ARM=y" "$k/.config"
+          grep -qx "CONFIG_MODVERSIONS=y" "$k/.config"
+          grep -qx "CONFIG_MACH_AC8257=y" "$k/.config"
+          if grep -Eq '^CONFIG_(STORAGE_FULL_WRITE_FORBIDDEN|ATC_AOSP_ENHANCEMENT)=[ym]          diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-autochips-layout-report/config.diff" || test "$?" = 1
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare 2>&1 | tee -a "$RUNNER_TEMP/p2-autochips-layout-report/prepare.log"
+      - name: Compile object and record imports
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/autochips-candidate"
+          m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
+          out="$RUNNER_TEMP/p2-autochips-layout-report"
+          mkdir -p "$m/.tmp_versions"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o 2>&1 | tee "$RUNNER_TEMP/p2-autochips-layout-report/compile.log"
+          arm-linux-androideabi-readelf -hSW "$m/cd3313.o" | tee "$out/object.elf.txt"
+          arm-linux-androideabi-nm -u "$m/cd3313.o" | tee "$out/object.imports.txt"
+          make -s -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" kernelrelease > "$out/kernelrelease.txt"
+      - name: Compare original and candidate DWARF layouts
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 patches/cd3313/p2/tools/compare_layouts.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-autochips-layout-report"
+      - name: Generate independent candidate export CRC evidence
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/autochips-candidate"
+          out="$RUNNER_TEMP/p2-autochips-layout-report"
+          grep -qx 'CONFIG_MODVERSIONS=y' "$k/.config"
+          mkdir -p "$out/crc-build"
+          : > "$out/crc-objects-built.txt"
+          : > "$out/crc-objects-failed.txt"
+          objects=(
+            kernel/workqueue.o kernel/locking/mutex.o kernel/module.o
+            kernel/time/timer.o kernel/time/time.o kernel/panic.o kernel/time/jiffies.o
+            kernel/sched/core.o
+            mm/slub.o mm/slab_common.o mm/usercopy.o
+            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o drivers/gpio/devres.o
+            drivers/video/fbdev/core/fb_notify.o fs/open.o fs/read_write.o fs/libfs.o
+            drivers/i2c/i2c-core.o drivers/char/misc.o
+            lib/kstrtox.o lib/vsprintf.o lib/string.o
+            arch/arm/kernel/armksyms.o arch/arm/kernel/unwind.o arch/arm/kernel/process.o
+          )
+          for obj in "${objects[@]}"; do
+            if make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" KBUILD_SYMTYPES=1 "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
+              echo "$obj" >> "$out/crc-objects-built.txt"
+            else
+              echo "$obj" >> "$out/crc-objects-failed.txt"
+            fi
+          done
+          cat "$out/crc-objects-built.txt" "$out/crc-objects-failed.txt"
+          (cd "$k" && find . -name "*.symtypes" -type f -exec cp --parents -t "$out/crc-build/" {} +)
+      - name: Compare actual imports and vendor workqueue offsets
+        run: |
+          /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" \
+            patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-autochips-layout-report" "$GITHUB_WORKSPACE/autochips-candidate"
+      - name: Locate shared genksyms dependencies and compare recursive DWARF layouts
+        if: ${{ !cancelled() && hashFiles('patches/cd3313/p2/src/cd3313.o') != '' }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/p2-autochips-layout-report"
+          test -f "$out/target-crc-comparison.tsv" || exit 0
+          grep -q CRC_DIFFERENT "$out/target-crc-comparison.tsv" || exit 0
+          /usr/bin/python3 patches/cd3313/p2/tools/trace_abi_dependencies.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o \
+            "$RUNNER_TEMP/p2-autochips-layout-report" analysis/cd3313/kernel/kernel.config
+      - name: Upload configuration and object audit (not a deployable module)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: p2-autochips-layout-audit-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p2-autochips-layout-report/
+          if-no-files-found: warn
+
+  publish:
+    needs: compile
+    if: ${{ always() && github.ref == 'refs/heads/cd3313/kernel-handler-audit' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/publish-cd3313-abi.yml
+    with:
+      candidate: autochips-layout-probe
+      artifact: p2-autochips-layout-audit-${{ github.run_attempt }}
+      compile_result: ${{ needs.compile.result }}
+ "$k/.config"; then
+            echo "Diagnostic config overrides did not survive olddefconfig" >&2
+            exit 1
+          fi
+          diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-autochips-layout-report/config.diff" || test "$?" = 1
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare 2>&1 | tee -a "$RUNNER_TEMP/p2-autochips-layout-report/prepare.log"
+      - name: Compile object and record imports
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/autochips-candidate"
+          m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
+          out="$RUNNER_TEMP/p2-autochips-layout-report"
+          mkdir -p "$m/.tmp_versions"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o 2>&1 | tee "$RUNNER_TEMP/p2-autochips-layout-report/compile.log"
+          arm-linux-androideabi-readelf -hSW "$m/cd3313.o" | tee "$out/object.elf.txt"
+          arm-linux-androideabi-nm -u "$m/cd3313.o" | tee "$out/object.imports.txt"
+          make -s -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" kernelrelease > "$out/kernelrelease.txt"
+      - name: Compare original and candidate DWARF layouts
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 patches/cd3313/p2/tools/compare_layouts.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-autochips-layout-report"
+      - name: Generate independent candidate export CRC evidence
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/autochips-candidate"
+          out="$RUNNER_TEMP/p2-autochips-layout-report"
+          grep -qx 'CONFIG_MODVERSIONS=y' "$k/.config"
+          mkdir -p "$out/crc-build"
+          : > "$out/crc-objects-built.txt"
+          : > "$out/crc-objects-failed.txt"
+          objects=(
+            kernel/workqueue.o kernel/locking/mutex.o kernel/module.o
+            kernel/time/timer.o kernel/time/time.o kernel/panic.o kernel/time/jiffies.o
+            kernel/sched/core.o
+            mm/slub.o mm/slab_common.o mm/usercopy.o
+            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o drivers/gpio/devres.o
+            drivers/video/fbdev/core/fb_notify.o fs/open.o fs/read_write.o fs/libfs.o
+            drivers/i2c/i2c-core.o drivers/char/misc.o
+            lib/kstrtox.o lib/vsprintf.o lib/string.o
+            arch/arm/kernel/armksyms.o arch/arm/kernel/unwind.o arch/arm/kernel/process.o
+          )
+          for obj in "${objects[@]}"; do
+            if make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" KBUILD_SYMTYPES=1 "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
+              echo "$obj" >> "$out/crc-objects-built.txt"
+            else
+              echo "$obj" >> "$out/crc-objects-failed.txt"
+            fi
+          done
+          cat "$out/crc-objects-built.txt" "$out/crc-objects-failed.txt"
+          (cd "$k" && find . -name "*.symtypes" -type f -exec cp --parents -t "$out/crc-build/" {} +)
+      - name: Compare actual imports and vendor workqueue offsets
+        run: |
+          /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" \
+            patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-autochips-layout-report" "$GITHUB_WORKSPACE/autochips-candidate"
+      - name: Locate shared genksyms dependencies and compare recursive DWARF layouts
+        if: ${{ !cancelled() && hashFiles('patches/cd3313/p2/src/cd3313.o') != '' }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/p2-autochips-layout-report"
+          test -f "$out/target-crc-comparison.tsv" || exit 0
+          grep -q CRC_DIFFERENT "$out/target-crc-comparison.tsv" || exit 0
+          /usr/bin/python3 patches/cd3313/p2/tools/trace_abi_dependencies.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o \
+            "$RUNNER_TEMP/p2-autochips-layout-report" analysis/cd3313/kernel/kernel.config
+      - name: Upload configuration and object audit (not a deployable module)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: p2-autochips-layout-audit-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p2-autochips-layout-report/
+          if-no-files-found: warn
+
+  publish:
+    needs: compile
+    if: ${{ always() && github.ref == 'refs/heads/cd3313/kernel-handler-audit' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/publish-cd3313-abi.yml
+    with:
+      candidate: autochips-layout-probe
+      artifact: p2-autochips-layout-audit-${{ github.run_attempt }}
+      compile_result: ${{ needs.compile.result }}
