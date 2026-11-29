@@ -35,7 +35,7 @@ struct cd3313 {
 	unsigned long replay_at, unmute_at, timed_at;
 	bool dead, sleeping, mixing, hfp, acc, sub, radio_via_arm;
 	bool replay_pending, unmute_pending, timed_pending;
-	unsigned int source, current, percentage, volume, reasons;
+	unsigned int source, active_source, percentage, volume, reasons;
 	unsigned int channel_mute[7], gain[7];
 	int last_error;
 };
@@ -112,7 +112,7 @@ static void fade(struct cd3313 *d, unsigned int target,
 
 static unsigned int volume_target(struct cd3313 *d)
 {
-	if (d->channel_mute[d->current] && !d->hfp && !d->mixing)
+	if (d->channel_mute[d->active_source] && !d->hfp && !d->mixing)
 		return 63;
 	return cd3313_attenuation(d->volume, d->percentage);
 }
@@ -132,8 +132,8 @@ static void volume_update(struct cd3313 *d)
 
 static void route_gpio(struct cd3313 *d)
 {
-	gpio_set_value_cansleep(GPIO_AUX, d->current != 2);
-	gpio_set_value_cansleep(GPIO_RADIO, d->current != 0);
+	gpio_set_value_cansleep(GPIO_AUX, d->active_source != 2);
+	gpio_set_value_cansleep(GPIO_RADIO, d->active_source != 0);
 	gpio_set_value_cansleep(GPIO_SUB, !d->sub);
 }
 
@@ -147,7 +147,7 @@ static void select_source(struct cd3313 *d, unsigned int source)
 	if (active)
 		bus_mute(d, true);
 	fade(d, 63, 3, 8);
-	d->current = source;
+	d->active_source = source;
 	cd3313_input_byte(d->regs.desired[5], effective,
 			  d->gain[effective], &input);
 	apply(d, input);
@@ -185,7 +185,7 @@ static void tone(struct cd3313 *d, bool treble, int value)
 	}
 }
 
-/* All delayed callbacks recheck the current deadline under the state lock.
+/* All delayed callbacks recheck the active_source deadline under the state lock.
  * A previously dequeued callback cannot clear a new suspend's mute reason.
  */
 static void schedule_at(struct cd3313 *d, struct delayed_work *w,
@@ -301,7 +301,7 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 		}
 		cd3313_mute_reason(&d->channel_mute[ch], a[2],
 				  a[1] && !(ch == 0 && a[2] == 16));
-		if (ch == d->current) {
+		if (ch == d->active_source) {
 			reason(d, MUTE_CHANNEL, d->channel_mute[ch] != 0);
 			volume_update(d);
 		}
@@ -543,7 +543,7 @@ static int probe(struct i2c_client *client, const struct i2c_device_id *id)
 	kref_init(&d->ref);
 	mutex_init(&d->state);
 	d->client = client;
-	d->source = d->current = 6;
+	d->source = d->active_source = 6;
 	d->channel_mute[6] = 1;
 	d->percentage = 100;
 	d->acc = true;
@@ -616,10 +616,10 @@ static const struct of_device_id dt_ids[] = {
 MODULE_DEVICE_TABLE(of, dt_ids);
 static const struct i2c_device_id ids[] = { {"cd3313", 0}, {} };
 MODULE_DEVICE_TABLE(i2c, ids);
-static struct i2c_driver driver = {
+static struct i2c_driver cd3313_driver = {
 	.driver = { .name = "cd3313", .of_match_table = dt_ids },
 	.probe = probe, .remove = remove_device, .id_table = ids,
 };
-module_i2c_driver(driver);
+module_i2c_driver(cd3313_driver);
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("CD3313 P2 experimental reconstructed audio driver");
