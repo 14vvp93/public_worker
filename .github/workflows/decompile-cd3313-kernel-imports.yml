@@ -1,0 +1,100 @@
+name: CD3313 stock kernel import reverse engineering
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/decompile-cd3313-kernel-imports.yml'
+      - 'patches/cd3313/p2/tools/stock_kernel_imports.py'
+      - 'patches/cd3313/p2/tools/ExportKernelImports.java'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cd3313-stock-kernel-imports
+  cancel-in-progress: false
+
+jobs:
+  reverse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            rom/boot.img
+            analysis/cd3313/kernel
+            analysis/cd3313/reports/mt8163-diagnostic-link
+            patches/cd3313/p2/tools
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Recover pinned stock ELF and extract import disassembly
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends binutils-arm-linux-gnueabi
+          python3 -m venv "$RUNNER_TEMP/kernel-venv"
+          "$RUNNER_TEMP/kernel-venv/bin/pip" install 'git+https://github.com/marin-m/vmlinux-to-elf.git@300aa607c34a44701604e99827b9bd4aa3a65144'
+          test "$(git hash-object rom/boot.img)" = 57a41f792a59cca8563ca77cf88171c665a4b669
+          out="$RUNNER_TEMP/stock-imports"
+          mkdir -p "$out"
+          sha256sum rom/boot.img > "$out/boot.sha256"
+          "$RUNNER_TEMP/kernel-venv/bin/vmlinux-to-elf" rom/boot.img "$RUNNER_TEMP/vmlinux.elf" > "$out/recovery.log" 2>&1
+          python3 patches/cd3313/p2/tools/stock_kernel_imports.py "$RUNNER_TEMP/vmlinux.elf" analysis/cd3313/reports/mt8163-diagnostic-link/p3-target-crc-comparison.tsv analysis/cd3313/kernel/loader-exports.tsv "$out"
+      - name: Install pinned Ghidra and decompile only selected functions
+        run: |
+          set -euo pipefail
+          url=$(curl -fsSL https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/tags/Ghidra_11.3.2_build | jq -er '.assets[] | select(.name | endswith(".zip")) | .browser_download_url')
+          curl -fL --retry 3 "$url" -o "$RUNNER_TEMP/ghidra.zip"
+          unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP"
+          ghidra=$(find "$RUNNER_TEMP" -type f -path '*/support/analyzeHeadless' -print -quit)
+          test -n "$ghidra"
+          mkdir -p "$RUNNER_TEMP/ghidra-project"
+          out="$RUNNER_TEMP/stock-imports"
+          "$ghidra" "$RUNNER_TEMP/ghidra-project" kernel -import "$RUNNER_TEMP/vmlinux.elf" -overwrite -noanalysis \
+            -scriptPath "$GITHUB_WORKSPACE/patches/cd3313/p2/tools" \
+            -postScript ExportKernelImports.java "$out/coverage.tsv" "$out/stock-imports.decompiled.c" "$out/decompile.tsv" \
+            -log "$out/ghidra.log" -deleteProject
+          test -s "$out/stock-imports.decompiled.c"
+          python3 - "$out/decompile.tsv" <<'PY'
+          import csv,sys
+          with open(sys.argv[1]) as f:
+              rows=[r for r in csv.DictReader(f,delimiter="\t") if r["role"]=="import"]
+          assert len(rows)==42 and all(r["status"]=="DECOMPILED" for r in rows), rows
+          PY
+      - name: Upload evidence only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: cd3313-stock-kernel-imports
+          path: ${{ runner.temp }}/stock-imports/
+          if-no-files-found: error
+      - name: Publish bounded evidence on audit branch
+        if: always() && github.ref_name == 'cd3313/kernel-handler-audit'
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/stock-imports"
+          test -s "$src/coverage.tsv" || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          dest=analysis/cd3313/kernel/stock-imports
+          for retry in 1 2 3 4 5; do
+            git fetch origin cd3313/kernel-handler-audit
+            git reset --hard FETCH_HEAD
+            mkdir -p "$dest"
+            for f in boot.sha256 coverage.tsv stock-imports.disasm.S stock-imports.decompiled.c decompile.tsv; do
+              if [ -f "$src/$f" ]; then cp "$src/$f" "$dest/$f"; else rm -f "$dest/$f"; fi
+            done
+            printf '%s\n' "$GITHUB_RUN_ID" > "$dest/run-id.txt"
+            git add -- "$dest"
+            git diff --cached --quiet && exit 0
+            git commit -m "CD3313: stock kernel import evidence run $GITHUB_RUN_ID [skip ci]"
+            if git push origin HEAD:cd3313/kernel-handler-audit; then exit 0; fi
+            sleep "$retry"
+          done
+          exit 1
