@@ -153,6 +153,38 @@ jobs:
           /usr/bin/python3 patches/cd3313/p2/tools/trace_abi_dependencies.py \
             rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o \
             "$RUNNER_TEMP/p2-autochips-layout-report" analysis/cd3313/kernel/kernel.config
+      - name: Compare all shared named DWARF layouts including matching CRC dependencies
+        run: |
+          set -euo pipefail
+          PYTHONPATH=patches/cd3313/p2/tools /usr/bin/python3 - "$RUNNER_TEMP/p2-autochips-layout-report" <<'PY'
+          import collections, json, pathlib, re, sys
+          from compare_layouts import extract
+          out = pathlib.Path(sys.argv[1])
+          files = sorted((out / "crc-build").rglob("*.symtypes"))
+          assert files, "No independent genksyms type evidence"
+          names = set()
+          for path in files:
+              names.update(re.findall(r"(?<!\w)[stu]#([A-Za-z_][A-Za-z0-9_]*)",
+                                      path.read_text(errors="replace")))
+          original = extract("rom/system/vendor/lib/cd3313.ko", names)
+          candidate = extract("patches/cd3313/p2/src/cd3313.o", names)
+          counts = collections.Counter()
+          with (out / "full-layout-comparison.tsv").open("w") as f:
+              f.write("type\toriginal_sizes\tcandidate_sizes\tstatus\n")
+              for name in sorted(names):
+                  a, b = original.get(name, []), candidate.get(name, [])
+                  status = ("MISSING_EVIDENCE" if not a or not b else
+                            "AMBIGUOUS" if len(a) != 1 or len(b) != 1 else
+                            "MATCH" if a == b else "DIFFERENT")
+                  counts[status] += 1
+                  sizes = lambda v: ",".join(str(x["size"]) for x in v) or "-"
+                  f.write(f"{name}\t{sizes(a)}\t{sizes(b)}\t{status}\n")
+          summary = {"symtypes_files": len(files), "named_types": len(names),
+                     "counts": dict(counts), "release_ready": False,
+                     "scope": "Named type definitions referenced in emitted symtypes; not proof of semantic ABI."}
+          (out / "full-layout-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          print(json.dumps(summary, indent=2))
+          PY
       - name: Upload configuration and object audit (not a deployable module)
         if: always()
         uses: actions/upload-artifact@v6
