@@ -1,0 +1,56 @@
+name: CD3313 P2 ABI member-level evidence
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/inspect-cd3313-abi-report.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download existing pinned GCC 4.9 ABI evidence (no compilation)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 46262186351 --repo "$GITHUB_REPOSITORY" --name p2-mt8163-gcc49-audit --dir "$RUNNER_TEMP/abi-report"
+      - name: Print exact differences and shared dependencies
+        run: |
+          python3 - "$RUNNER_TEMP/abi-report" <<'PY'
+          import csv, json, pathlib, sys
+          from collections import Counter
+          p = pathlib.Path(sys.argv[1])
+          data = json.loads((p / "recursive-layout-differences.json").read_text())
+          def members(layout):
+              count = Counter()
+              result = {}
+              for m in layout["members"]:
+                  n = m["name"]
+                  count[n] += 1
+                  result[(n, count[n])] = m
+              return result
+          for name, pair in sorted(data.items()):
+              print(f"\n=== {name} ===")
+              a, b = pair["original"], pair["candidate"]
+              assert len(a) == len(b) == 1
+              print("size", a[0]["size"], b[0]["size"])
+              x, y = members(a[0]), members(b[0])
+              for key in sorted(x.keys() | y.keys()):
+                  if x.get(key) != y.get(key):
+                      print(key, "original=", json.dumps(x.get(key)), "candidate=", json.dumps(y.get(key)))
+          with (p / "ranked-dependencies.tsv").open() as f:
+              for r in csv.DictReader(f, delimiter="\t"):
+                  if r["type"][2:] in data:
+                      print("DEPENDENCY", json.dumps(r))
+          with (p / "effective-config-differences.tsv").open() as f:
+              for r in csv.DictReader(f, delimiter="\t"):
+                  if r["original"] == "y" or r["candidate"] == "y":
+                      print("CONFIG", json.dumps(r))
+          PY
