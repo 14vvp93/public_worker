@@ -4,6 +4,7 @@
          U __check_object_size
          U __kmalloc
          U __memzero
+         U __msecs_to_jiffies
          U __mutex_init
          U __stack_chk_fail
          U __stack_chk_guard

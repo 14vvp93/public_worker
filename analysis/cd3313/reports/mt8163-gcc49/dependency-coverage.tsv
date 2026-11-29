@@ -5,6 +5,7 @@ __alloc_workqueue_key	MATCH	2	crc-build/kernel/workqueue.symtypes
 __check_object_size	MATCH	1	crc-build/mm/usercopy.symtypes
 __kmalloc	MATCH	3	crc-build/mm/slub.symtypes
 __memzero	MATCH	1	crc-build/arch/arm/kernel/armksyms.symtypes
+__msecs_to_jiffies	MATCH	0	crc-build/kernel/time/time.symtypes
 __mutex_init	DIFFERENT	215	crc-build/kernel/locking/mutex.symtypes
 __stack_chk_fail	MATCH	0	crc-build/kernel/panic.symtypes
 __stack_chk_guard	MATCH	0	crc-build/arch/arm/kernel/process.symtypes
