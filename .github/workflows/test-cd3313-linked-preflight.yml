@@ -1,0 +1,74 @@
+name: CD3313 linked ELF preflight self-test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/test-cd3313-linked-preflight.yml'
+      - 'patches/cd3313/p2/tools/check_linked_module.py'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            analysis/cd3313/kernel/loader-exports.tsv
+            rom/system/vendor/lib/cd3313.ko
+            patches/cd3313/p2/tools/check_linked_module.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y python3-pyelftools
+      - name: Validate stock module and detect deliberately invalid CRC in temporary copy
+        run: |
+          set -euo pipefail
+          ref=rom/system/vendor/lib/cd3313.ko
+          checker=patches/cd3313/p2/tools/check_linked_module.py
+          exports=analysis/cd3313/kernel/loader-exports.tsv
+          out="$RUNNER_TEMP/linked-preflight"
+          mkdir -p "$out"
+          /usr/bin/python3 "$checker" "$ref" "$ref" "$exports" --report "$out/elf-preflight.json"
+          /usr/bin/python3 - "$ref" "$RUNNER_TEMP/invalid.ko" <<'PY'
+          import pathlib, sys
+          from elftools.elf.elffile import ELFFile
+          p = pathlib.Path(sys.argv[1])
+          with p.open("rb") as f:
+              offset = ELFFile(f).get_section_by_name("__versions")["sh_offset"]
+          data = bytearray(p.read_bytes())
+          data[offset] ^= 1
+          pathlib.Path(sys.argv[2]).write_bytes(data)
+          PY
+          if /usr/bin/python3 "$checker" "$ref" "$RUNNER_TEMP/invalid.ko" "$exports" --report "$out/elf-negative.json"; then
+            echo "Invalid CRC unexpectedly accepted" >&2
+            exit 1
+          fi
+          /usr/bin/python3 - "$out/elf-negative.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          assert r["elf_preflight_pass"] is False
+          assert any(e.startswith("Missing or incompatible target version:") for e in r["errors"])
+          PY
+          rm "$RUNNER_TEMP/invalid.ko"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: p2-linked-preflight-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/linked-preflight/
+          if-no-files-found: warn
+  publish:
+    needs: compile
+    if: ${{ always() && github.ref == 'refs/heads/cd3313/kernel-handler-audit' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/publish-cd3313-abi.yml
+    with:
+      candidate: linked-preflight
+      artifact: p2-linked-preflight-${{ github.run_attempt }}
+      compile_result: ${{ needs.compile.result }}
