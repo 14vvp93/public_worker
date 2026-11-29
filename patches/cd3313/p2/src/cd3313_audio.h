@@ -45,6 +45,37 @@ static inline unsigned char cd3313_tone_byte(bool treble, unsigned int index)
 	return (treble ? 0x70 : 0x60) | table[index];
 }
 
+/* Converge on the exact target byte, including legacy nibble 0xf,
+ * decoded as index 7. Keep desired state across bus failures.
+ */
+static inline int cd3313_set_tone(struct cd3313_regs *r, bool treble, int value)
+{
+	unsigned int index = treble ? 7 : 6;
+	unsigned int target = cd3313_tone_index(value);
+
+	r->desired[index] = cd3313_tone_byte(treble, target);
+	if (r->suspended || !r->ready)
+		return 0;
+
+	while (r->applied[index] != r->desired[index]) {
+		unsigned int old = r->applied[index] & 15;
+		int ret;
+
+		if (old > 7)
+			old = 22 - old;
+		if (old != target)
+			old = old < target ? old + 1 : old - 1;
+		ret = cd3313_send(r, cd3313_tone_byte(treble, old));
+		if (ret) {
+			r->ready = false;
+			r->bus.mute(r->bus.ctx, true);
+			return ret;
+		}
+		r->bus.delay_ms(r->bus.ctx, 20);
+	}
+	return 0;
+}
+
 static inline int cd3313_speaker_byte(unsigned int speaker, unsigned int level,
 		unsigned char *out)
 {

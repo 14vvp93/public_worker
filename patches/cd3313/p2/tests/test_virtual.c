@@ -53,6 +53,34 @@ int main(void)
 		assert(v.registers[virtual_index(i)]==i);
 		matched(&r,&v);
 	}
+	/* Exhaustive ramp convergence, including noncanonical nibble 0xf. */
+	for (i=0;i<2;i++) {
+		unsigned int index = i ? 7 : 6;
+		unsigned int base = i ? 0x70 : 0x60;
+		for (j=0;j<16;j++) {
+			for (n=1;n<=15;n++) {
+				init(&r,&v);
+				boot(&r,&v);
+				assert(!cd3313_set_reg(&r,base | j));
+				assert(!cd3313_set_tone(&r,i,n));
+				assert(r.applied[index] == cd3313_tone_byte(i,cd3313_tone_index(n)));
+				matched(&r,&v);
+				assert(!cd3313_release_mute(&r,true));
+			}
+		}
+		/* Initial 0xf -> canonical 0x7 at UI value 9. */
+		init(&r,&v);
+		boot(&r,&v);
+		assert(r.applied[index] == (base | 15));
+		virtual_fault(&v,1,3,-EREMOTEIO);
+		assert(cd3313_set_tone(&r,i,9) == -EREMOTEIO);
+		assert(r.desired[index] == (base | 7));
+		assert(v.muted && !r.ready);
+		assert(cd3313_release_mute(&r,true) == -EAGAIN);
+		v.fail_count=0;
+		boot(&r,&v);
+		assert(r.applied[index] == (base | 7));
+	}
 	/* Fail every one of the 16 replay transactions, then recover. */
 	for (i=1;i<=16;i++) {
 		for (j=0;j<sizeof(failures)/sizeof(failures[0]);j++) {
@@ -109,6 +137,6 @@ int main(void)
 		}
 		matched(&r,&v);
 	}
-	printf("PASS: 256 commands, 80 replay failures, 16 retry cases, 1000 power cycles, 100000 writes; unsafe unmute=%u\n",v.unsafe_unmute);
+	printf("PASS: 480 tone transitions, 2 tone failures, 256 commands, 80 replay failures, 16 retry cases, 1000 power cycles, 100000 writes; unsafe unmute=%u\n",v.unsafe_unmute);
 	return 0;
 }

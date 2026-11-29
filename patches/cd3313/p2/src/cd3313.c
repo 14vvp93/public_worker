@@ -174,26 +174,7 @@ static void select_source(struct cd3313 *d, unsigned int source)
 
 static void tone(struct cd3313 *d, bool treble, int value)
 {
-	unsigned int index = treble ? 7 : 6;
-	unsigned int old = d->regs.desired[index] & 15;
-	unsigned int target = cd3313_tone_index(value);
-	if (old > 7)
-		old = 22 - old;
-	d->regs.desired[index] = cd3313_tone_byte(treble, target);
-	if (d->sleeping || !d->regs.ready)
-		return;
-	while (old != target) {
-		int ret;
-		old = old < target ? old + 1 : old - 1;
-		ret = cd3313_send(&d->regs, cd3313_tone_byte(treble, old));
-		if (ret) {
-			d->regs.ready = false;
-			bus_mute(d, true);
-			remember_error(d, ret);
-			return;
-		}
-		msleep(20);
-	}
+	remember_error(d, cd3313_set_tone(&d->regs, treble, value));
 }
 
 /* All delayed callbacks recheck the current deadline under the state lock.
