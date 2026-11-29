@@ -230,6 +230,23 @@ static void hifi(int fd)
 	CHECK(write(fd,"5d",2)==2 && write(fd,"5d",2)==2);
 	CHECK(param("transfers")==before+2);
 	puts("PASS: P3 managed write dedup and identical raw transfers");
+	/* No loudness transition here. Thirty attenuation codes should
+	 * converge in 19 writes in either direction; a one-code change
+	 * must remain one write. */
+	before=param("transfers");
+	command(fd,0x10,1,40,0,0);
+	wait_reg(0,6);
+	CHECK(param("transfers")==before+19);
+	command(fd,0x10,1,39,0,0);
+	wait_reg(0,7);
+	CHECK(param("transfers")==before+20);
+	command(fd,0x10,1,40,0,0);
+	wait_reg(0,6);
+	CHECK(param("transfers")==before+21);
+	command(fd,0x10,1,10,0,0);
+	wait_reg(0,36);
+	CHECK(param("transfers")==before+40);
+	puts("PASS: P3 adaptive volume fade and single-code precision");
 	/* The ordered loudness write also proves inactive gain did not
 	 * overwrite the currently active input gain. */
 	command(fd,3,3,2,0,0);

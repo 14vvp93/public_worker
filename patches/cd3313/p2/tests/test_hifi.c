@@ -65,6 +65,27 @@ int main(void)
 		assert(cd3313_hifi_loudness(true,v)==(v>0 && v<=12));
 		count++;
 	}
+	/* Every start/target combination: monotonic, bounded, exact target.
+	 * Near-target changes retain the original one-code steps. */
+	for (i=0;i<64;i++) {
+		for (j=0;j<64;j++) {
+			unsigned int cur=i, steps=0;
+			unsigned int distance=i>j ? i-j : j-i;
+			assert(cd3313_hifi_fade_step(j,j)==j);
+			while (cur!=j) {
+				unsigned int next=cd3313_hifi_fade_step(cur,j);
+				unsigned int remaining=cur>j ? cur-j : j-cur;
+				unsigned int delta=cur>next ? cur-next : next-cur;
+				assert(next<=63 && delta>=1 && delta<=2);
+				assert(delta==(remaining>8 ? 2u : 1u));
+				assert(cur<j ? next>cur && next<=j : next<cur && next>=j);
+				cur=next;
+				assert(++steps<=distance);
+			}
+			assert(steps==(distance<=8 ? distance : (distance+8)/2));
+		}
+	}
+	puts("PASS: 4096 adaptive fade pairs, exact endpoints and bounded steps");
 	printf("PASS: P3 Hi-Fi %u profile cases; hardware and HAL not verified\n",count);
 	return 0;
 }
