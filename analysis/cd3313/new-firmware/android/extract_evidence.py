@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 work, out = map(pathlib.Path, sys.argv[1:3])
 out.mkdir(parents=True,exist_ok=True)
 pat = re.compile(r"\b(setBassBoost|setTreble|setLoud|setLoudness|setInputGain|setMasterVolumeMax|SendCmdAudioMux|setEqualizer|setBass|setBandLevel|setPreset|usePreset|setPreAmp|LoudnessEnhancer|BassBoost|Equalizer|setAudioEffect|setAudioParameter)\b|/dev/audiomux|ro\.config\.max_vol_steps", re.I)
-for group in ("heq", "carservices"):
+for group in (sys.argv[3:] or ["heq", "carservices"]):
     root=work/group
     matches=[]
     for f in sorted(root.rglob("*.java")):

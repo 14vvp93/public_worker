@@ -4,8 +4,10 @@ on:
     branches: ['cd3313/new-firmware-audit']
     paths:
       - 'analysis/cd3313/new-firmware/android/import.request.json'
+      - '.github/workflows/audit-cd3313-android-path.yml'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: cd3313-android-audit
   cancel-in-progress: false
@@ -18,19 +20,16 @@ jobs:
         with:
           sparse-checkout: |
             analysis/cd3313/new-firmware/android
-      - name: Import and verify firmware files
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/audio-audit/input"
-          python3 analysis/cd3313/new-firmware/android/import_inputs.py analysis/cd3313/new-firmware/android/import.request.json "$RUNNER_TEMP/audio-audit/input" analysis/cd3313/new-firmware/android/inputs.json
-      - uses: actions/upload-artifact@v6
+      - uses: actions/download-artifact@v6
         with:
           name: verified-new-firmware-audio-inputs
-          path: |
-            ${{ runner.temp }}/audio-audit/input/
-            analysis/cd3313/new-firmware/android/inputs.json
-          if-no-files-found: error
-          retention-days: 30
+          run-id: 46319117004
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/audio-recovered
+      - name: Restore and reverify all saved inputs
+        run: |
+          set -euo pipefail
+          python3 analysis/cd3313/new-firmware/android/restore_inputs.py "$RUNNER_TEMP/audio-recovered" "$RUNNER_TEMP/audio-audit/input" analysis/cd3313/new-firmware/android/inputs.json
       - name: Inspect HAL and audio configurations
         run: |
           set -euo pipefail
@@ -44,11 +43,14 @@ jobs:
             readelf --dyn-syms --wide "$f" | c++filt | grep -Ei 'audio|gain|volume|equal|bass|treble|loud|compensation|filter|pcm|mixer|ioctl' > "$out/native/$n.symbols.txt" || true
             strings -a -t x "$f" | grep -Ei 'audiomux|SendCmdAudioMux|setBassBoost|setInputGain|setLoud|setTreble|setMasterVolume|BESSOUND|BESLOUD|compensationfilter|bassboost|equalizer|speaker.?gain|digital.?gain|audio.?param|mixer.?ctl|setVolume' > "$out/native/$n.strings.txt" || true
           done
-          unzip -Z1 "$work/input/HEQ.apk" > "$out/heq-zip-index.txt"
+          python3 analysis/cd3313/new-firmware/android/inspect_heq.py "$work/input/HEQ.apk" "$out/heq-format.json"
+          if ! unzip -Z1 "$work/input/HEQ.apk" > "$out/heq-zip-index.txt" 2>"$out/heq-zip-error.txt"; then
+            echo "::warning::HEQ is not a readable ZIP; independent audit continues."
+          fi
           # Avoid waiting for JADX before saving verified configuration and native evidence.
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git rm -- analysis/cd3313/new-firmware/android/import.request.json
+          git rm --ignore-unmatch -- analysis/cd3313/new-firmware/android/import.request.json
           git add -- analysis/cd3313/new-firmware/android/inputs.json "$out"
           git commit -m 'CD3313: verified Android audio input inventory and native evidence [skip ci]'
           git push origin HEAD:refs/heads/cd3313/new-firmware-audit
@@ -77,17 +79,16 @@ jobs:
           echo "$(dirname "$converter")" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/vdexExtractor/bin" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/jadx/bin" >> "$GITHUB_PATH"
-      - name: Decompile HEQ and CarServices
+      - name: Decompile CarServices independently
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP/audio-audit"
           mkdir -p "$work/extracted" "$work/converted" "$work/heq" "$work/carservices"
           jadx --version
-          jadx --no-res --show-bad-code --threads-count 4 -d "$work/heq" "$work/input/HEQ.apk" || test "$?" -eq 3
           vdexExtractor -i "$work/input/boot-carservices.vdex" -o "$work/extracted" --ignore-crc-error
           mapfile -d '' cdex < <(find "$work/extracted" -type f -name '*.cdex' -print0)
-          test "${#cdex[@]}" -gt 0
-          compact_dex_converter -w "$work/converted" "${cdex[@]}"
+          if (( ${#cdex[@]} )); then compact_dex_converter -w "$work/converted" "${cdex[@]}"; fi
+          find "$work/extracted" -type f -name '*.dex' -exec cp -t "$work/converted" -- {} +
           while IFS= read -r -d '' f; do mv "$f" "${f%.cdex}.dex"; done < <(find "$work/converted" -type f -name '*.cdex' -print0)
           mapfile -d '' dex < <(find "$work/converted" -type f -name '*.dex' -print0)
           test "${#dex[@]}" -gt 0
@@ -95,8 +96,22 @@ jobs:
             test "$(od -An -tx1 -N4 "$f" | tr -d ' \n')" = 6465780a
           done
           jadx --no-res --show-bad-code --threads-count 4 -d "$work/carservices" "${dex[@]}" || test "$?" -eq 3
-          python3 analysis/cd3313/new-firmware/android/extract_evidence.py "$work" analysis/cd3313/new-firmware/android/evidence | tee analysis/cd3313/new-firmware/android/evidence/extraction.txt
+          python3 analysis/cd3313/new-firmware/android/extract_evidence.py "$work" analysis/cd3313/new-firmware/android/evidence carservices | tee analysis/cd3313/new-firmware/android/evidence/carservices-extraction.txt
+      - name: Decompile HEQ only if valid ZIP
+        continue-on-error: true
+        if: always() && !cancelled()
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/audio-audit"
+          if ! unzip -tq "$work/input/HEQ.apk" >/dev/null 2>&1; then
+            echo "::warning::HEQ format unresolved; not executing or forcing extraction."
+            exit 0
+          fi
+          mkdir -p "$work/heq"
+          jadx --no-res --show-bad-code --threads-count 4 -d "$work/heq" "$work/input/HEQ.apk" || test "$?" -eq 3
+          python3 analysis/cd3313/new-firmware/android/extract_evidence.py "$work" analysis/cd3313/new-firmware/android/evidence heq | tee analysis/cd3313/new-firmware/android/evidence/heq-extraction.txt
       - name: Publish relevant Java evidence
+        if: always() && !cancelled()
         run: |
           set -euo pipefail
           git add -- analysis/cd3313/new-firmware/android/evidence
