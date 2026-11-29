@@ -32,6 +32,7 @@ jobs:
       - name: Compile object only (NOT a compatible module)
         run: |
           set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/patches/cd3313/p2/src/.tmp_versions"
           make -C "$RUNNER_TEMP/linux-4.9.117" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M="$GITHUB_WORKSPACE/patches/cd3313/p2/src" cd3313.o
           arm-linux-gnueabi-readelf -h patches/cd3313/p2/src/cd3313.o
           arm-linux-gnueabi-nm -u patches/cd3313/p2/src/cd3313.o
