@@ -20,7 +20,7 @@ def inspect(path):
         info = elf.get_section_by_name(".modinfo")
         vers = elf.get_section_by_name("__versions")
         assert all(x is not None for x in (sym, mod, info, vers))
-        assert vers.data_size % 64 == 0
+        assert vers["sh_size"] % 64 == 0
         metadata = dict(x.split("=", 1) for x in
                         info.data().decode("ascii").split("\0") if "=" in x)
         versions = {}
