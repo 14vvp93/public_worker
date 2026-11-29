@@ -1,0 +1,87 @@
+{
+  "candidate": "mt8163-modern",
+  "run_id": 46264165288,
+  "run_number": 4,
+  "attempt": 1,
+  "commit": "e71f823481851fdcde02bd7fa1448d61ed9af697",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46264165288",
+  "compile_result": "success",
+  "artifact_downloaded": true,
+  "files": [
+    "target-abi-summary.json",
+    "target-crc-comparison.tsv",
+    "source-commit.txt",
+    "compiler.txt",
+    "kernelrelease.txt",
+    "config.diff",
+    "original.layouts.json",
+    "candidate.layouts.json",
+    "object.imports.txt",
+    "crc-objects-built.txt",
+    "crc-objects-failed.txt",
+    "prepare.log",
+    "compile.log"
+  ],
+  "oversized_files": [],
+  "compile_jobs": [
+    {
+      "id": 141350269105,
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out pinned MT8163 Android 9 source candidate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install ARM toolchain",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare MT8163 candidate with recovered configuration",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile object and record imports",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare original and candidate DWARF layouts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Generate independent candidate export CRC evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare actual imports and vendor workqueue offsets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload configuration and object audit (not a deployable module)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out pinned MT8163 Android 9 source candidate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "release_ready": false
+}

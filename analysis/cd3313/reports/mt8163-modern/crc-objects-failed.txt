@@ -1,0 +1,3 @@
+kernel/sched/core.o
+drivers/gpio/gpiolib-devres.o
+lib/kstrtox.o
