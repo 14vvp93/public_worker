@@ -24,6 +24,17 @@ static inline unsigned char cd3313_hifi_attenuation(unsigned int volume,
 	return a > 63 ? 63 : a;
 }
 
+/* Accelerate long volume ramps only. Keep the last eight attenuation
+ * codes single-step; never overshoot. Source-switch fades are separate.
+ */
+static inline unsigned int cd3313_hifi_fade_step(unsigned int cur,
+		unsigned int target)
+{
+	unsigned int distance = cur > target ? cur - target : target - cur;
+
+	return cd3313_fade_step(cur, target, distance > 8 ? 2 : 1);
+}
+
 /* UI center 8 is flat. Hardware steps remain 2 dB; repeated UI values
  * are intentional within the conservative +/-6 dB bass, +/-8 dB treble.
  */

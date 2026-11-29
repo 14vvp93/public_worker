@@ -120,7 +120,9 @@ static void fade(struct cd3313 *d, unsigned int target,
 		return;
 	cur = d->regs.applied[0] & 63;
 	while (cur != target) {
-		cur = cd3313_fade_step(cur, target, step);
+		cur = CD3313_HIFI && step == 1 ?
+			cd3313_hifi_fade_step(cur, target) :
+			cd3313_fade_step(cur, target, step);
 		ret = cd3313_send(&d->regs, cur);
 		if (ret) {
 			d->regs.ready = false;
