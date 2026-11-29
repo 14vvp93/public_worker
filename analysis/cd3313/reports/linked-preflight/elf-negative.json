@@ -26,6 +26,20 @@
   "errors": [
     "Missing or incompatible target version: module_layout"
   ],
+  "module_relocation_targets": [
+    [
+      220,
+      2,
+      "init_module"
+    ],
+    [
+      484,
+      2,
+      "cleanup_module"
+    ]
+  ],
+  "allocated_relocations_checked": 468,
+  "branch_range_verified": false,
   "elf_preflight_pass": false,
   "release_ready": false,
   "scope": "Static preflight only; no target load or semantic ABI proof."
