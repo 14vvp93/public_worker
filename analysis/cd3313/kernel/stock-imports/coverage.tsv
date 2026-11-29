@@ -7,9 +7,9 @@ __kmalloc	import	c02801ac	c02804c8	TEXT_BOUND_INFERRED
 __memzero	import	c049d7c0	c049d83c	TEXT_BOUND_INFERRED
 __mutex_init	import	c0193938	c0193960	TEXT_BOUND_INFERRED
 __stack_chk_fail	import	c012d3cc	c012d3d4	TEXT_BOUND_INFERRED
-__stack_chk_guard	import	-	-	UNRESOLVED_SYMBOL
+__stack_chk_guard	import	c1004548	-	DATA_EXPORT_ADDRESS
 arm_copy_from_user	import	c049b144	c049b4e0	TEXT_BOUND_INFERRED
-arm_copy_to_user	import	c049b550	-	UNRESOLVED_BOUND
+arm_copy_to_user	import	c049b550	c049b914	TEXT_BOUND_INFERRED
 cancel_delayed_work	import	c0149ed8	c0149ee0	TEXT_BOUND_INFERRED
 cancel_delayed_work_sync	import	c014a53c	c014a544	TEXT_BOUND_INFERRED
 delayed_work_timer_fn	import	c0147680	c0147694	TEXT_BOUND_INFERRED
@@ -25,9 +25,9 @@ i2c_del_driver	import	c081c110	c081c158	TEXT_BOUND_INFERRED
 i2c_master_send	import	c0819f64	c0819fd4	TEXT_BOUND_INFERRED
 i2c_register_driver	import	c081c460	c081c4f8	TEXT_BOUND_INFERRED
 init_timer_key	import	c01b2ba8	c01b2c70	TEXT_BOUND_INFERRED
-jiffies	import	-	-	UNRESOLVED_SYMBOL
+jiffies	import	c1002d00	-	DATA_EXPORT_ADDRESS
 kfree	import	c027e8c8	c027eaf8	TEXT_BOUND_INFERRED
-kmalloc_caches	import	-	-	UNRESOLVED_SYMBOL
+kmalloc_caches	import	c10d6a28	-	DATA_EXPORT_ADDRESS
 kmem_cache_alloc_trace	import	c02807a8	c0280a8c	TEXT_BOUND_INFERRED
 kstrtouint	import	c04bafe4	c04bb058	TEXT_BOUND_INFERRED
 memchr	import	c049d040	c049d060	TEXT_BOUND_INFERRED

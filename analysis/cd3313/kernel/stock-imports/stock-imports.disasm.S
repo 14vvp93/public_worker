@@ -975,6 +975,256 @@ c049b4d4:	cafffff9 	bgt	c049b4c0 <arm_copy_from_user+0x37c>
 c049b4d8:	e2411001 	sub	r1, r1, #1
 c049b4dc:	eaffff4f 	b	c049b220 <arm_copy_from_user+0xdc>
 
+# arm_copy_to_user [import] c049b550..c049b914 (inferred next text symbol)
+
+/home/runner/work/_temp/vmlinux.elf:     file format elf32-littlearm
+
+
+Disassembly of section .kernel:
+
+c049b550 <__copy_to_user_std>:
+c049b550:	e3a03000 	mov	r3, #0
+c049b554:	e92d401d 	push	{r0, r2, r3, r4, lr}
+c049b558:	e2522004 	subs	r2, r2, #4
+c049b55c:	ba000032 	blt	c049b62c <__copy_to_user_std+0xdc>
+c049b560:	e210c003 	ands	ip, r0, #3
+c049b564:	f5d1f000 	pld	[r1]
+c049b568:	1a000038 	bne	c049b650 <__copy_to_user_std+0x100>
+c049b56c:	e211c003 	ands	ip, r1, #3
+c049b570:	1a000042 	bne	c049b680 <__copy_to_user_std+0x130>
+c049b574:	e252201c 	subs	r2, r2, #28
+c049b578:	e92d01e0 	push	{r5, r6, r7, r8}
+c049b57c:	ba000013 	blt	c049b5d0 <__copy_to_user_std+0x80>
+c049b580:	f5d1f000 	pld	[r1]
+c049b584:	e2522060 	subs	r2, r2, #96	@ 0x60
+c049b588:	f5d1f01c 	pld	[r1, #28]
+c049b58c:	ba000002 	blt	c049b59c <__copy_to_user_std+0x4c>
+c049b590:	f5d1f03c 	pld	[r1, #60]	@ 0x3c
+c049b594:	f5d1f05c 	pld	[r1, #92]	@ 0x5c
+c049b598:	f5d1f07c 	pld	[r1, #124]	@ 0x7c
+c049b59c:	e8b151f8 	ldm	r1!, {r3, r4, r5, r6, r7, r8, ip, lr}
+c049b5a0:	e2522020 	subs	r2, r2, #32
+c049b5a4:	e4803004 	str	r3, [r0], #4
+c049b5a8:	e4804004 	str	r4, [r0], #4
+c049b5ac:	e4805004 	str	r5, [r0], #4
+c049b5b0:	e4806004 	str	r6, [r0], #4
+c049b5b4:	e4807004 	str	r7, [r0], #4
+c049b5b8:	e4808004 	str	r8, [r0], #4
+c049b5bc:	e480c004 	str	ip, [r0], #4
+c049b5c0:	e480e004 	str	lr, [r0], #4
+c049b5c4:	aafffff3 	bge	c049b598 <__copy_to_user_std+0x48>
+c049b5c8:	e3720060 	cmn	r2, #96	@ 0x60
+c049b5cc:	aafffff2 	bge	c049b59c <__copy_to_user_std+0x4c>
+c049b5d0:	e212c01c 	ands	ip, r2, #28
+c049b5d4:	e26cc020 	rsb	ip, ip, #32
+c049b5d8:	108ff00c 	addne	pc, pc, ip
+c049b5dc:	ea000011 	b	c049b628 <__copy_to_user_std+0xd8>
+c049b5e0:	e320f000 	nop	{0}
+c049b5e4:	e4913004 	ldr	r3, [r1], #4
+c049b5e8:	e4914004 	ldr	r4, [r1], #4
+c049b5ec:	e4915004 	ldr	r5, [r1], #4
+c049b5f0:	e4916004 	ldr	r6, [r1], #4
+c049b5f4:	e4917004 	ldr	r7, [r1], #4
+c049b5f8:	e4918004 	ldr	r8, [r1], #4
+c049b5fc:	e491e004 	ldr	lr, [r1], #4
+c049b600:	e08ff00c 	add	pc, pc, ip
+c049b604:	e320f000 	nop	{0}
+c049b608:	e320f000 	nop	{0}
+c049b60c:	e4803004 	str	r3, [r0], #4
+c049b610:	e4804004 	str	r4, [r0], #4
+c049b614:	e4805004 	str	r5, [r0], #4
+c049b618:	e4806004 	str	r6, [r0], #4
+c049b61c:	e4807004 	str	r7, [r0], #4
+c049b620:	e4808004 	str	r8, [r0], #4
+c049b624:	e480e004 	str	lr, [r0], #4
+c049b628:	e8bd01e0 	pop	{r5, r6, r7, r8}
+c049b62c:	e1b02f82 	lsls	r2, r2, #31
+c049b630:	14d13001 	ldrbne	r3, [r1], #1
+c049b634:	24d14001 	ldrbcs	r4, [r1], #1
+c049b638:	24d1c001 	ldrbcs	ip, [r1], #1
+c049b63c:	14c03001 	strbne	r3, [r0], #1
+c049b640:	24c04001 	strbcs	r4, [r0], #1
+c049b644:	24c0c001 	strbcs	ip, [r0], #1
+c049b648:	e28dd008 	add	sp, sp, #8
+c049b64c:	e8bd8011 	pop	{r0, r4, pc}
+c049b650:	e26cc004 	rsb	ip, ip, #4
+c049b654:	e35c0002 	cmp	ip, #2
+c049b658:	c4d13001 	ldrbgt	r3, [r1], #1
+c049b65c:	a4d14001 	ldrbge	r4, [r1], #1
+c049b660:	e4d1e001 	ldrb	lr, [r1], #1
+c049b664:	c4c03001 	strbgt	r3, [r0], #1
+c049b668:	a4c04001 	strbge	r4, [r0], #1
+c049b66c:	e052200c 	subs	r2, r2, ip
+c049b670:	e4c0e001 	strb	lr, [r0], #1
+c049b674:	baffffec 	blt	c049b62c <__copy_to_user_std+0xdc>
+c049b678:	e211c003 	ands	ip, r1, #3
+c049b67c:	0affffbc 	beq	c049b574 <__copy_to_user_std+0x24>
+c049b680:	e3c11003 	bic	r1, r1, #3
+c049b684:	e35c0002 	cmp	ip, #2
+c049b688:	e491e004 	ldr	lr, [r1], #4
+c049b68c:	0a000033 	beq	c049b760 <__copy_to_user_std+0x210>
+c049b690:	ca000065 	bgt	c049b82c <__copy_to_user_std+0x2dc>
+c049b694:	e252201c 	subs	r2, r2, #28
+c049b698:	ba000026 	blt	c049b738 <__copy_to_user_std+0x1e8>
+c049b69c:	e92d03e0 	push	{r5, r6, r7, r8, r9}
+c049b6a0:	f5d1f000 	pld	[r1]
+c049b6a4:	e2522060 	subs	r2, r2, #96	@ 0x60
+c049b6a8:	f5d1f01c 	pld	[r1, #28]
+c049b6ac:	ba000002 	blt	c049b6bc <__copy_to_user_std+0x16c>
+c049b6b0:	f5d1f03c 	pld	[r1, #60]	@ 0x3c
+c049b6b4:	f5d1f05c 	pld	[r1, #92]	@ 0x5c
+c049b6b8:	f5d1f07c 	pld	[r1, #124]	@ 0x7c
+c049b6bc:	e8b100f0 	ldm	r1!, {r4, r5, r6, r7}
+c049b6c0:	e1a0342e 	lsr	r3, lr, #8
+c049b6c4:	e2522020 	subs	r2, r2, #32
+c049b6c8:	e8b15300 	ldm	r1!, {r8, r9, ip, lr}
+c049b6cc:	e1833c04 	orr	r3, r3, r4, lsl #24
+c049b6d0:	e1a04424 	lsr	r4, r4, #8
+c049b6d4:	e1844c05 	orr	r4, r4, r5, lsl #24
+c049b6d8:	e1a05425 	lsr	r5, r5, #8
+c049b6dc:	e1855c06 	orr	r5, r5, r6, lsl #24
+c049b6e0:	e1a06426 	lsr	r6, r6, #8
+c049b6e4:	e1866c07 	orr	r6, r6, r7, lsl #24
+c049b6e8:	e1a07427 	lsr	r7, r7, #8
+c049b6ec:	e1877c08 	orr	r7, r7, r8, lsl #24
+c049b6f0:	e1a08428 	lsr	r8, r8, #8
+c049b6f4:	e1888c09 	orr	r8, r8, r9, lsl #24
+c049b6f8:	e1a09429 	lsr	r9, r9, #8
+c049b6fc:	e1899c0c 	orr	r9, r9, ip, lsl #24
+c049b700:	e1a0c42c 	lsr	ip, ip, #8
+c049b704:	e18ccc0e 	orr	ip, ip, lr, lsl #24
+c049b708:	e4803004 	str	r3, [r0], #4
+c049b70c:	e4804004 	str	r4, [r0], #4
+c049b710:	e4805004 	str	r5, [r0], #4
+c049b714:	e4806004 	str	r6, [r0], #4
+c049b718:	e4807004 	str	r7, [r0], #4
+c049b71c:	e4808004 	str	r8, [r0], #4
+c049b720:	e4809004 	str	r9, [r0], #4
+c049b724:	e480c004 	str	ip, [r0], #4
+c049b728:	aaffffe2 	bge	c049b6b8 <__copy_to_user_std+0x168>
+c049b72c:	e3720060 	cmn	r2, #96	@ 0x60
+c049b730:	aaffffe1 	bge	c049b6bc <__copy_to_user_std+0x16c>
+c049b734:	e8bd03e0 	pop	{r5, r6, r7, r8, r9}
+c049b738:	e212c01c 	ands	ip, r2, #28
+c049b73c:	0a000005 	beq	c049b758 <__copy_to_user_std+0x208>
+c049b740:	e1a0342e 	lsr	r3, lr, #8
+c049b744:	e491e004 	ldr	lr, [r1], #4
+c049b748:	e25cc004 	subs	ip, ip, #4
+c049b74c:	e1833c0e 	orr	r3, r3, lr, lsl #24
+c049b750:	e4803004 	str	r3, [r0], #4
+c049b754:	cafffff9 	bgt	c049b740 <__copy_to_user_std+0x1f0>
+c049b758:	e2411003 	sub	r1, r1, #3
+c049b75c:	eaffffb2 	b	c049b62c <__copy_to_user_std+0xdc>
+c049b760:	e252201c 	subs	r2, r2, #28
+c049b764:	ba000026 	blt	c049b804 <__copy_to_user_std+0x2b4>
+c049b768:	e92d03e0 	push	{r5, r6, r7, r8, r9}
+c049b76c:	f5d1f000 	pld	[r1]
+c049b770:	e2522060 	subs	r2, r2, #96	@ 0x60
+c049b774:	f5d1f01c 	pld	[r1, #28]
+c049b778:	ba000002 	blt	c049b788 <__copy_to_user_std+0x238>
+c049b77c:	f5d1f03c 	pld	[r1, #60]	@ 0x3c
+c049b780:	f5d1f05c 	pld	[r1, #92]	@ 0x5c
+c049b784:	f5d1f07c 	pld	[r1, #124]	@ 0x7c
+c049b788:	e8b100f0 	ldm	r1!, {r4, r5, r6, r7}
+c049b78c:	e1a0382e 	lsr	r3, lr, #16
+c049b790:	e2522020 	subs	r2, r2, #32
+c049b794:	e8b15300 	ldm	r1!, {r8, r9, ip, lr}
+c049b798:	e1833804 	orr	r3, r3, r4, lsl #16
+c049b79c:	e1a04824 	lsr	r4, r4, #16
+c049b7a0:	e1844805 	orr	r4, r4, r5, lsl #16
+c049b7a4:	e1a05825 	lsr	r5, r5, #16
+c049b7a8:	e1855806 	orr	r5, r5, r6, lsl #16
+c049b7ac:	e1a06826 	lsr	r6, r6, #16
+c049b7b0:	e1866807 	orr	r6, r6, r7, lsl #16
+c049b7b4:	e1a07827 	lsr	r7, r7, #16
+c049b7b8:	e1877808 	orr	r7, r7, r8, lsl #16
+c049b7bc:	e1a08828 	lsr	r8, r8, #16
+c049b7c0:	e1888809 	orr	r8, r8, r9, lsl #16
+c049b7c4:	e1a09829 	lsr	r9, r9, #16
+c049b7c8:	e189980c 	orr	r9, r9, ip, lsl #16
+c049b7cc:	e1a0c82c 	lsr	ip, ip, #16
+c049b7d0:	e18cc80e 	orr	ip, ip, lr, lsl #16
+c049b7d4:	e4803004 	str	r3, [r0], #4
+c049b7d8:	e4804004 	str	r4, [r0], #4
+c049b7dc:	e4805004 	str	r5, [r0], #4
+c049b7e0:	e4806004 	str	r6, [r0], #4
+c049b7e4:	e4807004 	str	r7, [r0], #4
+c049b7e8:	e4808004 	str	r8, [r0], #4
+c049b7ec:	e4809004 	str	r9, [r0], #4
+c049b7f0:	e480c004 	str	ip, [r0], #4
+c049b7f4:	aaffffe2 	bge	c049b784 <__copy_to_user_std+0x234>
+c049b7f8:	e3720060 	cmn	r2, #96	@ 0x60
+c049b7fc:	aaffffe1 	bge	c049b788 <__copy_to_user_std+0x238>
+c049b800:	e8bd03e0 	pop	{r5, r6, r7, r8, r9}
+c049b804:	e212c01c 	ands	ip, r2, #28
+c049b808:	0a000005 	beq	c049b824 <__copy_to_user_std+0x2d4>
+c049b80c:	e1a0382e 	lsr	r3, lr, #16
+c049b810:	e491e004 	ldr	lr, [r1], #4
+c049b814:	e25cc004 	subs	ip, ip, #4
+c049b818:	e183380e 	orr	r3, r3, lr, lsl #16
+c049b81c:	e4803004 	str	r3, [r0], #4
+c049b820:	cafffff9 	bgt	c049b80c <__copy_to_user_std+0x2bc>
+c049b824:	e2411002 	sub	r1, r1, #2
+c049b828:	eaffff7f 	b	c049b62c <__copy_to_user_std+0xdc>
+c049b82c:	e252201c 	subs	r2, r2, #28
+c049b830:	ba000026 	blt	c049b8d0 <__copy_to_user_std+0x380>
+c049b834:	e92d03e0 	push	{r5, r6, r7, r8, r9}
+c049b838:	f5d1f000 	pld	[r1]
+c049b83c:	e2522060 	subs	r2, r2, #96	@ 0x60
+c049b840:	f5d1f01c 	pld	[r1, #28]
+c049b844:	ba000002 	blt	c049b854 <__copy_to_user_std+0x304>
+c049b848:	f5d1f03c 	pld	[r1, #60]	@ 0x3c
+c049b84c:	f5d1f05c 	pld	[r1, #92]	@ 0x5c
+c049b850:	f5d1f07c 	pld	[r1, #124]	@ 0x7c
+c049b854:	e8b100f0 	ldm	r1!, {r4, r5, r6, r7}
+c049b858:	e1a03c2e 	lsr	r3, lr, #24
+c049b85c:	e2522020 	subs	r2, r2, #32
+c049b860:	e8b15300 	ldm	r1!, {r8, r9, ip, lr}
+c049b864:	e1833404 	orr	r3, r3, r4, lsl #8
+c049b868:	e1a04c24 	lsr	r4, r4, #24
+c049b86c:	e1844405 	orr	r4, r4, r5, lsl #8
+c049b870:	e1a05c25 	lsr	r5, r5, #24
+c049b874:	e1855406 	orr	r5, r5, r6, lsl #8
+c049b878:	e1a06c26 	lsr	r6, r6, #24
+c049b87c:	e1866407 	orr	r6, r6, r7, lsl #8
+c049b880:	e1a07c27 	lsr	r7, r7, #24
+c049b884:	e1877408 	orr	r7, r7, r8, lsl #8
+c049b888:	e1a08c28 	lsr	r8, r8, #24
+c049b88c:	e1888409 	orr	r8, r8, r9, lsl #8
+c049b890:	e1a09c29 	lsr	r9, r9, #24
+c049b894:	e189940c 	orr	r9, r9, ip, lsl #8
+c049b898:	e1a0cc2c 	lsr	ip, ip, #24
+c049b89c:	e18cc40e 	orr	ip, ip, lr, lsl #8
+c049b8a0:	e4803004 	str	r3, [r0], #4
+c049b8a4:	e4804004 	str	r4, [r0], #4
+c049b8a8:	e4805004 	str	r5, [r0], #4
+c049b8ac:	e4806004 	str	r6, [r0], #4
+c049b8b0:	e4807004 	str	r7, [r0], #4
+c049b8b4:	e4808004 	str	r8, [r0], #4
+c049b8b8:	e4809004 	str	r9, [r0], #4
+c049b8bc:	e480c004 	str	ip, [r0], #4
+c049b8c0:	aaffffe2 	bge	c049b850 <__copy_to_user_std+0x300>
+c049b8c4:	e3720060 	cmn	r2, #96	@ 0x60
+c049b8c8:	aaffffe1 	bge	c049b854 <__copy_to_user_std+0x304>
+c049b8cc:	e8bd03e0 	pop	{r5, r6, r7, r8, r9}
+c049b8d0:	e212c01c 	ands	ip, r2, #28
+c049b8d4:	0a000005 	beq	c049b8f0 <__copy_to_user_std+0x3a0>
+c049b8d8:	e1a03c2e 	lsr	r3, lr, #24
+c049b8dc:	e491e004 	ldr	lr, [r1], #4
+c049b8e0:	e25cc004 	subs	ip, ip, #4
+c049b8e4:	e183340e 	orr	r3, r3, lr, lsl #8
+c049b8e8:	e4803004 	str	r3, [r0], #4
+c049b8ec:	cafffff9 	bgt	c049b8d8 <__copy_to_user_std+0x388>
+c049b8f0:	e2411001 	sub	r1, r1, #1
+c049b8f4:	eaffff4c 	b	c049b62c <__copy_to_user_std+0xdc>
+c049b8f8:	e8bd03e0 	pop	{r5, r6, r7, r8, r9}
+c049b8fc:	ea000000 	b	c049b904 <__copy_to_user_std+0x3b4>
+c049b900:	e8bd01e0 	pop	{r5, r6, r7, r8}
+c049b904:	e8bd000e 	pop	{r1, r2, r3}
+c049b908:	e0400001 	sub	r0, r0, r1
+c049b90c:	e0600002 	rsb	r0, r0, r2
+c049b910:	e8bd8010 	pop	{r4, pc}
+
 # cancel_delayed_work [import] c0149ed8..c0149ee0 (inferred next text symbol)
 
 /home/runner/work/_temp/vmlinux.elf:     file format elf32-littlearm
