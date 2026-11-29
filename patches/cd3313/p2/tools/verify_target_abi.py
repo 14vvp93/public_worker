@@ -15,6 +15,8 @@ with obj.open("rb") as f:
     assert elf.elfclass == 32 and elf.little_endian and elf["e_machine"] == "EM_ARM"
     imports = {s.name for s in elf.get_section_by_name(".symtab").iter_symbols()
                if s["st_shndx"] == "SHN_UNDEF" and s.name}
+# Defined by Kbuild-generated cd3313.mod.c, not an external kernel import.
+imports.discard("__this_module")
 imports.add("module_layout")
 # __crc_* absolute symbols are emitted by upstream's own genksyms/Kbuild.
 # Missing/non-absolute CRCs are explicitly NOT evidence.
@@ -42,7 +44,7 @@ with (report / "target-crc-comparison.tsv").open("w") as f:
                 + f"\t{status}\n")
 layouts = json.loads((report / "candidate.layouts.json").read_text())
 # Vendor disassembly delayed_work_timer_fn 0xc0147680:
-# wq [r3+40], cpu [r0+44]. __queue_delayed_work: timer +16,
+# wq [r0+44], cpu [r3+40]. __queue_delayed_work: timer +16,
 # timer.expires +24, function +28, data +32.
 expected = {"work": 0, "timer": 16, "wq": 40, "cpu": 44}
 variants = layouts.get("delayed_work", [])

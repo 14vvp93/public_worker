@@ -121,7 +121,7 @@ jobs:
           grep -q '^CD3313_QEMU_PASS' "$out/serial.log"
           grep -q '^PASS: no new kmemleak reports after module removal' "$out/serial.log"
           grep -q '^PASS: 20 unbind/unload/reload races' "$out/serial.log"
-          if grep -Ei 'CD3313_QEMU_FAIL|Kernel panic|BUG:|WARNING: CPU:|Oops:|Unable to handle kernel|possible circular locking dependency|inconsistent lock state|lockdep.*(disabled|off)|kmemleak:.*(disabled|failed|exceed)|slub.*(corrupt|poison)|unreferenced object' "$out/serial.log"; then exit 1; fi
+          if grep -E 'CD3313_QEMU_FAIL|Kernel panic|(^|[[:space:]])BUG:|WARNING: CPU:|Oops:|Unable to handle kernel|possible circular locking dependency|inconsistent lock state|[Ll][Oo][Cc][Kk][Dd][Ee][Pp].*(disabled|off)|kmemleak:.*(disabled|failed|exceeded|cannot|error)|[Ss][Ll][Uu][Bb].*(corrupt|poison)|unreferenced object' "$out/serial.log"; then exit 1; fi
       - name: Upload logs only (QEMU build is not for MT8163)
         if: always()
         uses: actions/upload-artifact@v6

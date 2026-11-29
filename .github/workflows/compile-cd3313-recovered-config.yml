@@ -63,22 +63,24 @@ jobs:
           : > "$out/crc-objects-failed.txt"
           objects=(
             kernel/workqueue.o kernel/locking/mutex.o kernel/module.o
-            kernel/time/timer.o kernel/time/sleep_timeout.o kernel/panic.o
+            kernel/time/timer.o kernel/time/time.o kernel/panic.o kernel/time/jiffies.o
+            kernel/sched/core.o
             mm/slub.o mm/slab_common.o mm/usercopy.o
-            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o
-            drivers/video/fbdev/core/fb_notify.o fs/open.o fs/read_write.o
+            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o drivers/gpio/gpiolib-devres.o
+            drivers/video/fbdev/core/fb_notify.o fs/open.o fs/read_write.o fs/libfs.o
             drivers/i2c/i2c-core.o drivers/char/misc.o
             lib/kstrtox.o lib/vsprintf.o lib/string.o
-            arch/arm/kernel/armksyms.o arch/arm/kernel/unwind.o
+            arch/arm/kernel/armksyms.o arch/arm/kernel/unwind.o arch/arm/kernel/process.o
           )
           for obj in "${objects[@]}"; do
-            if make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
+            if make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" KBUILD_SYMTYPES=1 "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
               echo "$obj" >> "$out/crc-objects-built.txt"
             else
               echo "$obj" >> "$out/crc-objects-failed.txt"
             fi
           done
           cat "$out/crc-objects-built.txt" "$out/crc-objects-failed.txt"
+          find "$k" -name "*.symtypes" -type f -exec cp --parents {} "$out/crc-build/" \\;
       - name: Compare actual imports and vendor workqueue offsets
         run: |
           /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" \
