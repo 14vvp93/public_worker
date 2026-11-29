@@ -165,7 +165,7 @@ static void select_source(struct cd3313 *d, unsigned int source)
 	if (!d->sleeping && !d->replay_pending)
 		route_gpio(d);
 	cd3313_mute_reason(&d->reasons, MUTE_CHANNEL,
-			  d->channel_mute[source] != 0);
+			  d->channel_mute[source] && !d->hfp && !d->mixing);
 	if (active)
 		msleep(8);
 	fade(d, volume_target(d), 3, 8);
@@ -196,7 +196,7 @@ static void tone(struct cd3313 *d, bool treble, int value)
 	}
 }
 
-/* All delayed callbacks recheck the active_source deadline under the state lock.
+/* All delayed callbacks recheck the current deadline under the state lock.
  * A previously dequeued callback cannot clear a new suspend's mute reason.
  */
 static void schedule_at(struct cd3313 *d, struct delayed_work *w,
@@ -306,15 +306,16 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 		break;
 	case 0x04:
 		ch = a[0] == U32_MAX ? 6 : a[0];
-		if (ch == 1 && a[2] == 16) {
+		if (ch == 1 && a[2] == 16)
 			d->hfp = !a[1];
-			mute_update(d);
-		}
 		cd3313_mute_reason(&d->channel_mute[ch], a[2],
 				  a[1] && !(ch == 0 && a[2] == 16));
-		if (ch == d->active_source) {
-			reason(d, MUTE_CHANNEL, d->channel_mute[ch] != 0);
+		if (ch == d->active_source || (ch == 1 && a[2] == 16)) {
+			ch = d->active_source;
+			cd3313_mute_reason(&d->reasons, MUTE_CHANNEL,
+					  d->channel_mute[ch] && !d->hfp && !d->mixing);
 			volume_update(d);
+			mute_update(d);
 		}
 		break;
 	case 0x10:
@@ -332,6 +333,7 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 				cancel_delayed_work(&d->timed);
 		}
 		reason(d, a[1], !!a[0]);
+		msleep(20);
 		break;
 	case 0x12:
 		d->percentage = a[0];
