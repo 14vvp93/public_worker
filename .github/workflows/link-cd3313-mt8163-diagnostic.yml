@@ -242,6 +242,52 @@ jobs:
           /usr/bin/python3 patches/cd3313/p2/tools/check_linked_module.py rom/system/vendor/lib/cd3313.ko "$m/cd3313.ko" analysis/cd3313/kernel/loader-exports.tsv --report "$out/elf-preflight.json"
           # The binary is deliberately not uploaded. Only static evidence is published.
           rm -f "$m/cd3313.ko"
+      - name: Independently verify and link the opt-in P3 Hi-Fi profile
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/mt8163-candidate"
+          m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
+          out="$RUNNER_TEMP/p2-mt8163-link-report"
+          h="$RUNNER_TEMP/p3-mt8163-link-report"
+          mkdir -p "$h"
+          # Publish bounded text evidence even on failure; never publish module bytes.
+          trap 'for f in target-abi-summary.json target-crc-comparison.tsv layout-comparison.tsv full-layout-summary.json diagnostic-link-evidence.json elf-preflight.json compile.log link.log; do if [ -f "$h/$f" ]; then cp "$h/$f" "$out/p3-$f"; fi; done; rm -f "$m/cd3313.ko"' EXIT
+          cp "$out/crc-objects-built.txt" "$h/"
+          cp "$m/cd3313.o" "$h/p2-reference.o"
+          # Only the partial table created by the preceding diagnostic step is moved.
+          mv "$k/Module.symvers" "$h/p2-diagnostic.symvers"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" M="$m" clean
+          mkdir -p "$m/.tmp_versions"
+          flags="-g -gdwarf-4 -fno-eliminate-unused-debug-types -DCD3313_HIFI=1"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ M="$m" KCFLAGS="$flags" cd3313.o 2>&1 | tee "$h/compile.log"
+          /usr/bin/python3 patches/cd3313/p2/tools/compare_layouts.py rom/system/vendor/lib/cd3313.ko "$m/cd3313.o" "$h"
+          /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" "$m/cd3313.o" "$h" "$k"
+          PYTHONPATH=patches/cd3313/p2/tools /usr/bin/python3 - "$out" "$h" "$m/cd3313.o" <<'PY'
+          import csv, json, pathlib, sys
+          from compare_layouts import extract
+          out, h, obj = map(pathlib.Path, sys.argv[1:])
+          abi = json.loads((h/"target-abi-summary.json").read_text())
+          assert abi["actual_imports_including_module_layout"] > 0
+          assert abi["crc_counts"] == {"CRC_MATCH": abi["actual_imports_including_module_layout"]}, abi
+          assert abi["delayed_work_layout"] == "MATCH"
+          with (out/"full-layout-comparison.tsv").open() as f:
+              names = {row["type"] for row in csv.DictReader(f, delimiter="\t")}
+          assert names
+          baseline = extract(h/"p2-reference.o", names)
+          current = extract(obj, names)
+          different = sorted(n for n in names if baseline.get(n) != current.get(n))
+          summary = {"named_types": len(names), "different_from_checked_p2": different,
+                     "matching_aggregate_types": len(current)-len(set(different) & current.keys()),
+                     "release_ready": False, "profile": "CD3313_HIFI=1"}
+          (h/"full-layout-summary.json").write_text(json.dumps(summary, indent=2)+"\n")
+          print(json.dumps(summary, indent=2))
+          assert not different, different
+          # All direct stock/P2 checks must remain identical in P3.
+          assert (h/"layout-comparison.tsv").read_bytes() == (out/"layout-comparison.tsv").read_bytes()
+          PY
+          /usr/bin/python3 patches/cd3313/p2/tools/link_diagnostic_symvers.py "$k" "$m/cd3313.o" "$h"
+          make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ M="$m" KBUILD_MODPOST_FAIL_ON_WARNINGS=1 KCFLAGS="$flags" modules 2>&1 | tee "$h/link.log"
+          /usr/bin/python3 patches/cd3313/p2/tools/check_linked_module.py rom/system/vendor/lib/cd3313.ko "$m/cd3313.ko" analysis/cd3313/kernel/loader-exports.tsv --report "$h/elf-preflight.json"
       - name: Upload configuration and object audit (not a deployable module)
         if: always()
         uses: actions/upload-artifact@v6
