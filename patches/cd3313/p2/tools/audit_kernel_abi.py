@@ -140,3 +140,70 @@ with (output/"p2-import-abi.tsv").open("w") as f:
 print(status.strip())
 print(f"Original CRC entries: {len(original)}; P2 imports: {len(p2)}; CRC anchor groups: {len(anchors)}")
 print("Evidence only: no CRC or vermagic override, no deployable module.")
+
+
+# Recover contiguous, lexically sorted runs of absolute kernel_symbol entries.
+# Export classes are separate sorted tables. A reset in lexical order is a
+# boundary candidate; inspect the kernel find_symbol implementation as well.
+def read_export(off):
+    if off < 0 or off+8 > len(image):
+        return None
+    val, ptr = struct.unpack_from("<II", image, off)
+    p = ptr-base
+    if not (0 <= p < len(image) and base <= val < base+len(image)+0x1000000):
+        return None
+    end = image.find(b"\0", p, min(p+256, len(image)))
+    if end < 0 or not re.fullmatch(rb"[A-Za-z_][A-Za-z0-9_.$]*", image[p:end]):
+        return None
+    name = image[p:end].decode("ascii")
+    if byname[name] and val not in byname[name]:
+        return None
+    return name, val
+
+def sorted_run(off):
+    lo = hi = off
+    while True:
+        prev, cur = read_export(lo-8), read_export(lo)
+        if not prev or not cur or prev[0] >= cur[0]:
+            break
+        lo -= 8
+    while True:
+        cur, nxt = read_export(hi), read_export(hi+8)
+        if not cur or not nxt or cur[0] >= nxt[0]:
+            break
+        hi += 8
+    return lo, hi+8
+
+runs = {}
+for name, candidates in records.items():
+    if len(candidates) == 1:
+        off, _ = candidates[0]
+        if read_export(off):
+            bounds = sorted_run(off)
+            runs.setdefault(bounds, set()).add(name)
+
+with (output/"export-runs.tsv").open("w") as f:
+    f.write("start_va\tend_va_exclusive\tentries\tknown_names\n")
+    for (lo,hi), names in sorted(runs.items()):
+        f.write(f"0x{base+lo:08x}\t0x{base+hi:08x}\t{(hi-lo)//8}\t"
+                f"{','.join(sorted(names))}\n")
+
+# Extend an anchored table only within its recovered sorted run.
+# A different export class requires independent loader-boundary evidence.
+with (output/"export-records.tsv").open("w") as f:
+    f.write("run_start\tsymbol\tvalue\trecord_va\tcrc_candidate\tcrc_anchor_count\n")
+    for (lo,hi), names in sorted(runs.items()):
+        applicable = [(delta,pairs) for delta,pairs in anchors.items()
+                      if sum(lo <= o < hi for _,o in pairs) >= 3]
+        for off in range(lo,hi,8):
+            name,val = read_export(off)
+            crc = "-"
+            count = 0
+            if len(applicable) == 1:
+                delta,pairs = applicable[0]
+                pos = off//2 + delta
+                count = sum(lo <= o < hi for _,o in pairs)
+                if 0 <= pos <= len(image)-4:
+                    crc = f"0x{u32(pos):08x}"
+            f.write(f"0x{base+lo:08x}\t{name}\t0x{val:08x}\t"
+                    f"0x{base+off:08x}\t{crc}\t{count}\n")
