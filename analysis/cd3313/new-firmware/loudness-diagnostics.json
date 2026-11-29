@@ -1,0 +1,52 @@
+{
+  "diagnostic_only": true,
+  "hardware_validated": false,
+  "source_sha256": "6a96207794c770d05a9ba6981a25af9868f38ebac0391c1c6461cd20ed394594",
+  "variants": {
+    "A-hardware-off": {
+      "abi_metadata_unchanged": true,
+      "changed_bytes": 1,
+      "sha256": "8586e45e429564aed42ae76a3ced5ae5f6f2b04437f8c7eed6bf36ee15967ffd",
+      "sites": [
+        {
+          "after": "0xe3a03047",
+          "before": "0xe3a03043",
+          "file_offset": "0xa64",
+          "text_offset": "0xa30"
+        }
+      ]
+    },
+    "B-additive-off": {
+      "abi_metadata_unchanged": true,
+      "changed_bytes": 1,
+      "sha256": "ac9d6c469dbbfb9f3360cc62cc825e18a72502d17f922d7e80d9c688b89d6acc",
+      "sites": [
+        {
+          "after": "0x13a03000",
+          "before": "0x13a03004",
+          "file_offset": "0x1a28",
+          "text_offset": "0x19f4"
+        }
+      ]
+    },
+    "C-both-off": {
+      "abi_metadata_unchanged": true,
+      "changed_bytes": 2,
+      "sha256": "b2e9912f062844256b6fb0402914c9e35266ee9124fafeb25c1199485d7a086a",
+      "sites": [
+        {
+          "after": "0xe3a03047",
+          "before": "0xe3a03043",
+          "file_offset": "0xa64",
+          "text_offset": "0xa30"
+        },
+        {
+          "after": "0x13a03000",
+          "before": "0x13a03004",
+          "file_offset": "0x1a28",
+          "text_offset": "0x19f4"
+        }
+      ]
+    }
+  }
+}
