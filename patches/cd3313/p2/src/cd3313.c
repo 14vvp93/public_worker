@@ -479,8 +479,8 @@ static int cmd_release(struct inode *inode, struct file *file)
 static long cmd_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 {
 	struct cd3313 *d = file->private_data;
-	u32 args[CD3313_MAX_WORDS];
-	unsigned int n = cd3313_words(cmd), dir = cmd >> 30;
+	u32 args[CD3313_MAX_WORDS] = {0};
+	unsigned int n = cd3313_words(cmd), dir = cmd >> 30, used;
 	void __user *ptr = (void __user *)arg;
 	static const char identification[8] = "cd3313";
 	int ret;
@@ -492,7 +492,8 @@ static long cmd_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 		return CD3313_IOCTL_OK;
 	if (n > CD3313_MAX_WORDS)
 		return -EINVAL;
-	if (n && copy_from_user(args, ptr, n * sizeof(u32)))
+	used = cd3313_payload_words(cmd);
+	if (used && copy_from_user(args, ptr, used * sizeof(u32)))
 		return -EFAULT;
 	ret = cd3313_queue_submit(&d->queue, cmd, args, n);
 	if (ret == CD3313_IOCTL_OK &&

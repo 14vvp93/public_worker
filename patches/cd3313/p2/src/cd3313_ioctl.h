@@ -21,6 +21,30 @@ static inline unsigned int cd3313_words(u32 cmd)
 	return (cmd >> 16) & 0x3fff;
 }
 
+/* JNI advertises array_length+1 words. Read only arguments actually
+ * consumed by execute/validate for known commands. Keep wire length
+ * validation and zero-fill unused padding; unknown ops keep legacy copy.
+ */
+static inline unsigned int cd3313_payload_words(u32 cmd)
+{
+	unsigned int n = cd3313_words(cmd), used;
+
+	switch ((cmd >> 8) & 0xff) {
+	case 0x01: case 0x10: case 0x12: case 0x20:
+	case 0x56: case 0xa3: case 0xf1:
+		used = 1; break;
+	case 0x03: case 0x11: case 0x55: case 0x5c:
+		used = 2; break;
+	case 0x04:
+		used = 3; break;
+	case 0x15:
+		used = 4; break;
+	default:
+		return n;
+	}
+	return n < used ? n : used;
+}
+
 static inline bool cd3313_channel(u32 ch)
 {
 	return ch <= 6 || ch == U32_MAX;

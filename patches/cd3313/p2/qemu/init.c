@@ -1,6 +1,7 @@
 /* QEMU initramfs integration test; runs as PID 1 on disposable guest. */
 #define _GNU_SOURCE
 #include <sys/mount.h>
+#include <sys/mman.h>
 #include <sys/reboot.h>
 #include <sys/syscall.h>
 #include <sys/ioctl.h>
@@ -63,6 +64,29 @@ static void send_cmd(int fd,unsigned int op,unsigned int n,uint32_t *a)
 	}
 	CHECK(0);
 }
+static void jni_padding(int fd)
+{
+	long page=sysconf(_SC_PAGESIZE);
+	CHECK(page>0);
+	char *mem=mmap(NULL,2*(size_t)page,PROT_READ|PROT_WRITE,
+		       MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+	CHECK(mem!=MAP_FAILED);
+	CHECK(!mprotect(mem+page,(size_t)page,PROT_NONE));
+	uint32_t *a=(uint32_t *)(mem+page)-2;
+	a[0]=1; a[1]=0x7fffffff;
+	/* Native JNI encodes actual array length+1; extra word unmapped. */
+	CHECK(ioctl(fd,0x40030300UL,a)==12);
+	/* A genuinely missing second argument must still fail. */
+	a[1]=1;
+	CHECK(ioctl(fd,0x40030300UL,a+1)==-1 && errno==EFAULT);
+	/* Loudness OFF: logical 3 words, encoded 4, consumes only first. */
+	a=(uint32_t *)(mem+page)-3;
+	a[0]=0; a[1]=0; a[2]=0x7fffffff;
+	CHECK(ioctl(fd,0x40045600UL,a)==12);
+	CHECK(!munmap(mem,2*(size_t)page));
+	puts("PASS: JNI padding guard-page and real missing argument EFAULT");
+}
+
 static int open_mux(void)
 {
 	for (int i=0;i<100;i++) {
@@ -571,6 +595,7 @@ int main(void)
 	char id[8]={0}, buf[1024]={0};
 	CHECK(ioctl(fd,0x8000f000UL,id)==0);
 	CHECK(!memcmp(id,"cd3313\0",8));
+	jni_padding(fd);
 	if (!strcmp(suite,"hifi")) {
 		hifi(fd);
 		close(fd);
