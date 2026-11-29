@@ -41,3 +41,9 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all \
             patches/cd3313/p2/tests/test_virtual.c -o "$RUNNER_TEMP/test_virtual"
           "$RUNNER_TEMP/test_virtual"
+      - name: Test isolated source gain policy (host model only)
+        run: |
+          set -eu
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all \
+            patches/cd3313/p2/tests/test_gain_policy.c -o "$RUNNER_TEMP/test_gain_policy"
+          "$RUNNER_TEMP/test_gain_policy"
