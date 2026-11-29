@@ -1,0 +1,135 @@
+name: Publish CD3313 ABI evidence
+
+on:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: string
+      artifact:
+        required: true
+        type: string
+      compile_result:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/cd3313/kernel-handler-audit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: cd3313/kernel-handler-audit
+          sparse-checkout: analysis/cd3313/reports
+          fetch-depth: 1
+      - name: Collect diagnostic artifact and compile status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ inputs.candidate }}
+          ARTIFACT: ${{ inputs.artifact }}
+          COMPILE_RESULT: ${{ inputs.compile_result }}
+        run: |
+          set -euo pipefail
+          case "$CANDIDATE" in autochips|mt8163-gcc49|mt8163-modern) ;; *) exit 1 ;; esac
+          tmp="$RUNNER_TEMP/cd3313-evidence"
+          mkdir -p "$tmp/artifact" "$tmp/report"
+          downloaded=false
+          if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "$ARTIFACT" --dir "$tmp/artifact"; then downloaded=true; fi
+          export DOWNLOADED="$downloaded"
+          # The compile job is read-only and may have failed before uploading.
+          # Never execute artifact content; only copy selected bounded text files.
+          gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --attempt "$GITHUB_RUN_ATTEMPT" --json jobs \
+            > "$tmp/jobs.json" || printf '{"jobs":[]}\n' > "$tmp/jobs.json"
+          if [ "$COMPILE_RESULT" != success ]; then
+            job=$(jq -r '[.jobs[] | select(.name == "compile") | .databaseId][0] // empty' "$tmp/jobs.json")
+            if [ -n "$job" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > "$tmp/compile.log" || true
+              tail -c 65536 "$tmp/compile.log" > "$tmp/report/compile-tail.log"
+            fi
+          fi
+          python3 - "$tmp" <<'PY'
+          import json, os, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          src, dst = p / "artifact", p / "report"
+          names = (
+              "target-abi-summary.json", "target-crc-comparison.tsv",
+              "source-commit.txt", "compiler.txt", "kernelrelease.txt",
+              "config.diff", "platform-overrides.diff", "effective-config-differences.tsv",
+              "dependency-coverage.tsv", "ranked-dependencies.tsv",
+              "recursive-layout-differences.json", "original.layouts.json",
+              "candidate.layouts.json", "object.imports.txt",
+              "crc-objects-built.txt", "crc-objects-failed.txt",
+              "prepare.log", "compile.log",
+          )
+          copied, skipped = [], []
+          for name in names:
+              f = src / name
+              if not f.is_file() or f.is_symlink():
+                  continue
+              if f.stat().st_size > 512 * 1024:
+                  skipped.append(name)
+                  continue
+              (dst / name).write_text(f.read_text(errors="replace"))
+              copied.append(name)
+          jobs = json.loads((p / "jobs.json").read_text()).get("jobs", [])
+          compile_jobs = [
+              {"id": j.get("databaseId"), "conclusion": j.get("conclusion"),
+               "steps": [{"name": s.get("name"), "conclusion": s.get("conclusion")}
+                         for s in j.get("steps", [])]}
+              for j in jobs if j.get("name") == "compile"
+          ]
+          env = os.environ
+          status = {
+              "candidate": env["CANDIDATE"],
+              "run_id": int(env["GITHUB_RUN_ID"]),
+              "run_number": int(env["GITHUB_RUN_NUMBER"]),
+              "attempt": int(env["GITHUB_RUN_ATTEMPT"]),
+              "commit": env["GITHUB_SHA"],
+              "url": env["GITHUB_SERVER_URL"] + "/" + env["GITHUB_REPOSITORY"]
+                     + "/actions/runs/" + env["GITHUB_RUN_ID"],
+              "compile_result": env["COMPILE_RESULT"],
+              "artifact_downloaded": env["DOWNLOADED"] == "true",
+              "files": copied, "oversized_files": skipped,
+              "compile_jobs": compile_jobs,
+              "release_ready": False,
+          }
+          (dst / "status.json").write_text(json.dumps(status, indent=2) + "\n")
+          PY
+      - name: Commit latest evidence without overwriting newer runs
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          set -euo pipefail
+          branch=cd3313/kernel-handler-audit
+          dest="analysis/cd3313/reports/$CANDIDATE"
+          src="$RUNNER_TEMP/cd3313-evidence/report"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for retry in 1 2 3 4 5; do
+            git fetch --depth=1 origin "$branch"
+            git reset --hard FETCH_HEAD
+            if [ -f "$dest/status.json" ] && python3 -c \
+              'import json,sys; a,b=[json.load(open(p)) for p in sys.argv[1:]]; key=lambda x:(x["run_number"],x["attempt"]); sys.exit(0 if key(a)>=key(b) else 1)' \
+              "$dest/status.json" "$src/status.json"; then
+              echo "Same or newer evidence already committed."
+              exit 0
+            fi
+            rm -rf -- "$dest"
+            mkdir -p "$dest"
+            cp "$src/"* "$dest/"
+            git add -A -- "$dest"
+            git diff --cached --quiet && exit 0
+            git commit -m "CD3313 ABI report: $CANDIDATE run $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT [skip ci]"
+            if git push origin "HEAD:refs/heads/$branch"; then exit 0; fi
+            sleep "$retry"
+          done
+          echo "Could not publish ABI evidence; original artifact remains available." >&2
+          exit 1
