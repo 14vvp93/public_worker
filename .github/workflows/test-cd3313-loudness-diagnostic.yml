@@ -1,0 +1,31 @@
+name: CD3313 offline loudness diagnostics
+on:
+  push:
+    branches: ['cd3313/new-firmware-audit']
+    paths:
+      - 'analysis/cd3313/new-firmware/loudness_diagnostic.py'
+      - '.github/workflows/test-cd3313-loudness-diagnostic.yml'
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: analysis/cd3313/new-firmware
+      - name: Verify surgical variants in memory
+        run: |
+          set -euo pipefail
+          python3 analysis/cd3313/new-firmware/loudness_diagnostic.py analysis/cd3313/new-firmware/cd3313.ko > analysis/cd3313/new-firmware/loudness-diagnostic.json
+          cat analysis/cd3313/new-firmware/loudness-diagnostic.json
+      - name: Publish report only
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- analysis/cd3313/new-firmware/loudness-diagnostic.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'CD3313: verify isolated loudness diagnostic variants [skip ci]'
+          git push origin HEAD:refs/heads/cd3313/new-firmware-audit
