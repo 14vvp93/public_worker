@@ -80,7 +80,7 @@ jobs:
             fi
           done
           cat "$out/crc-objects-built.txt" "$out/crc-objects-failed.txt"
-          find "$k" -name "*.symtypes" -type f -exec cp --parents {} "$out/crc-build/" \\;
+          (cd "$k" && find . -name "*.symtypes" -type f -exec cp --parents -t "$out/crc-build/" {} +)
       - name: Compare actual imports and vendor workqueue offsets
         run: |
           /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" \
