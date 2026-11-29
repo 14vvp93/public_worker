@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install cross toolchain and QEMU
         run: |
           sudo apt-get update -qq
@@ -37,6 +37,7 @@ jobs:
           cd "$k"
           export ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
           export HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon"
+          # Makefile assigns HOSTCFLAGS; command-line override takes precedence.
           make multi_v7_defconfig
           # Disable unrelated optional modules. Build the test dependencies in.
           sed -i -E 's/^(CONFIG_[A-Za-z0-9_]+)=m$/# \1 is not set/' .config
@@ -52,7 +53,7 @@ jobs:
           for opt in MODULES MODULE_UNLOAD I2C GPIOLIB FB DEVTMPFS BLK_DEV_INITRD RD_GZIP BINFMT_ELF SERIAL_AMBA_PL011_CONSOLE; do
             grep -qx "CONFIG_${opt}=y" .config || { echo "Missing CONFIG_$opt"; exit 1; }
           done
-          make -j"$(nproc)" zImage modules > "$out/kernel-build.log" 2>&1 || { tail -120 "$out/kernel-build.log"; exit 1; }
+          make HOSTCFLAGS="$HOSTCFLAGS" -j"$(nproc)" zImage modules > "$out/kernel-build.log" 2>&1 || { tail -120 "$out/kernel-build.log"; exit 1; }
           test -s Module.symvers
       - name: Build P2 and virtual hardware against the same guest kernel
         run: |
@@ -62,8 +63,8 @@ jobs:
           out="$RUNNER_TEMP/qemu-report"
           export ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
           export HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon"
-          make -C "$k" M="$p/src" modules 2>&1 | tee "$out/p2-build.log"
-          make -C "$k" M="$p/qemu" modules 2>&1 | tee "$out/virtual-build.log"
+          make -C "$k" HOSTCFLAGS="$HOSTCFLAGS" M="$p/src" modules 2>&1 | tee "$out/p2-build.log"
+          make -C "$k" HOSTCFLAGS="$HOSTCFLAGS" M="$p/qemu" modules 2>&1 | tee "$out/virtual-build.log"
           arm-linux-gnueabi-gcc -O2 -Wall -Wextra -static -pthread "$p/qemu/init.c" -o "$RUNNER_TEMP/qemu-init"
           cat > "$RUNNER_TEMP/initramfs.list" <<EOF
           dir /dev 0755 0 0
@@ -87,7 +88,7 @@ jobs:
           if grep -E 'CD3313_QEMU_FAIL|Kernel panic|BUG:|WARNING: CPU:|Oops:|Unable to handle kernel' "$out/serial.log"; then exit 1; fi
       - name: Upload logs only (QEMU build is not for MT8163)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: cd3313-qemu-report
           path: ${{ runner.temp }}/qemu-report/
