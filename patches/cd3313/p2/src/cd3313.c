@@ -221,9 +221,9 @@ static void tone(struct cd3313 *d, bool treble, int value)
  * A previously dequeued callback cannot clear a new suspend's mute reason.
  */
 static void schedule_at(struct cd3313 *d, struct delayed_work *w,
-			unsigned long *deadline, unsigned int ms)
+			unsigned long *deadline, unsigned long delay)
 {
-	unsigned long delay = msecs_to_jiffies(ms);
+	/* Convert constant millisecond intervals at each call site. */
 	*deadline = jiffies + delay;
 	mod_delayed_work(d->queue.wq, w, delay);
 }
@@ -254,7 +254,9 @@ static void recover_locked(struct cd3313 *d, int ret)
 	cd3313_mute_reason(&d->reasons, MUTE_SLEEP, true);
 	d->replay_pending = true;
 	schedule_at(d, &d->replay, &d->replay_at,
-		    250u << d->recovery_attempts);
+		    d->recovery_attempts == 0 ? msecs_to_jiffies(250) :
+		    d->recovery_attempts == 1 ? msecs_to_jiffies(500) :
+		    msecs_to_jiffies(1000));
 	d->recovery_attempts++;
 }
 
@@ -281,7 +283,7 @@ static void wake_locked(struct cd3313 *d)
 	d->recovery_attempts = 0;
 	d->replay_pending = d->unmute_pending = true;
 	cd3313_mute_reason(&d->reasons, MUTE_SLEEP, true);
-	schedule_at(d, &d->replay, &d->replay_at, 50);
+	schedule_at(d, &d->replay, &d->replay_at, msecs_to_jiffies(50));
 }
 
 static void replay_work(struct work_struct *work)
@@ -297,7 +299,7 @@ static void replay_work(struct work_struct *work)
 	ret = cd3313_resume_regs(&d->regs);
 	remember_error(d, ret);
 	if (!ret)
-		schedule_at(d, &d->unmute, &d->unmute_at, 1500);
+		schedule_at(d, &d->unmute, &d->unmute_at, msecs_to_jiffies(1500));
 	else
 		recover_locked(d, ret);
 out:
@@ -374,7 +376,7 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 		if (a[1] == MUTE_TIMED) {
 			d->timed_pending = !!a[0];
 			if (a[0])
-				schedule_at(d, &d->timed, &d->timed_at, 1000);
+				schedule_at(d, &d->timed, &d->timed_at, msecs_to_jiffies(1000));
 			else
 				cancel_delayed_work(&d->timed);
 		}

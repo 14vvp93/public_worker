@@ -262,3 +262,23 @@ timeout recovery without wake, permanent fault exhaustion, cache updates,
 explicit wake and suspend cancellation in both profiles. CI pending.
 Timing is nominal; bus calls and scheduler delays are not bounded by
 these timers. Hardware/HAL tests and release gate remain outstanding.
+
+### Stage 6 CI results and correction
+
+Commit 973f514: seven of eight workflows passed; all four QEMU guests
+passed, including automatic recovery in both P2 and P3. Diagnostic link
+run 46290983357 stopped before linking at the strict 45-import gate:
+46/46 independent CRCs matched, the extra symbol was __msecs_to_jiffies
+(stock export c01b03e0, CRC 0x7f02188f). The earlier no-new-import
+statement was incorrect for GCC 4.9: dynamic millisecond conversion
+(250u << recovery_attempts) prevented constant folding. P3 diagnostic
+link was skipped, not passed.
+
+Fix: schedule_at takes already-converted jiffies; all call sites use
+literal msecs_to_jiffies(50/250/500/1000/1500) operands, including the
+three-way recovery interval selection. The candidate include/linux/jiffies.h
+uses __builtin_constant_p for inline conversion; this removes the need
+for a runtime conversion call without hardcoding HZ. Timing, retry
+budget, mute and lifecycle policy are unchanged. Strict ABI gate remains
+unchanged; new compile/link evidence required before claiming 45 imports.
+No CRC substitution or diagnostic module deployment.
