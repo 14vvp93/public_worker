@@ -36,7 +36,7 @@ jobs:
           COMPILE_RESULT: ${{ inputs.compile_result }}
         run: |
           set -euo pipefail
-          case "$CANDIDATE" in autochips|mt8163-gcc49|mt8163-modern) ;; *) exit 1 ;; esac
+          case "$CANDIDATE" in autochips|autochips-layout-probe|mt8163-gcc49|mt8163-modern) ;; *) exit 1 ;; esac
           tmp="$RUNNER_TEMP/cd3313-evidence"
           mkdir -p "$tmp/artifact" "$tmp/report"
           downloaded=false
@@ -67,7 +67,7 @@ jobs:
               "recursive-layout-differences.json", "original.layouts.json",
               "candidate.layouts.json", "object.imports.txt",
               "crc-objects-built.txt", "crc-objects-failed.txt",
-              "prepare.log", "compile.log",
+              "prepare.log", "compile.log", "diagnostic-header.diff",
           )
           copied, skipped = [], []
           for name in names:
