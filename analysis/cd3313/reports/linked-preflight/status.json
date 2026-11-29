@@ -1,0 +1,52 @@
+{
+  "candidate": "linked-preflight",
+  "run_id": 46268913063,
+  "run_number": 1,
+  "attempt": 1,
+  "commit": "237b0b683ff9dedf957d9cd27bcb834b200ba467",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46268913063",
+  "compile_result": "success",
+  "artifact_downloaded": true,
+  "files": [
+    "elf-preflight.json",
+    "elf-negative.json"
+  ],
+  "oversized_files": [],
+  "compile_jobs": [
+    {
+      "id": 141365122103,
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run sudo apt-get update -qq && sudo apt-get install -y python3-pyelftools",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validate stock module and detect deliberately invalid CRC in temporary copy",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "release_ready": false
+}
