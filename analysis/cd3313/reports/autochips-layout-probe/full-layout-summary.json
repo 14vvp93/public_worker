@@ -1,0 +1,10 @@
+{
+  "symtypes_files": 25,
+  "named_types": 621,
+  "counts": {
+    "MISSING_EVIDENCE": 354,
+    "MATCH": 267
+  },
+  "release_ready": false,
+  "scope": "Named type definitions referenced in emitted symtypes; not proof of semantic ABI."
+}

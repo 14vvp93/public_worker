@@ -1,10 +1,10 @@
 {
   "candidate": "autochips-layout-probe",
-  "run_id": 46267044555,
-  "run_number": 3,
+  "run_id": 46267690797,
+  "run_number": 4,
   "attempt": 1,
-  "commit": "d960f5ff090ce3d062b9e3a789b3fee3983e78e0",
-  "url": "https://github.com/14vvp93/public_worker/actions/runs/46267044555",
+  "commit": "b21e9f967f470a07e49980ab3e57614837d57f3a",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46267690797",
   "compile_result": "success",
   "artifact_downloaded": true,
   "files": [
@@ -22,12 +22,15 @@
     "crc-objects-failed.txt",
     "prepare.log",
     "compile.log",
-    "diagnostic-header.diff"
+    "diagnostic-header.diff",
+    "full-layout-summary.json",
+    "full-layout-comparison.tsv",
+    "layout-comparison.tsv"
   ],
   "oversized_files": [],
   "compile_jobs": [
     {
-      "id": 141359225813,
+      "id": 141361289478,
       "conclusion": "success",
       "steps": [
         {
@@ -76,6 +79,10 @@
         },
         {
           "name": "Locate shared genksyms dependencies and compare recursive DWARF layouts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare all shared named DWARF layouts including matching CRC dependencies",
           "conclusion": "success"
         },
         {
