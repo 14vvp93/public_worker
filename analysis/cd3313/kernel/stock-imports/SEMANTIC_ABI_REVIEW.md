@@ -71,3 +71,49 @@ Do not install diagnostic module, force-load, or override CRCs.
 References: ../stock-imports/coverage.tsv (relative to kernel/stock-imports),
 ../stock-imports/decompile.tsv, ../stock-imports/stock-imports.disasm.S;
 analysis/cd3313/reports/mt8163-diagnostic-link/candidate.layouts.json.
+
+## Stage 2 — mutex, allocator, timer, usercopy and read interface
+
+Review uses the same pinned stock disassembly and candidate source revision
+as stage 1. These are scoped observations, not a proof of full equivalence.
+12 additional imported functions reviewed (cumulative 26/42).
+  
+| Function | Stock evidence | Candidate source / diagnostic layout | Result |
+|---|---|---|---|
+| __mutex_init | c0193938..c019395c: count=1 at +0, wait_lock=0 at +4, self-linked list +8/+12, owner=0 at +16, osq=0 at +20 | kernel/locking/mutex.c; 24-byte mutex | Observed initialization agrees |
+| mutex_lock | c0b1a014..c0b1a054: exclusive decrement, dmb ish, slow path if negative, owner +16 | mutex.c: fastpath lock then set owner | Fast path agrees; slow path pending |
+| mutex_unlock | c0b19dfc..c0b19e28: clear owner +16, dmb ish, exclusive increment, slow path if <=0 | mutex.c: clear owner then fastpath unlock | Fast path agrees; slow path pending |
+| __kmalloc | c02801ac..c02804c8: size in r0, flags r1; >8192 large path; kmalloc_slab, zero/null sentinel <=16; zero flag test 0x8000 at c02802fc | mm/slub.c; include/linux/gfp.h ___GFP_ZERO=0x8000 | Observed interface agrees; complete allocator paths not compared |
+| kmem_cache_alloc_trace | c02807cc..c02807d4: cache, flags, size in r0/r1/r2; per-CPU allocation; zero flag at c02808f0 | mm/slub.c: slab_alloc, trace, kasan hook | Observed interface agrees; cache index and GFP mask review pending |
+| kfree | c027e8ec..c027e9dc: zero/null <=16 ignored, head page and slab lookup | mm/slub.c: ZERO_OR_NULL_PTR, virt_to_head_page, slab_free | Observed interface agrees; large allocation release not exhaustively compared |
+| __check_object_size | c029041c..c0290634: n==0 returns, address overflow check, stack check, kernel text checks; report and UDF on invalid object | mm/usercopy.c | Key safety checks agree; helper order/heap checks not fully reviewed |
+| init_timer_key | c01b2bd4..c01b2be8: clear timer entry.pprev at +4, flags +20 include current CPU | kernel/time/timer.c; timer_list size 24 | Observed initialization agrees |
+| msleep | c01b4100..c01b4138: convert to jiffies +1, task state 2, repeat schedule_timeout until zero | kernel/time/timer.c | Observed contract agrees |
+| cancel_delayed_work | c0149ed8..c0149edc: r1=1, tail branch __cancel_work | kernel/workqueue.c | Wrapper agrees; underlying cancellation pending |
+| no_llseek | c0292a20..c0292a28: r0=-29, r1=-1, 64-bit -ESPIPE | fs/read_write.c | Return contract agrees |
+| simple_read_from_buffer | c02bfe94..c02bff90: signed loff_t, negative -EINVAL, EOF/zero count, clamp count, hardened usercopy, access check, residual to copied bytes, update position, full failure -EFAULT | fs/libfs.c | Observed contract agrees |
+
+### Usercopy and remaining scope
+
+arm_copy_from_user and arm_copy_to_user exports are present, but the latter
+aliases __copy_to_user_std and the next-text boundary of the former omits
+separate fixup code. The candidate arch/arm/include/asm/uaccess.h declares
+both as unsigned long residual-return functions. Stock simple_read_from_buffer
+uses __copy_to_user_std at c049b550 with residual-to-count conversion;
+the fixup at c049b904..c049b910 returns requested minus copied bytes.
+Do not count these two low-level routines as reviewed yet: actual exception
+table coverage and architecture inline user-access domain setup must be checked.
+Current CD3313 validates ioctl word count before copy_from_user and returns
+-EFAULT on nonzero residual; raw text writes similarly bound count before copy.
+The identification ioctl intentionally returns copy_to_user residual as in
+current reconstructed ABI; changing it requires original/HAL compatibility
+review. kmalloc and kzalloc failures are checked, and the read buffer is freed
+after simple_read_from_buffer. Delayed-work synchronous cancellations are
+performed after state mutex release; underlying workqueue teardown still needs
+review.
+
+Stage 2 cumulative: 26/42 text imports examined at scoped contract or wrapper
+level, 3/8 extra dependencies from stage 1, 3 data addresses recovered.
+16 text imports remain, including usercopy assembly, workqueue creation and
+destruction, formatting/parsing, stack/unwind and module-layout evidence.
+No confirmed incompatible contract in reviewed paths. No release approval.
