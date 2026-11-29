@@ -1,0 +1,118 @@
+{
+  "candidate": "mt8163-diagnostic-link",
+  "run_id": 46269200175,
+  "run_number": 1,
+  "attempt": 1,
+  "commit": "ab996323b5a0f7777273a3076e4f8164bc2ad9df",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46269200175",
+  "compile_result": "failure",
+  "artifact_downloaded": true,
+  "files": [
+    "target-abi-summary.json",
+    "target-crc-comparison.tsv",
+    "source-commit.txt",
+    "compiler.txt",
+    "kernelrelease.txt",
+    "config.diff",
+    "original.layouts.json",
+    "candidate.layouts.json",
+    "object.imports.txt",
+    "crc-objects-built.txt",
+    "crc-objects-failed.txt",
+    "prepare.log",
+    "compile.log",
+    "diagnostic-header.diff",
+    "full-layout-summary.json",
+    "full-layout-comparison.tsv",
+    "layout-comparison.tsv",
+    "elf-preflight.json",
+    "diagnostic-link-evidence.json",
+    "link.log"
+  ],
+  "oversized_files": [],
+  "compile_jobs": [
+    {
+      "id": 141366030457,
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out pinned MT8163 Android 9 source candidate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check out pinned GCC 4.9 toolchain candidate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install host build dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify GCC 4.9 and binutils before build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare MT8163 candidate with recovered configuration",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile object and record imports",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare original and candidate DWARF layouts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Generate independent candidate export CRC evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare actual imports and vendor workqueue offsets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Locate shared genksyms dependencies and compare recursive DWARF layouts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compare all shared named DWARF layouts including matching CRC dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Gate on independent CRC and layout agreement, then diagnostic link",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Upload configuration and object audit (not a deployable module)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out pinned GCC 4.9 toolchain candidate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Check out pinned MT8163 Android 9 source candidate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "release_ready": false
+}
