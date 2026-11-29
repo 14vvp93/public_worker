@@ -207,3 +207,65 @@ with (output/"export-records.tsv").open("w") as f:
                     crc = f"0x{u32(pos):08x}"
             f.write(f"0x{base+lo:08x}\t{name}\t0x{val:08x}\t"
                     f"0x{base+off:08x}\t{crc}\t{count}\n")
+
+
+# each_symbol_section at c01ce01c loads a static array at c0c05400
+# with three 20-byte descriptors. find_symbol_in_section at c01cef90
+# uses start/end, an 8-byte record, CRC pointer at +8, and class at +12.
+# check_version at c01cfaa0 compares the actual 32-bit CRC.
+# These addresses are specific to the pinned boot.img, not generic offsets.
+def at_va(va, length):
+    off = va-base
+    if off < 0 or off+length > len(image):
+        raise ValueError(f"VA outside recovered file: {va:#x}")
+    return off
+
+exact = {}
+with (output/"loader-export-descriptors.tsv").open("w") as f:
+    f.write("descriptor_va\tstart\tend\tcrc_base\tclass\tflags\tcount\n")
+    for i in range(3):
+        va = 0xc0c05400 + i*20
+        start,end,crc_base,kind,flags = struct.unpack_from("<5I", image, at_va(va,20))
+        if end < start or (end-start)%8 or kind not in (0,1,2):
+            raise ValueError(f"Unexpected loader descriptor at {va:#x}")
+        count = (end-start)//8
+        f.write(f"{va:#010x}\t{start:#010x}\t{end:#010x}\t{crc_base:#010x}\t{kind}\t{flags:#x}\t{count}\n")
+        if not count:
+            continue
+        first = at_va(start,count*8)
+        crc_off = at_va(crc_base,count*4)
+        previous = ""
+        for j in range(count):
+            row = read_export(first+j*8)
+            if not row or row[0] <= previous:
+                raise ValueError(f"Invalid/unsorted export at {start+j*8:#x}: {row}")
+            name,value = row
+            previous = name
+            if name in exact:
+                raise ValueError("Duplicate export: "+name)
+            exact[name] = (value,u32(crc_off+j*4),kind)
+
+mismatches = [(n,c,exact.get(n)) for n,c in original.items()
+              if n not in exact or exact[n][1]!=c]
+if mismatches:
+    raise ValueError(f"Original module CRC verification failed: {mismatches}")
+print(f"Loader descriptor extraction: {len(exact)} exports; {len(original)}/{len(original)} original CRCs match")
+with (output/"loader-exports.tsv").open("w") as f:
+    f.write("symbol\tvalue\tcrc\tclass\n")
+    for n,(value,crc,kind) in sorted(exact.items()):
+        f.write(f"{n}\t{value:#010x}\t{crc:#010x}\t{kind}\n")
+
+# Recovered-config object run 46207499859; include mandatory module_layout.
+target = (set(p2)-{"kmem_cache_alloc"}) | {
+    "__check_object_size", "__stack_chk_fail", "__stack_chk_guard",
+    "kmem_cache_alloc_trace", "module_layout"}
+with (output/"p2-target-imports.tsv").open("w") as f:
+    f.write("symbol\tvalue\tcrc\tclass\n")
+    for n in sorted(target):
+        if n not in exact:
+            f.write(f"{n}\tMISSING\t-\t-\n")
+        else:
+            value,crc,kind = exact[n]
+            f.write(f"{n}\t{value:#010x}\t{crc:#010x}\t{kind}\n")
+print(f"Target-config imports found: {len(target & exact.keys())}/{len(target)}")
+print("Export CRC match verifies loader metadata, not source/type layout compatibility.")
