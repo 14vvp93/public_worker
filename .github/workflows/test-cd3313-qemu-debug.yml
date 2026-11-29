@@ -31,7 +31,7 @@ jobs:
       - name: Install cross toolchain and QEMU
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabi libc6-dev-armel-cross qemu-system-arm bc bison flex libssl-dev xz-utils
+          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabi libc6-dev-armel-cross qemu-system-arm ipxe-qemu bc bison flex libssl-dev xz-utils
       - name: Preflight ARM userspace and toolchain
         id: preflight
         run: |
@@ -46,6 +46,13 @@ jobs:
           arm-linux-gnueabi-readelf -l "$RUNNER_TEMP/qemu-init" > "$out/init.program-headers.txt"
           if grep -q INTERP "$out/init.program-headers.txt"; then exit 1; fi
           qemu-system-arm -M virt,gic-version=2 -cpu cortex-a15 -smp 2 -m 1024 -machine help >/dev/null
+          # Exercise machine creation, not just CLI parsing. A paused VM
+          # must stay alive until timeout, with no guest or network needed.
+          rc=0
+          timeout 2 qemu-system-arm -M virt,gic-version=2 -cpu cortex-a15 -smp 2 -m 1024 \
+            -display none -serial none -monitor none -nic none -S > "$out/qemu-preflight.log" 2>&1 || rc=$?
+          cat "$out/qemu-preflight.log"
+          test "$rc" -eq 124
           dpkg-query -W gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi libc6-dev-armel-cross >> "$out/toolchain.txt"
           echo "toolchain=$(sha256sum "$out/toolchain.txt" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           recipe=$(git hash-object ".github/scripts/cd3313-kernel-debug.sh")
@@ -106,7 +113,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/qemu-report"
           timeout 600 qemu-system-arm -M virt,gic-version=2 -cpu cortex-a15 -smp 2 -m 1024 \
-            -nographic -no-reboot -kernel "$RUNNER_TEMP/linux-4.9.117/arch/arm/boot/zImage" \
+            -display none -serial stdio -monitor none -nic none -no-reboot -kernel "$RUNNER_TEMP/linux-4.9.117/arch/arm/boot/zImage" \
             -initrd "$RUNNER_TEMP/initramfs.cpio.gz" \
             -append "console=ttyAMA0 rdinit=/init panic=1 loglevel=7 earlycon=pl011,0x09000000 kmemleak=on slub_debug=FZPU" 2>&1 | tee "$out/serial.log"
           grep -q '^CD3313_QEMU_PASS' "$out/serial.log"
