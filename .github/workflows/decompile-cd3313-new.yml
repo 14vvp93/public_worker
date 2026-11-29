@@ -6,6 +6,7 @@ on:
     branches: ['cd3313/new-firmware-audit']
     paths:
       - 'analysis/cd3313/new-firmware/cd3313.ko'
+      - 'analysis/cd3313/new-firmware/import.request'
 
 permissions:
   contents: write
@@ -16,14 +17,30 @@ concurrency:
 
 jobs:
   decompile:
+    if: github.ref == 'refs/heads/cd3313/new-firmware-audit'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+      - name: Import binary from Dropbox only if absent
+        env:
+          DROPBOX_URL: ${{ secrets.CD3313_DROPBOX_URL }}
+        run: |
+          set -euo pipefail
+          dest=analysis/cd3313/new-firmware/cd3313.ko
+          if test -s "$dest"; then exit 0; fi
+          if test -z "$DROPBOX_URL"; then
+            echo "::error::Set repository secret CD3313_DROPBOX_URL to a fresh direct-download link."
+            exit 1
+          fi
+          # Single-use URL: exactly one GET, no preliminary HEAD, retries or URL logging.
+          curl --silent --fail --location --proto '=https' --proto-redir '=https' \
+            --max-time 120 --max-filesize 188520 --output "$dest.tmp" -- "$DROPBOX_URL" || {
+              rm -f "$dest.tmp"
+              echo "::error::Dropbox transfer failed; verify the link or obtain a fresh one."
+              exit 1
+            }
+          mv "$dest.tmp" "$dest"
       - name: Verify exact new firmware binary
         run: |
           python3 - <<'PY'
@@ -36,6 +53,20 @@ jobs:
           assert digest == "cb31d71b87c6f1d77525f7e53852e7b73198930d5cab4fb93461f350333ebfdf", "Dropbox content hash mismatch"
           print("Exact new firmware file verified")
           PY
+      - name: Preserve verified binary on isolated branch
+        run: |
+          set -euo pipefail
+          file=analysis/cd3313/new-firmware/cd3313.ko
+          if git ls-files --error-unmatch "$file" >/dev/null 2>&1; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- "$file"
+          git commit -m 'CD3313: import verified new firmware binary [skip ci]'
+          git push origin HEAD:refs/heads/cd3313/new-firmware-audit
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Install Ghidra and ARM binutils
         shell: bash
         run: |
