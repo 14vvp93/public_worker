@@ -44,17 +44,26 @@ for name, role in [(r["symbol"], "import") for r in actual] + [
         assert int(record["crc"], 16) == int(crc, 16), name
         va = int(record["value"], 16)
         matches = {(a, t) for a, t in matches if a == va}
+    # The loader export table is independently recovered from stock bytes.
+    # Data symbols may be absent from kallsyms or have a different alias.
+    if role == "import" and name in data:
+        # Pinned stock ELF's recovered .kernel and synthetic .bss range.
+        assert 0xc0008000 <= va < 0xc20aa000, (name, hex(va))
+        rows.append((name, role, f"{va:08x}", "-", "DATA_EXPORT_ADDRESS"))
+        continue
     if len(matches) != 1:
         rows.append((name, role, "-", "-", "UNRESOLVED_SYMBOL"))
         if role == "import":
             missing.append(name)
         continue
     va, kind = next(iter(matches))
-    if name in data and role == "import":
-        rows.append((name, role, f"{va:08x}", "-", "DATA_SYMBOL"))
-        continue
     i = bisect.bisect_right(addresses, va)
-    if kind.lower() != "t" or i == len(addresses) or not 0 < addresses[i]-va <= 65536:
+    # ARM assembly may carry an absolute/non-text kallsyms type. Accept this
+    # single independently checked export entry, not arbitrary data labels.
+    assembly_alias = (role == "import" and name == "arm_copy_to_user" and
+                      va == 0xc049b550 and i > 0 and
+                      0 <= va-addresses[i-1] <= 65536)
+    if (kind.lower() != "t" and not assembly_alias) or i == len(addresses) or not 0 < addresses[i]-va <= 65536:
         rows.append((name, role, f"{va:08x}", "-", "UNRESOLVED_BOUND"))
         if role == "import":
             missing.append(name)
