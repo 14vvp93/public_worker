@@ -1,10 +1,10 @@
 {
   "candidate": "mt8163-diagnostic-link",
-  "run_id": 46294159023,
-  "run_number": 12,
+  "run_id": 46299547550,
+  "run_number": 13,
   "attempt": 1,
-  "commit": "5ece3db9c55ab33607ac79b7d97a5710876f604c",
-  "url": "https://github.com/14vvp93/public_worker/actions/runs/46294159023",
+  "commit": "03a9e8f0b8f171875327ccd27e9d5c91686ad95b",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46299547550",
   "compile_result": "success",
   "artifact_downloaded": true,
   "files": [
@@ -40,7 +40,7 @@
   "oversized_files": [],
   "compile_jobs": [
     {
-      "id": 141444226493,
+      "id": 141461057462,
       "conclusion": "success",
       "steps": [
         {
