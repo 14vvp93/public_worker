@@ -54,14 +54,14 @@ scripts/kconfig/conf  --silentoldconfig Kconfig
   WRAP    arch/arm/include/generated/asm/emergency-restart.h
   WRAP    arch/arm/include/generated/asm/errno.h
   WRAP    arch/arm/include/generated/asm/exec.h
-  CHK     include/generated/uapi/linux/version.h
   WRAP    arch/arm/include/generated/asm/ioctl.h
   WRAP    arch/arm/include/generated/asm/ipcbuf.h
-  UPD     include/generated/uapi/linux/version.h
-  UPD     include/config/kernel.release
   WRAP    arch/arm/include/generated/asm/irq_regs.h
+  CHK     include/generated/uapi/linux/version.h
   WRAP    arch/arm/include/generated/asm/kdebug.h
+  UPD     include/config/kernel.release
   WRAP    arch/arm/include/generated/asm/local.h
+  UPD     include/generated/uapi/linux/version.h
   WRAP    arch/arm/include/generated/asm/local64.h
   WRAP    arch/arm/include/generated/asm/mm-arch-hooks.h
   WRAP    arch/arm/include/generated/asm/msgbuf.h
@@ -69,17 +69,17 @@ scripts/kconfig/conf  --silentoldconfig Kconfig
   WRAP    arch/arm/include/generated/asm/param.h
   WRAP    arch/arm/include/generated/asm/parport.h
   WRAP    arch/arm/include/generated/asm/poll.h
-  WRAP    arch/arm/include/generated/asm/resource.h
   WRAP    arch/arm/include/generated/asm/preempt.h
+  WRAP    arch/arm/include/generated/asm/resource.h
   WRAP    arch/arm/include/generated/asm/rwsem.h
   WRAP    arch/arm/include/generated/asm/seccomp.h
-  HOSTCC  scripts/basic/bin2c
+  WRAP    arch/arm/include/generated/asm/segment.h
   WRAP    arch/arm/include/generated/asm/sembuf.h
   WRAP    arch/arm/include/generated/asm/serial.h
-  WRAP    arch/arm/include/generated/asm/segment.h
   WRAP    arch/arm/include/generated/asm/shmbuf.h
-  WRAP    arch/arm/include/generated/asm/siginfo.h
   WRAP    arch/arm/include/generated/asm/simd.h
+  WRAP    arch/arm/include/generated/asm/siginfo.h
+  HOSTCC  scripts/basic/bin2c
   WRAP    arch/arm/include/generated/asm/sizes.h
   WRAP    arch/arm/include/generated/asm/socket.h
   WRAP    arch/arm/include/generated/asm/sockios.h
@@ -92,49 +92,49 @@ scripts/kconfig/conf  --silentoldconfig Kconfig
   GEN     include/generated/mach-types.h
   HOSTCC  scripts/dtc/dtc.o
   HOSTCC  scripts/genksyms/genksyms.o
-  SHIPPED scripts/genksyms/parse.tab.c
   CC      scripts/mod/empty.o
   HOSTCC  scripts/selinux/genheaders/genheaders
   HOSTCC  scripts/mod/mk_elfconfig
   HOSTCC  scripts/dtc/flattree.o
-  CC      scripts/mod/devicetable-offsets.s
   HOSTCC  scripts/selinux/mdp/mdp
+  CC      scripts/mod/devicetable-offsets.s
   MKELF   scripts/mod/elfconfig.h
   CHK     scripts/mod/devicetable-offsets.h
   UPD     scripts/mod/devicetable-offsets.h
   HOSTCC  scripts/mod/sumversion.o
+  HOSTCC  scripts/dtc/fstree.o
+  SHIPPED scripts/genksyms/parse.tab.c
   SHIPPED scripts/genksyms/lex.lex.c
   SHIPPED scripts/genksyms/keywords.hash.c
-  CC      kernel/bounds.s
   SHIPPED scripts/genksyms/parse.tab.h
   HOSTCC  scripts/genksyms/parse.tab.o
+  CC      kernel/bounds.s
   CHK     include/generated/timeconst.h
+  HOSTCC  scripts/mod/modpost.o
   UPD     include/generated/timeconst.h
   CHK     include/generated/bounds.h
   UPD     include/generated/bounds.h
-  CC      arch/arm/kernel/asm-offsets.s
-  HOSTCC  scripts/mod/modpost.o
-  HOSTCC  scripts/dtc/fstree.o
   HOSTCC  scripts/dtc/data.o
-  CHK     include/generated/asm-offsets.h
+  CC      arch/arm/kernel/asm-offsets.s
   HOSTCC  scripts/genksyms/lex.lex.o
+  HOSTCC  scripts/dtc/livetree.o
+  CHK     include/generated/asm-offsets.h
   UPD     include/generated/asm-offsets.h
   CALL    scripts/checksyscalls.sh
-  HOSTCC  scripts/dtc/livetree.o
-  HOSTCC  scripts/mod/file2alias.o
   HOSTCC  scripts/dtc/treesource.o
   HOSTCC  scripts/dtc/srcpos.o
   HOSTLD  scripts/genksyms/genksyms
   HOSTCC  scripts/kallsyms
-  HOSTCC  scripts/pnmtologo
   HOSTCC  scripts/dtc/checks.o
-  HOSTCC  scripts/sortextable
+  HOSTCC  scripts/mod/file2alias.o
   HOSTCC  scripts/dtc/util.o
+  HOSTCC  scripts/pnmtologo
+  HOSTCC  scripts/sortextable
   SHIPPED scripts/dtc/dtc-lexer.lex.c
   SHIPPED scripts/dtc/dtc-parser.tab.h
   SHIPPED scripts/dtc/dtc-parser.tab.c
   HOSTCC  scripts/dtc/dtc-lexer.lex.o
-  HOSTLD  scripts/mod/modpost
   HOSTCC  scripts/dtc/dtc-parser.tab.o
+  HOSTLD  scripts/mod/modpost
   HOSTLD  scripts/dtc/dtc
 make: Leaving directory '/home/runner/work/public_worker/public_worker/mt8163-candidate'
