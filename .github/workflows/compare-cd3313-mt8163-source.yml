@@ -1,0 +1,109 @@
+name: CD3313 P2 MT8163 vendor-source ABI candidate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/compare-cd3313-mt8163-source.yml'
+      - 'patches/cd3313/p2/tools/**'
+      - 'patches/cd3313/p2/src/**'
+      - 'analysis/cd3313/kernel/kernel.config'
+      - 'analysis/cd3313/kernel/loader-exports.tsv'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            analysis/cd3313/kernel
+            patches/cd3313/p2
+            rom/system/vendor/lib/cd3313.ko
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check out pinned MT8163 Android 9 source candidate
+        uses: actions/checkout@v6
+        with:
+          repository: Tec4Sho/android_kernel_mt8163
+          ref: 5e30c60d1811a1f8a307a10c3df2463febe1677b
+          path: mt8163-candidate
+          persist-credentials: false
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabi bc bison flex libssl-dev python3-pyelftools
+      - name: Prepare MT8163 candidate with recovered configuration
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/mt8163-candidate"
+          mkdir -p "$RUNNER_TEMP/p2-vendor-source-report"
+          git -C "$k" rev-parse HEAD | tee "$RUNNER_TEMP/p2-vendor-source-report/source-commit.txt"
+          arm-linux-gnueabi-gcc --version | tee "$RUNNER_TEMP/p2-vendor-source-report/compiler.txt"
+          cp "$k/arch/arm/configs/tb8163p3_bsp_defconfig" "$RUNNER_TEMP/p2-vendor-source-report/candidate-original.config"
+          cp analysis/cd3313/kernel/kernel.config "$k/.config"
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- olddefconfig
+          cp "$k/.config" "$RUNNER_TEMP/p2-vendor-source-report/candidate-effective.config"
+          diff -u analysis/cd3313/kernel/kernel.config "$k/.config" > "$RUNNER_TEMP/p2-vendor-source-report/config.diff" || test "$?" = 1
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j"$(nproc)" modules_prepare
+      - name: Compile object and record imports
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/mt8163-candidate"
+          m="$GITHUB_WORKSPACE/patches/cd3313/p2/src"
+          out="$RUNNER_TEMP/p2-vendor-source-report"
+          mkdir -p "$m/.tmp_versions"
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- M="$m" KCFLAGS="-g -gdwarf-4 -fno-eliminate-unused-debug-types" cd3313.o
+          arm-linux-gnueabi-readelf -hSW "$m/cd3313.o" | tee "$out/object.elf.txt"
+          arm-linux-gnueabi-nm -u "$m/cd3313.o" | tee "$out/object.imports.txt"
+          make -s -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- kernelrelease > "$out/kernelrelease.txt"
+      - name: Compare original and candidate DWARF layouts
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 patches/cd3313/p2/tools/compare_layouts.py \
+            rom/system/vendor/lib/cd3313.ko patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-vendor-source-report"
+      - name: Generate independent candidate export CRC evidence
+        run: |
+          set -euo pipefail
+          k="$GITHUB_WORKSPACE/mt8163-candidate"
+          out="$RUNNER_TEMP/p2-vendor-source-report"
+          grep -qx 'CONFIG_MODVERSIONS=y' "$k/.config"
+          mkdir -p "$out/crc-build"
+          : > "$out/crc-objects-built.txt"
+          : > "$out/crc-objects-failed.txt"
+          objects=(
+            kernel/workqueue.o kernel/locking/mutex.o kernel/module.o
+            kernel/time/timer.o kernel/time/time.o kernel/panic.o kernel/time/jiffies.o
+            kernel/sched/core.o
+            mm/slub.o mm/slab_common.o mm/usercopy.o
+            drivers/gpio/gpiolib.o drivers/gpio/gpiolib-legacy.o drivers/gpio/gpiolib-devres.o
+            drivers/video/fbdev/core/fb_notify.o fs/open.o fs/read_write.o fs/libfs.o
+            drivers/i2c/i2c-core.o drivers/char/misc.o
+            lib/kstrtox.o lib/vsprintf.o lib/string.o
+            arch/arm/kernel/armksyms.o arch/arm/kernel/unwind.o arch/arm/kernel/process.o
+          )
+          for obj in "${objects[@]}"; do
+            if make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" KBUILD_SYMTYPES=1 "$obj" > "$out/crc-build/${obj//\//_}.log" 2>&1 && test -s "$k/$obj"; then
+              echo "$obj" >> "$out/crc-objects-built.txt"
+            else
+              echo "$obj" >> "$out/crc-objects-failed.txt"
+            fi
+          done
+          cat "$out/crc-objects-built.txt" "$out/crc-objects-failed.txt"
+          (cd "$k" && find . -name "*.symtypes" -type f -exec cp --parents -t "$out/crc-build/" {} +)
+      - name: Compare actual imports and vendor workqueue offsets
+        run: |
+          /usr/bin/python3 patches/cd3313/p2/tools/verify_target_abi.py "$GITHUB_WORKSPACE" \
+            patches/cd3313/p2/src/cd3313.o "$RUNNER_TEMP/p2-vendor-source-report" "$GITHUB_WORKSPACE/mt8163-candidate"
+      - name: Upload configuration and object audit (not a deployable module)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: p2-mt8163-vendor-source-audit
+          path: ${{ runner.temp }}/p2-vendor-source-report/
+          if-no-files-found: warn
