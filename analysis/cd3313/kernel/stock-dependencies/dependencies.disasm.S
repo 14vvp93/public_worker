@@ -3062,6 +3062,511 @@ c0151dc0:	e8bd83f8 	pop	{r3, r4, r5, r6, r7, r8, r9, pc}
 c0151dc4:	e1a09003 	mov	r9, r3
 c0151dc8:	eafffff9 	b	c0151db4 <blocking_notifier_call_chain+0x80>
 
+# module_alloc [loader] c010e168..c010e1bc
+
+/home/runner/work/_temp/vmlinux.elf:     file format elf32-littlearm
+
+
+Disassembly of section .kernel:
+
+c010e168 <module_alloc>:
+c010e168:	e30a23e0 	movw	r2, #41952	@ 0xa3e0
+c010e16c:	e3a010c0 	mov	r1, #192	@ 0xc0
+c010e170:	e34c210a 	movt	r2, #49418	@ 0xc10a
+c010e174:	e3a03000 	mov	r3, #0
+c010e178:	e52de004 	push	{lr}		@ (str lr, [sp, #-4]!)
+c010e17c:	e24dd01c 	sub	sp, sp, #28
+c010e180:	e5922000 	ldr	r2, [r2]
+c010e184:	e3401240 	movt	r1, #576	@ 0x240
+c010e188:	e58de010 	str	lr, [sp, #16]
+c010e18c:	e34b3fe0 	movt	r3, #49120	@ 0xbfe0
+c010e190:	e58d1000 	str	r1, [sp]
+c010e194:	e3a01000 	mov	r1, #0
+c010e198:	e58d2004 	str	r2, [sp, #4]
+c010e19c:	e3e02000 	mvn	r2, #0
+c010e1a0:	e58d1008 	str	r1, [sp, #8]
+c010e1a4:	e3a01001 	mov	r1, #1
+c010e1a8:	e58d200c 	str	r2, [sp, #12]
+c010e1ac:	e3a024bf 	mov	r2, #-1090519040	@ 0xbf000000
+c010e1b0:	eb059532 	bl	c0273680 <__vmalloc_node_range>
+c010e1b4:	e28dd01c 	add	sp, sp, #28
+c010e1b8:	e49df004 	pop	{pc}		@ (ldr pc, [sp], #4)
+
+# __vmalloc_node_range [loader] c0273680..c0273890
+
+/home/runner/work/_temp/vmlinux.elf:     file format elf32-littlearm
+
+
+Disassembly of section .kernel:
+
+c0273680 <__vmalloc_node_range>:
+c0273680:	e92d43f0 	push	{r4, r5, r6, r7, r8, r9, lr}
+c0273684:	e1a04000 	mov	r4, r0
+c0273688:	e2800eff 	add	r0, r0, #4080	@ 0xff0
+c027368c:	e24dd01c 	sub	sp, sp, #28
+c0273690:	e280000f 	add	r0, r0, #15
+c0273694:	e3c00eff 	bic	r0, r0, #4080	@ 0xff0
+c0273698:	e59d7038 	ldr	r7, [sp, #56]	@ 0x38
+c027369c:	e3c0000f 	bic	r0, r0, #15
+c02736a0:	e59d8044 	ldr	r8, [sp, #68]	@ 0x44
+c02736a4:	e3500000 	cmp	r0, #0
+c02736a8:	0a000040 	beq	c02737b0 <__vmalloc_node_range+0x130>
+c02736ac:	e304c9a0 	movw	ip, #18848	@ 0x49a0
+c02736b0:	e34cc100 	movt	ip, #49408	@ 0xc100
+c02736b4:	e59cc000 	ldr	ip, [ip]
+c02736b8:	e15c0620 	cmp	ip, r0, lsr #12
+c02736bc:	3a00003b 	bcc	c02737b0 <__vmalloc_node_range+0x130>
+c02736c0:	e59dc048 	ldr	ip, [sp, #72]	@ 0x48
+c02736c4:	e88d0108 	stm	sp, {r3, r8}
+c02736c8:	e1a03002 	mov	r3, r2
+c02736cc:	e59d2040 	ldr	r2, [sp, #64]	@ 0x40
+c02736d0:	e58d7008 	str	r7, [sp, #8]
+c02736d4:	e3822022 	orr	r2, r2, #34	@ 0x22
+c02736d8:	e58dc00c 	str	ip, [sp, #12]
+c02736dc:	ebfffca7 	bl	c0272980 <__get_vm_area_node>
+c02736e0:	e2505000 	subs	r5, r0, #0
+c02736e4:	0a000031 	beq	c02737b0 <__vmalloc_node_range+0x130>
+c02736e8:	e595300c 	ldr	r3, [r5, #12]
+c02736ec:	e3031ee0 	movw	r1, #16096	@ 0x3ee0
+c02736f0:	e5950008 	ldr	r0, [r5, #8]
+c02736f4:	e3401249 	movt	r1, #585	@ 0x249
+c02736f8:	e3130040 	tst	r3, #64	@ 0x40
+c02736fc:	e3876c02 	orr	r6, r7, #512	@ 0x200
+c0273700:	02400a01 	subeq	r0, r0, #4096	@ 0x1000
+c0273704:	e0011007 	and	r1, r1, r7
+c0273708:	e1a00620 	lsr	r0, r0, #12
+c027370c:	e5850014 	str	r0, [r5, #20]
+c0273710:	e1a00100 	lsl	r0, r0, #2
+c0273714:	e3500a01 	cmp	r0, #4096	@ 0x1000
+c0273718:	8a00003b 	bhi	c027380c <__vmalloc_node_range+0x18c>
+c027371c:	e3811902 	orr	r1, r1, #32768	@ 0x8000
+c0273720:	eb0032a1 	bl	c02801ac <__kmalloc>
+c0273724:	e1a09000 	mov	r9, r0
+c0273728:	e3590000 	cmp	r9, #0
+c027372c:	e5859010 	str	r9, [r5, #16]
+c0273730:	0a000050 	beq	c0273878 <__vmalloc_node_range+0x1f8>
+c0273734:	e5953014 	ldr	r3, [r5, #20]
+c0273738:	e3530000 	cmp	r3, #0
+c027373c:	13a04000 	movne	r4, #0
+c0273740:	1a000006 	bne	c0273760 <__vmalloc_node_range+0xe0>
+c0273744:	ea000021 	b	c02737d0 <__vmalloc_node_range+0x150>
+c0273748:	e5953010 	ldr	r3, [r5, #16]
+c027374c:	e7830104 	str	r0, [r3, r4, lsl #2]
+c0273750:	e2844001 	add	r4, r4, #1
+c0273754:	e5953014 	ldr	r3, [r5, #20]
+c0273758:	e1540003 	cmp	r4, r3
+c027375c:	2a00001b 	bcs	c02737d0 <__vmalloc_node_range+0x150>
+c0273760:	e3a01000 	mov	r1, #0
+c0273764:	e1a00006 	mov	r0, r6
+c0273768:	e59f211c 	ldr	r2, [pc, #284]	@ c027388c <__vmalloc_node_range+0x20c>
+c027376c:	e1a03001 	mov	r3, r1
+c0273770:	ebff1ab7 	bl	c023a254 <__alloc_pages_nodemask>
+c0273774:	e3500000 	cmp	r0, #0
+c0273778:	1afffff2 	bne	c0273748 <__vmalloc_node_range+0xc8>
+c027377c:	e1a02004 	mov	r2, r4
+c0273780:	e5854014 	str	r4, [r5, #20]
+c0273784:	e3001e88 	movw	r1, #3720	@ 0xe88
+c0273788:	e1a00007 	mov	r0, r7
+c027378c:	e1a02602 	lsl	r2, r2, #12
+c0273790:	e34c10d7 	movt	r1, #49367	@ 0xc0d7
+c0273794:	e5953008 	ldr	r3, [r5, #8]
+c0273798:	ebff1a38 	bl	c023a080 <warn_alloc>
+c027379c:	e5950004 	ldr	r0, [r5, #4]
+c02737a0:	ebfffefb 	bl	c0273394 <vfree>
+c02737a4:	e3a00000 	mov	r0, #0
+c02737a8:	e28dd01c 	add	sp, sp, #28
+c02737ac:	e8bd83f0 	pop	{r4, r5, r6, r7, r8, r9, pc}
+c02737b0:	e3001ec0 	movw	r1, #3776	@ 0xec0
+c02737b4:	e1a00007 	mov	r0, r7
+c02737b8:	e1a02004 	mov	r2, r4
+c02737bc:	e34c10d7 	movt	r1, #49367	@ 0xc0d7
+c02737c0:	ebff1a2e 	bl	c023a080 <warn_alloc>
+c02737c4:	e3a00000 	mov	r0, #0
+c02737c8:	e28dd01c 	add	sp, sp, #28
+c02737cc:	e8bd83f0 	pop	{r4, r5, r6, r7, r8, r9, pc}
+c02737d0:	e1a02009 	mov	r2, r9
+c02737d4:	e1a00005 	mov	r0, r5
+c02737d8:	e59d103c 	ldr	r1, [sp, #60]	@ 0x3c
+c02737dc:	ebfff7f2 	bl	c02717ac <map_vm_area>
+c02737e0:	e3500000 	cmp	r0, #0
+c02737e4:	1a000021 	bne	c0273870 <__vmalloc_node_range+0x1f0>
+c02737e8:	e5950004 	ldr	r0, [r5, #4]
+c02737ec:	e3500000 	cmp	r0, #0
+c02737f0:	0affffec 	beq	c02737a8 <__vmalloc_node_range+0x128>
+c02737f4:	f57ff05a 	dmb	ishst
+c02737f8:	e595300c 	ldr	r3, [r5, #12]
+c02737fc:	e3c33020 	bic	r3, r3, #32
+c0273800:	e585300c 	str	r3, [r5, #12]
+c0273804:	e28dd01c 	add	sp, sp, #28
+c0273808:	e8bd83f0 	pop	{r4, r5, r6, r7, r8, r9, pc}
+c027380c:	e30b23d4 	movw	r2, #46036	@ 0xb3d4
+c0273810:	e30a33e0 	movw	r3, #41952	@ 0xa3e0
+c0273814:	e34c210d 	movt	r2, #49421	@ 0xc10d
+c0273818:	e34c310a 	movt	r3, #49418	@ 0xc10a
+c027381c:	e5922000 	ldr	r2, [r2]
+c0273820:	e3811902 	orr	r1, r1, #32768	@ 0x8000
+c0273824:	e5933000 	ldr	r3, [r3]
+c0273828:	e3811002 	orr	r1, r1, #2
+c027382c:	e2822502 	add	r2, r2, #8388608	@ 0x800000
+c0273830:	e58d1000 	str	r1, [sp]
+c0273834:	e58d800c 	str	r8, [sp, #12]
+c0273838:	e3a01000 	mov	r1, #0
+c027383c:	e3833c02 	orr	r3, r3, #512	@ 0x200
+c0273840:	e58d1008 	str	r1, [sp, #8]
+c0273844:	e58d3004 	str	r3, [sp, #4]
+c0273848:	e1a02ba2 	lsr	r2, r2, #23
+c027384c:	e595c01c 	ldr	ip, [r5, #28]
+c0273850:	e1a03001 	mov	r3, r1
+c0273854:	e1a02b82 	lsl	r2, r2, #23
+c0273858:	e34f3f80 	movt	r3, #65408	@ 0xff80
+c027385c:	e3a01001 	mov	r1, #1
+c0273860:	e58dc010 	str	ip, [sp, #16]
+c0273864:	ebffff85 	bl	c0273680 <__vmalloc_node_range>
+c0273868:	e1a09000 	mov	r9, r0
+c027386c:	eaffffad 	b	c0273728 <__vmalloc_node_range+0xa8>
+c0273870:	e5952014 	ldr	r2, [r5, #20]
+c0273874:	eaffffc2 	b	c0273784 <__vmalloc_node_range+0x104>
+c0273878:	e5950004 	ldr	r0, [r5, #4]
+c027387c:	ebfffe59 	bl	c02731e8 <remove_vm_area>
+c0273880:	e1a00005 	mov	r0, r5
+c0273884:	eb002c0f 	bl	c027e8c8 <kfree>
+c0273888:	eaffffc5 	b	c02737a4 <__vmalloc_node_range+0x124>
+c027388c:	c10a14c0 	smlabtgt	sl, r0, r4, r1
+
+# __get_vm_area_node [loader] c0272980..c0272adc
+
+/home/runner/work/_temp/vmlinux.elf:     file format elf32-littlearm
+
+
+Disassembly of section .kernel:
+
+c0272980 <__get_vm_area_node>:
+c0272980:	e92d43f0 	push	{r4, r5, r6, r7, r8, r9, lr}
+c0272984:	e24dd00c 	sub	sp, sp, #12
+c0272988:	e1a07001 	mov	r7, r1
+c027298c:	e3a05cff 	mov	r5, #65280	@ 0xff00
+c0272990:	e1a0c00d 	mov	ip, sp
+c0272994:	e3cccd7f 	bic	ip, ip, #8128	@ 0x1fc0
+c0272998:	e3ccc03f 	bic	ip, ip, #63	@ 0x3f
+c027299c:	e340501f 	movt	r5, #31
+c02729a0:	e59d8030 	ldr	r8, [sp, #48]	@ 0x30
+c02729a4:	e59c1004 	ldr	r1, [ip, #4]
+c02729a8:	e0055001 	and	r5, r5, r1
+c02729ac:	e3550000 	cmp	r5, #0
+c02729b0:	1a000047 	bne	c0272ad4 <__get_vm_area_node+0x154>
+c02729b4:	e2804eff 	add	r4, r0, #4080	@ 0xff0
+c02729b8:	e284400f 	add	r4, r4, #15
+c02729bc:	e3c44eff 	bic	r4, r4, #4080	@ 0xff0
+c02729c0:	e3c4400f 	bic	r4, r4, #15
+c02729c4:	e3540000 	cmp	r4, #0
+c02729c8:	0a00003e 	beq	c0272ac8 <__get_vm_area_node+0x148>
+c02729cc:	e3120001 	tst	r2, #1
+c02729d0:	e1a06002 	mov	r6, r2
+c02729d4:	e1a09003 	mov	r9, r3
+c02729d8:	1a00002c 	bne	c0272a90 <__get_vm_area_node+0x110>
+c02729dc:	e3031ee0 	movw	r1, #16096	@ 0x3ee0
+c02729e0:	e3063a28 	movw	r3, #27176	@ 0x6a28
+c02729e4:	e34c310d 	movt	r3, #49421	@ 0xc10d
+c02729e8:	e3401249 	movt	r1, #585	@ 0x249
+c02729ec:	e0011008 	and	r1, r1, r8
+c02729f0:	e5930018 	ldr	r0, [r3, #24]
+c02729f4:	e3811902 	orr	r1, r1, #32768	@ 0x8000
+c02729f8:	e3a02020 	mov	r2, #32
+c02729fc:	eb003769 	bl	c02807a8 <kmem_cache_alloc_trace>
+c0272a00:	e2505000 	subs	r5, r0, #0
+c0272a04:	0a00002f 	beq	c0272ac8 <__get_vm_area_node+0x148>
+c0272a08:	e3160040 	tst	r6, #64	@ 0x40
+c0272a0c:	e59d302c 	ldr	r3, [sp, #44]	@ 0x2c
+c0272a10:	02844a01 	addeq	r4, r4, #4096	@ 0x1000
+c0272a14:	e58d8004 	str	r8, [sp, #4]
+c0272a18:	e1a01007 	mov	r1, r7
+c0272a1c:	e1a02009 	mov	r2, r9
+c0272a20:	e58d3000 	str	r3, [sp]
+c0272a24:	e1a00004 	mov	r0, r4
+c0272a28:	e59d3028 	ldr	r3, [sp, #40]	@ 0x28
+c0272a2c:	ebfffeee 	bl	c02725ec <alloc_vmap_area>
+c0272a30:	e3700a01 	cmn	r0, #4096	@ 0x1000
+c0272a34:	e1a04000 	mov	r4, r0
+c0272a38:	8a000020 	bhi	c0272ac0 <__get_vm_area_node+0x140>
+c0272a3c:	e30b03ec 	movw	r0, #46060	@ 0xb3ec
+c0272a40:	e34c010d 	movt	r0, #49421	@ 0xc10d
+c0272a44:	eb22a689 	bl	c0b1c470 <__lock_text_start>
+c0272a48:	e585600c 	str	r6, [r5, #12]
+c0272a4c:	e5943000 	ldr	r3, [r4]
+c0272a50:	e30b03ec 	movw	r0, #46060	@ 0xb3ec
+c0272a54:	e34c010d 	movt	r0, #49421	@ 0xc10d
+c0272a58:	e5853004 	str	r3, [r5, #4]
+c0272a5c:	e894000c 	ldm	r4, {r2, r3}
+c0272a60:	e0623003 	rsb	r3, r2, r3
+c0272a64:	e5853008 	str	r3, [r5, #8]
+c0272a68:	e59d1034 	ldr	r1, [sp, #52]	@ 0x34
+c0272a6c:	e585101c 	str	r1, [r5, #28]
+c0272a70:	e5943008 	ldr	r3, [r4, #8]
+c0272a74:	e5845024 	str	r5, [r4, #36]	@ 0x24
+c0272a78:	e3833004 	orr	r3, r3, #4
+c0272a7c:	e5843008 	str	r3, [r4, #8]
+c0272a80:	eb22a725 	bl	c0b1c71c <_raw_spin_unlock>
+c0272a84:	e1a00005 	mov	r0, r5
+c0272a88:	e28dd00c 	add	sp, sp, #12
+c0272a8c:	e8bd83f0 	pop	{r4, r5, r6, r7, r8, r9, pc}
+c0272a90:	e2443001 	sub	r3, r4, #1
+c0272a94:	e1130004 	tst	r3, r4
+c0272a98:	e3a03001 	mov	r3, #1
+c0272a9c:	e16f7f14 	clz	r7, r4
+c0272aa0:	12677020 	rsbne	r7, r7, #32
+c0272aa4:	0267701f 	rsbeq	r7, r7, #31
+c0272aa8:	e357000c 	cmp	r7, #12
+c0272aac:	b3a0700c 	movlt	r7, #12
+c0272ab0:	e3570013 	cmp	r7, #19
+c0272ab4:	a3a07013 	movge	r7, #19
+c0272ab8:	e1a07713 	lsl	r7, r3, r7
+c0272abc:	eaffffc6 	b	c02729dc <__get_vm_area_node+0x5c>
+c0272ac0:	e1a00005 	mov	r0, r5
+c0272ac4:	eb002f7f 	bl	c027e8c8 <kfree>
+c0272ac8:	e3a00000 	mov	r0, #0
+c0272acc:	e28dd00c 	add	sp, sp, #12
+c0272ad0:	e8bd83f0 	pop	{r4, r5, r6, r7, r8, r9, pc}
+c0272ad4:	e320f000 	nop	{0}
+c0272ad8:	e7f001f2 	udf	#18
+
+# alloc_vmap_area [loader] c02725ec..c0272980
+
+/home/runner/work/_temp/vmlinux.elf:     file format elf32-littlearm
+
+
+Disassembly of section .kernel:
+
+c02725ec <alloc_vmap_area>:
+c02725ec:	e92d4ff0 	push	{r4, r5, r6, r7, r8, r9, sl, fp, lr}
+c02725f0:	e3046548 	movw	r6, #17736	@ 0x4548
+c02725f4:	e34c6100 	movt	r6, #49408	@ 0xc100
+c02725f8:	e2508000 	subs	r8, r0, #0
+c02725fc:	e5960000 	ldr	r0, [r6]
+c0272600:	e24dd034 	sub	sp, sp, #52	@ 0x34
+c0272604:	e58d002c 	str	r0, [sp, #44]	@ 0x2c
+c0272608:	0a000080 	beq	c0272810 <alloc_vmap_area+0x224>
+c027260c:	e7ebc058 	ubfx	ip, r8, #0, #12
+c0272610:	e35c0000 	cmp	ip, #0
+c0272614:	1a00007d 	bne	c0272810 <alloc_vmap_area+0x224>
+c0272618:	e3510000 	cmp	r1, #0
+c027261c:	0a00007b 	beq	c0272810 <alloc_vmap_area+0x224>
+c0272620:	e2410001 	sub	r0, r1, #1
+c0272624:	e58d0004 	str	r0, [sp, #4]
+c0272628:	e010a001 	ands	sl, r0, r1
+c027262c:	1a000077 	bne	c0272810 <alloc_vmap_area+0x224>
+c0272630:	e58d3008 	str	r3, [sp, #8]
+c0272634:	e1a0b002 	mov	fp, r2
+c0272638:	e3063a28 	movw	r3, #27176	@ 0x6a28
+c027263c:	e59d205c 	ldr	r2, [sp, #92]	@ 0x5c
+c0272640:	e34c310d 	movt	r3, #49421	@ 0xc10d
+c0272644:	e1a04001 	mov	r4, r1
+c0272648:	e3031ee0 	movw	r1, #16096	@ 0x3ee0
+c027264c:	e5930018 	ldr	r0, [r3, #24]
+c0272650:	e3401249 	movt	r1, #585	@ 0x249
+c0272654:	e0011002 	and	r1, r1, r2
+c0272658:	e3a02030 	mov	r2, #48	@ 0x30
+c027265c:	e1a05008 	mov	r5, r8
+c0272660:	eb003850 	bl	c02807a8 <kmem_cache_alloc_trace>
+c0272664:	e2502000 	subs	r2, r0, #0
+c0272668:	e58d2010 	str	r2, [sp, #16]
+c027266c:	0a0000a8 	beq	c0272914 <alloc_vmap_area+0x328>
+c0272670:	e30b73ec 	movw	r7, #46060	@ 0xb3ec
+c0272674:	e58da000 	str	sl, [sp]
+c0272678:	e59da008 	ldr	sl, [sp, #8]
+c027267c:	e34c710d 	movt	r7, #49421	@ 0xc10d
+c0272680:	e2648000 	rsb	r8, r4, #0
+c0272684:	e30622a8 	movw	r2, #25256	@ 0x62a8
+c0272688:	e1a09007 	mov	r9, r7
+c027268c:	e34c2102 	movt	r2, #49410	@ 0xc102
+c0272690:	e58d6014 	str	r6, [sp, #20]
+c0272694:	e58d200c 	str	r2, [sp, #12]
+c0272698:	e30b03ec 	movw	r0, #46060	@ 0xb3ec
+c027269c:	e34c010d 	movt	r0, #49421	@ 0xc10d
+c02726a0:	eb22a772 	bl	c0b1c470 <__lock_text_start>
+c02726a4:	e5972008 	ldr	r2, [r7, #8]
+c02726a8:	e3520000 	cmp	r2, #0
+c02726ac:	0a000059 	beq	c0272818 <alloc_vmap_area+0x22c>
+c02726b0:	e5993024 	ldr	r3, [r9, #36]	@ 0x24
+c02726b4:	e1550003 	cmp	r5, r3
+c02726b8:	3a000056 	bcc	c0272818 <alloc_vmap_area+0x22c>
+c02726bc:	e599300c 	ldr	r3, [r9, #12]
+c02726c0:	e15b0003 	cmp	fp, r3
+c02726c4:	3a000053 	bcc	c0272818 <alloc_vmap_area+0x22c>
+c02726c8:	e5993028 	ldr	r3, [r9, #40]	@ 0x28
+c02726cc:	e1540003 	cmp	r4, r3
+c02726d0:	3a000050 	bcc	c0272818 <alloc_vmap_area+0x22c>
+c02726d4:	e5123008 	ldr	r3, [r2, #-8]
+c02726d8:	e589b00c 	str	fp, [r9, #12]
+c02726dc:	e2433001 	sub	r3, r3, #1
+c02726e0:	e5894028 	str	r4, [r9, #40]	@ 0x28
+c02726e4:	e0833004 	add	r3, r3, r4
+c02726e8:	e0033008 	and	r3, r3, r8
+c02726ec:	e15b0003 	cmp	fp, r3
+c02726f0:	8a000048 	bhi	c0272818 <alloc_vmap_area+0x22c>
+c02726f4:	e0931005 	adds	r1, r3, r5
+c02726f8:	3242200c 	subcc	r2, r2, #12
+c02726fc:	2a000054 	bcs	c0272854 <alloc_vmap_area+0x268>
+c0272700:	e5920000 	ldr	r0, [r2]
+c0272704:	e1510000 	cmp	r1, r0
+c0272708:	83a06001 	movhi	r6, #1
+c027270c:	93a06000 	movls	r6, #0
+c0272710:	e151000a 	cmp	r1, sl
+c0272714:	83a06000 	movhi	r6, #0
+c0272718:	e3560000 	cmp	r6, #0
+c027271c:	0a00004a 	beq	c027284c <alloc_vmap_area+0x260>
+c0272720:	e3a01000 	mov	r1, #0
+c0272724:	e597e024 	ldr	lr, [r7, #36]	@ 0x24
+c0272728:	e58d7018 	str	r7, [sp, #24]
+c027272c:	e58db01c 	str	fp, [sp, #28]
+c0272730:	e1a0b001 	mov	fp, r1
+c0272734:	e59d700c 	ldr	r7, [sp, #12]
+c0272738:	ea00000b 	b	c027276c <alloc_vmap_area+0x180>
+c027273c:	e5922018 	ldr	r2, [r2, #24]
+c0272740:	e1520007 	cmp	r2, r7
+c0272744:	0a00006c 	beq	c02728fc <alloc_vmap_area+0x310>
+c0272748:	e5120018 	ldr	r0, [r2, #-24]	@ 0xffffffe8
+c027274c:	e2422018 	sub	r2, r2, #24
+c0272750:	e1500001 	cmp	r0, r1
+c0272754:	33a0c001 	movcc	ip, #1
+c0272758:	23a0c000 	movcs	ip, #0
+c027275c:	e15a0001 	cmp	sl, r1
+c0272760:	33a0c000 	movcc	ip, #0
+c0272764:	e35c0000 	cmp	ip, #0
+c0272768:	0a000063 	beq	c02728fc <alloc_vmap_area+0x310>
+c027276c:	e08e1003 	add	r1, lr, r3
+c0272770:	e1510000 	cmp	r1, r0
+c0272774:	3063e000 	rsbcc	lr, r3, r0
+c0272778:	e5923004 	ldr	r3, [r2, #4]
+c027277c:	31a0b006 	movcc	fp, r6
+c0272780:	e2433001 	sub	r3, r3, #1
+c0272784:	e0833004 	add	r3, r3, r4
+c0272788:	e0033008 	and	r3, r3, r8
+c027278c:	e0931005 	adds	r1, r3, r5
+c0272790:	3affffe9 	bcc	c027273c <alloc_vmap_area+0x150>
+c0272794:	e59d7018 	ldr	r7, [sp, #24]
+c0272798:	e1a0300b 	mov	r3, fp
+c027279c:	e59db01c 	ldr	fp, [sp, #28]
+c02727a0:	e3530000 	cmp	r3, #0
+c02727a4:	1587e024 	strne	lr, [r7, #36]	@ 0x24
+c02727a8:	ea000029 	b	c0272854 <alloc_vmap_area+0x268>
+c02727ac:	e59d4010 	ldr	r4, [sp, #16]
+c02727b0:	e59d6014 	ldr	r6, [sp, #20]
+c02727b4:	e5843000 	str	r3, [r4]
+c02727b8:	e1a00004 	mov	r0, r4
+c02727bc:	e3a03000 	mov	r3, #0
+c02727c0:	e5841004 	str	r1, [r4, #4]
+c02727c4:	e5843008 	str	r3, [r4, #8]
+c02727c8:	ebfffaec 	bl	c0271380 <__insert_vmap_area>
+c02727cc:	e30b03ec 	movw	r0, #46060	@ 0xb3ec
+c02727d0:	e34c010d 	movt	r0, #49421	@ 0xc10d
+c02727d4:	e284300c 	add	r3, r4, #12
+c02727d8:	e5873008 	str	r3, [r7, #8]
+c02727dc:	eb22a7ce 	bl	c0b1c71c <_raw_spin_unlock>
+c02727e0:	e5943000 	ldr	r3, [r4]
+c02727e4:	e59d2004 	ldr	r2, [sp, #4]
+c02727e8:	e1120003 	tst	r2, r3
+c02727ec:	1a000007 	bne	c0272810 <alloc_vmap_area+0x224>
+c02727f0:	e15b0003 	cmp	fp, r3
+c02727f4:	8a000005 	bhi	c0272810 <alloc_vmap_area+0x224>
+c02727f8:	e59d3010 	ldr	r3, [sp, #16]
+c02727fc:	e59d2008 	ldr	r2, [sp, #8]
+c0272800:	e5933004 	ldr	r3, [r3, #4]
+c0272804:	e1520003 	cmp	r2, r3
+c0272808:	259d0010 	ldrcs	r0, [sp, #16]
+c027280c:	2a000041 	bcs	c0272918 <alloc_vmap_area+0x32c>
+c0272810:	e320f000 	nop	{0}
+c0272814:	e7f001f2 	udf	#18
+c0272818:	e24b3001 	sub	r3, fp, #1
+c027281c:	e3a02000 	mov	r2, #0
+c0272820:	e0833004 	add	r3, r3, r4
+c0272824:	e587b00c 	str	fp, [r7, #12]
+c0272828:	e0033008 	and	r3, r3, r8
+c027282c:	e5874028 	str	r4, [r7, #40]	@ 0x28
+c0272830:	e0931005 	adds	r1, r3, r5
+c0272834:	e5872024 	str	r2, [r7, #36]	@ 0x24
+c0272838:	e5872008 	str	r2, [r7, #8]
+c027283c:	2a000004 	bcs	c0272854 <alloc_vmap_area+0x268>
+c0272840:	e5990004 	ldr	r0, [r9, #4]
+c0272844:	e3500000 	cmp	r0, #0
+c0272848:	1a00001c 	bne	c02728c0 <alloc_vmap_area+0x2d4>
+c027284c:	e151000a 	cmp	r1, sl
+c0272850:	9affffd5 	bls	c02727ac <alloc_vmap_area+0x1c0>
+c0272854:	e30b03ec 	movw	r0, #46060	@ 0xb3ec
+c0272858:	e34c010d 	movt	r0, #49421	@ 0xc10d
+c027285c:	eb22a7ae 	bl	c0b1c71c <_raw_spin_unlock>
+c0272860:	e59d3000 	ldr	r3, [sp]
+c0272864:	e3530000 	cmp	r3, #0
+c0272868:	0a000019 	beq	c02728d4 <alloc_vmap_area+0x2e8>
+c027286c:	e59d305c 	ldr	r3, [sp, #92]	@ 0x5c
+c0272870:	e3130501 	tst	r3, #4194304	@ 0x400000
+c0272874:	0a000030 	beq	c027293c <alloc_vmap_area+0x350>
+c0272878:	e28d2030 	add	r2, sp, #48	@ 0x30
+c027287c:	e3a06000 	mov	r6, #0
+c0272880:	e1a01006 	mov	r1, r6
+c0272884:	e59f00ec 	ldr	r0, [pc, #236]	@ c0272978 <alloc_vmap_area+0x38c>
+c0272888:	e5226008 	str	r6, [r2, #-8]!
+c027288c:	ebfb7d28 	bl	c0151d34 <blocking_notifier_call_chain>
+c0272890:	e59d3028 	ldr	r3, [sp, #40]	@ 0x28
+c0272894:	e1530006 	cmp	r3, r6
+c0272898:	0a000027 	beq	c027293c <alloc_vmap_area+0x350>
+c027289c:	e58d6000 	str	r6, [sp]
+c02728a0:	eaffff7c 	b	c0272698 <alloc_vmap_area+0xac>
+c02728a4:	e510c00c 	ldr	ip, [r0, #-12]
+c02728a8:	e240200c 	sub	r2, r0, #12
+c02728ac:	e153000c 	cmp	r3, ip
+c02728b0:	2a00001e 	bcs	c0272930 <alloc_vmap_area+0x344>
+c02728b4:	e5900008 	ldr	r0, [r0, #8]
+c02728b8:	e3500000 	cmp	r0, #0
+c02728bc:	0a00001b 	beq	c0272930 <alloc_vmap_area+0x344>
+c02728c0:	e510c008 	ldr	ip, [r0, #-8]
+c02728c4:	e153000c 	cmp	r3, ip
+c02728c8:	9afffff5 	bls	c02728a4 <alloc_vmap_area+0x2b8>
+c02728cc:	e5900004 	ldr	r0, [r0, #4]
+c02728d0:	eafffff8 	b	c02728b8 <alloc_vmap_area+0x2cc>
+c02728d4:	e28d0024 	add	r0, sp, #36	@ 0x24
+c02728d8:	e28d1028 	add	r1, sp, #40	@ 0x28
+c02728dc:	e3a02001 	mov	r2, #1
+c02728e0:	e58d3028 	str	r3, [sp, #40]	@ 0x28
+c02728e4:	e3e0c000 	mvn	ip, #0
+c02728e8:	e58dc024 	str	ip, [sp, #36]	@ 0x24
+c02728ec:	ebfffbca 	bl	c027181c <__purge_vmap_area_lazy>
+c02728f0:	e3a03001 	mov	r3, #1
+c02728f4:	e58d3000 	str	r3, [sp]
+c02728f8:	eaffff66 	b	c0272698 <alloc_vmap_area+0xac>
+c02728fc:	e59d7018 	ldr	r7, [sp, #24]
+c0272900:	e1a0200b 	mov	r2, fp
+c0272904:	e59db01c 	ldr	fp, [sp, #28]
+c0272908:	e3520000 	cmp	r2, #0
+c027290c:	1587e024 	strne	lr, [r7, #36]	@ 0x24
+c0272910:	eaffffcd 	b	c027284c <alloc_vmap_area+0x260>
+c0272914:	e3e0000b 	mvn	r0, #11
+c0272918:	e59d202c 	ldr	r2, [sp, #44]	@ 0x2c
+c027291c:	e5963000 	ldr	r3, [r6]
+c0272920:	e1520003 	cmp	r2, r3
+c0272924:	1a00000d 	bne	c0272960 <alloc_vmap_area+0x374>
+c0272928:	e28dd034 	add	sp, sp, #52	@ 0x34
+c027292c:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
+c0272930:	e3520000 	cmp	r2, #0
+c0272934:	1affff71 	bne	c0272700 <alloc_vmap_area+0x114>
+c0272938:	eaffffc3 	b	c027284c <alloc_vmap_area+0x260>
+c027293c:	e59f0038 	ldr	r0, [pc, #56]	@ c027297c <alloc_vmap_area+0x390>
+c0272940:	e59d6014 	ldr	r6, [sp, #20]
+c0272944:	ebfc9f9a 	bl	c019a7b4 <__printk_ratelimit>
+c0272948:	e3500000 	cmp	r0, #0
+c027294c:	1a000004 	bne	c0272964 <alloc_vmap_area+0x378>
+c0272950:	e59d0010 	ldr	r0, [sp, #16]
+c0272954:	eb002fdb 	bl	c027e8c8 <kfree>
+c0272958:	e3e0000f 	mvn	r0, #15
+c027295c:	eaffffed 	b	c0272918 <alloc_vmap_area+0x32c>
+c0272960:	ebfaea99 	bl	c012d3cc <__stack_chk_fail>
+c0272964:	e3000de8 	movw	r0, #3560	@ 0xde8
+c0272968:	e1a01005 	mov	r1, r5
+c027296c:	e34c00d7 	movt	r0, #49367	@ 0xc0d7
+c0272970:	ebfeecdf 	bl	c022dcf4 <printk>
+c0272974:	eafffff5 	b	c0272950 <alloc_vmap_area+0x364>
+c0272978:	c10262b0 			@ <UNDEFINED> instruction: 0xc10262b0
+c027297c:	c0c10fc8 	sbcgt	r0, r1, r8, asr #31
+
 # load_module [loader] c01d1670..c01d3a20
 
 /home/runner/work/_temp/vmlinux.elf:     file format elf32-littlearm

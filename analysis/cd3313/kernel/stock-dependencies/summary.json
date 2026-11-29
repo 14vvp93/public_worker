@@ -1,9 +1,9 @@
 {
-  "requested": 42,
-  "resolved_unique_addresses": 34,
+  "requested": 48,
+  "resolved_unique_addresses": 38,
   "rows": {
-    "TEXT_BOUND_INFERRED": 34,
-    "MISSING_OR_AMBIGUOUS": 8
+    "TEXT_BOUND_INFERRED": 38,
+    "MISSING_OR_AMBIGUOUS": 10
   },
   "exception_table": {
     "status": "ABSOLUTE_PAIRS_VALIDATED",
