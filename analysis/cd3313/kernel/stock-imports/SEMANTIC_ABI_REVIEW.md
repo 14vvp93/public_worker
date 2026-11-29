@@ -174,3 +174,7 @@ not yet proof of __WQ_ORDERED_EXPLICIT behavior in alloc_and_link_pwqs.
 
 Source paths above refer to pinned Tec4Sho revision from stage 1.
 No driver, kernel or sound table changes were made in this stage.
+
+## Stage 4 — controller and transitive dependency extraction
+
+Stock CONFIG_I2C_MT65XX=y, CONFIG_I2C_MTK disabled. Pinned candidate drivers/i2c/busses/i2c-mt65xx.c uses DMA, timeout=2*HZ, retries=1, returns -ENXIO on ACK error and -ETIMEDOUT on timeout; both reset controller. Candidate evidence only; stock machine code must confirm. CD3313 retries timeout three times, potentially about six seconds for a single register if candidate timing applies. -ENXIO is not retried. Do not change shared adapter settings. New isolated workflow collects bounded disassembly and symbol coverage for I2C controller, workqueue, mutex, notifier, module loader and usercopy dependencies. Exception table requires recovered start/stop symbols; missing bounds are explicitly reported. Results pending. No deployment approval or driver changes.

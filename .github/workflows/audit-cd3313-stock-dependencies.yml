@@ -1,0 +1,72 @@
+name: CD3313 stock kernel dependency audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cd3313/kernel-handler-audit']
+    paths:
+      - '.github/workflows/audit-cd3313-stock-dependencies.yml'
+      - 'analysis/cd3313/kernel/tools/extract_dependencies.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cd3313-stock-dependencies
+  cancel-in-progress: false
+
+jobs:
+  reverse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            rom/boot.img
+            analysis/cd3313/kernel
+          sparse-checkout-cone-mode: false
+      - name: Recover stock ELF and extract dependency disassembly
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends binutils-arm-linux-gnueabi
+          python3 -m venv "$RUNNER_TEMP/kernel-venv"
+          "$RUNNER_TEMP/kernel-venv/bin/pip" install 'git+https://github.com/marin-m/vmlinux-to-elf.git@300aa607c34a44701604e99827b9bd4aa3a65144'
+          test "$(git hash-object rom/boot.img)" = 57a41f792a59cca8563ca77cf88171c665a4b669
+          out="$RUNNER_TEMP/stock-dependencies"
+          mkdir -p "$out"
+          sha256sum rom/boot.img > "$out/boot.sha256"
+          "$RUNNER_TEMP/kernel-venv/bin/vmlinux-to-elf" rom/boot.img "$RUNNER_TEMP/vmlinux.elf" > "$out/recovery.log" 2>&1
+          python3 analysis/cd3313/kernel/tools/extract_dependencies.py "$RUNNER_TEMP/vmlinux.elf" "$out"
+      - name: Upload evidence only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: cd3313-stock-kernel-imports
+          path: ${{ runner.temp }}/stock-dependencies/
+          if-no-files-found: error
+      - name: Publish bounded evidence on audit branch
+        if: always() && github.ref_name == 'cd3313/kernel-handler-audit'
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/stock-dependencies"
+          test -s "$src/summary.json" || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          dest=analysis/cd3313/kernel/stock-dependencies
+          for retry in 1 2 3 4 5; do
+            git fetch origin cd3313/kernel-handler-audit
+            git reset --hard FETCH_HEAD
+            mkdir -p "$dest"
+            for f in boot.sha256 dependency-coverage.tsv controller-symbols.tsv dependencies.disasm.S exception-summary.json usercopy-exceptions.tsv summary.json; do
+              if [ -f "$src/$f" ]; then cp "$src/$f" "$dest/$f"; else rm -f "$dest/$f"; fi
+            done
+            printf '%s\n' "$GITHUB_RUN_ID" > "$dest/run-id.txt"
+            git add -- "$dest"
+            git diff --cached --quiet && exit 0
+            git commit -m "CD3313: stock kernel dependency evidence run $GITHUB_RUN_ID [skip ci]"
+            if git push origin HEAD:cd3313/kernel-handler-audit; then exit 0; fi
+            sleep "$retry"
+          done
+          exit 1
