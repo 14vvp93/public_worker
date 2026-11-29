@@ -1,0 +1,199 @@
+{
+  "hal_strings": {
+    "firstboot_default": {
+      "va": "0x1576e2",
+      "string": "1"
+    },
+    "firstboot_non_smartpa_value_1": {
+      "va": "0x1576e0",
+      "string": "0"
+    },
+    "firstboot_non_smartpa_value_2": {
+      "va": "0x1576e2",
+      "string": "1"
+    },
+    "state_default": {
+      "va": "0x1576e2",
+      "string": "1"
+    },
+    "smartpa_value_1": {
+      "va": "0x1576e0",
+      "string": "0"
+    },
+    "smartpa_value_2": {
+      "va": "0x1576e0",
+      "string": "0"
+    },
+    "setter_false": {
+      "va": "0x1576e0",
+      "string": "0"
+    },
+    "setter_true": {
+      "va": "0x1576e2",
+      "string": "1"
+    }
+  },
+  "hal_got": {
+    "firstboot_key": {
+      "slot": "0x1929bc",
+      "raw": "0x0",
+      "relocation": null,
+      "string_at_raw": null
+    },
+    "state_key": {
+      "slot": "0x1929c0",
+      "raw": "0x0",
+      "relocation": null,
+      "string_at_raw": null
+    },
+    "non_smartpa_key_1": {
+      "slot": "0x1929bc",
+      "raw": "0x0",
+      "relocation": null,
+      "string_at_raw": null
+    },
+    "non_smartpa_key_2": {
+      "slot": "0x1929c0",
+      "raw": "0x0",
+      "relocation": null,
+      "string_at_raw": null
+    },
+    "smartpa_key_1": {
+      "slot": "0x1929bc",
+      "raw": "0x0",
+      "relocation": null,
+      "string_at_raw": null
+    },
+    "smartpa_key_2": {
+      "slot": "0x1929c0",
+      "raw": "0x0",
+      "relocation": null,
+      "string_at_raw": null
+    },
+    "setter_key": {
+      "slot": "0x1929c0",
+      "raw": "0x0",
+      "relocation": null,
+      "string_at_raw": null
+    }
+  },
+  "digital_gain_table": {
+    "va": "0x186b98",
+    "words": [
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4
+    ],
+    "index_formula": "min((252-min(input,252))/4 integer,45)"
+  },
+  "jni": {
+    "class_va": "0x4d0e4f",
+    "class": "android/sourceservice/ExtAudioMuxer",
+    "table_va": "0x5b4004",
+    "methods": [
+      [
+        {
+          "slot": "0x5b4004",
+          "raw": "0x4d0e73",
+          "relocation": null,
+          "string_at_raw": "nativeInit"
+        },
+        {
+          "slot": "0x5b4008",
+          "raw": "0x4d0e7e",
+          "relocation": null,
+          "string_at_raw": "()V"
+        },
+        {
+          "slot": "0x5b400c",
+          "raw": "0x3a5401",
+          "relocation": null,
+          "string_at_raw": null
+        }
+      ],
+      [
+        {
+          "slot": "0x5b4010",
+          "raw": "0x4d0e82",
+          "relocation": null,
+          "string_at_raw": "SendCmdAudioMux"
+        },
+        {
+          "slot": "0x5b4014",
+          "raw": "0x4d0e92",
+          "relocation": null,
+          "string_at_raw": "(I[I)I"
+        },
+        {
+          "slot": "0x5b4018",
+          "raw": "0x3a54c9",
+          "relocation": null,
+          "string_at_raw": null
+        }
+      ],
+      [
+        {
+          "slot": "0x5b401c",
+          "raw": "0x4d0e99",
+          "relocation": null,
+          "string_at_raw": "SendCmdVideoMux"
+        },
+        {
+          "slot": "0x5b4020",
+          "raw": "0x4d0ea9",
+          "relocation": null,
+          "string_at_raw": "(Ljava/lang/String;)I"
+        },
+        {
+          "slot": "0x5b4024",
+          "raw": "0x3a55d1",
+          "relocation": null,
+          "string_at_raw": null
+        }
+      ]
+    ]
+  }
+}
