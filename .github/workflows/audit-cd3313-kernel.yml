@@ -99,6 +99,15 @@ jobs:
                   def describe(k):
                       return ('%08x %s' % byname[k]) if k in byname else 'not recovered'
                   f.write(f'{n} | {describe(n)} | {describe("__ksymtab_"+n)} | {describe("__crc_"+n)}\\n')
+          with (out/'module-loader.disasm.S').open('w') as f:
+              for a,t,n in rows:
+                  if t.lower() != 't' or not re.fullmatch(r'(find_symbol|each_symbol_section|find_symbol_in_section|check_version|check_modstruct_version|resolve_symbol)(\..*)?', n):
+                      continue
+                  i = bisect.bisect_right(addresses,a)
+                  if i == len(addresses) or addresses[i]-a > 65536:
+                      continue
+                  f.write(f'\n# {n}: 0x{a:x}..0x{addresses[i]:x}\n'); f.flush()
+                  subprocess.run([prefix+'-objdump','-D',f'--start-address=0x{a:x}',f'--stop-address=0x{addresses[i]:x}',elf],stdout=f,check=True)
           if len(found)!=len(required):
               raise SystemExit('Missing or ambiguous handler symbols; inspect diagnostic artifacts')
           PY
