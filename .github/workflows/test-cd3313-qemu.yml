@@ -26,7 +26,28 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y gcc-arm-linux-gnueabi libc6-dev-armel-cross qemu-system-arm bc bison flex libssl-dev xz-utils
+      - name: Preflight ARM userspace and toolchain
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/qemu-report"
+          mkdir -p "$out"
+          arm-linux-gnueabi-gcc --version | tee "$out/toolchain.txt"
+          arm-linux-gnueabi-as --version | tee -a "$out/toolchain.txt"
+          qemu-system-arm --version | tee -a "$out/toolchain.txt"
+          arm-linux-gnueabi-gcc -O2 -Wall -Wextra -Werror -static -pthread patches/cd3313/p2/qemu/init.c -o "$RUNNER_TEMP/qemu-init"
+          arm-linux-gnueabi-readelf -h "$RUNNER_TEMP/qemu-init" | tee "$out/init.elf.txt"
+          arm-linux-gnueabi-readelf -l "$RUNNER_TEMP/qemu-init" > "$out/init.program-headers.txt"
+          if grep -q INTERP "$out/init.program-headers.txt"; then exit 1; fi
+          qemu-system-arm -M virt,gic-version=2 -cpu cortex-a15 -smp 2 -m 768 -machine help >/dev/null
+          dpkg-query -W gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi libc6-dev-armel-cross >> "$out/toolchain.txt"
+      - name: Restore compiled guest kernel
+        id: kernel-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/linux-4.9.117
+          key: cd3313-arm-guest-v1-${{ runner.os }}-${{ hashFiles('.github/workflows/test-cd3313-qemu.yml') }}
       - name: Build ARM Linux 4.9.117 for virtual machine
+        if: steps.kernel-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/qemu-report"
@@ -43,26 +64,51 @@ jobs:
           grep -F '.section ".start", #alloc, #execinstr' arch/arm/boot/compressed/head.S
           sed -i 's/\.section "\.start", #alloc, #execinstr/.section ".start", "ax"/' arch/arm/boot/compressed/head.S
           grep -F '.section ".start", "ax"' arch/arm/boot/compressed/head.S
+          grep -F '.section .piggydata,#alloc' arch/arm/boot/compressed/piggy.S
+          sed -i 's/\.section \.piggydata,#alloc/.section .piggydata,"a"/' arch/arm/boot/compressed/piggy.S
+          grep -F '.section .piggydata,"a"' arch/arm/boot/compressed/piggy.S
+          # Reject remaining old section flags in the decompressor before spending time compiling.
+          if grep -nE '^[[:space:]]*\.section[[:space:]].*#(alloc|execinstr|write)' arch/arm/boot/compressed/*.S; then
+            echo "Unconverted section flags in decompressor"; exit 1
+          fi
           export ARCH=arm CROSS_COMPILE=arm-linux-gnueabi-
           export HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon"
           # Makefile assigns HOSTCFLAGS; command-line override takes precedence.
           make multi_v7_defconfig
           # Disable unrelated optional modules. Build the test dependencies in.
           sed -i -E 's/^(CONFIG_[A-Za-z0-9_]+)=m$/# \1 is not set/' .config
-          scripts/config --enable MODULES --enable MODULE_UNLOAD --disable MODVERSIONS \
-            --enable I2C --enable GPIOLIB --enable FB --enable DEVTMPFS \
+          scripts/config --enable MODULES --enable MODULE_UNLOAD --enable MODVERSIONS \
+            --enable I2C --enable GPIOLIB --disable GPIO_PL061 --enable FB --enable DEVTMPFS \
             --enable BLK_DEV_INITRD --enable RD_GZIP --enable BINFMT_ELF \
             --enable PROC_FS --enable SYSFS --enable TMPFS --enable FUTEX \
             --enable SERIAL_AMBA_PL011 --enable SERIAL_AMBA_PL011_CONSOLE \
-            --enable SMP --enable PREEMPT --disable DEBUG_INFO \
+            --enable SMP --enable PREEMPT --enable AEABI --disable DEBUG_INFO \
             --enable DEBUG_OBJECTS --enable DEBUG_OBJECTS_WORK --enable DEBUG_OBJECTS_TIMERS
           make olddefconfig
           cp .config "$out/kernel.config"
-          for opt in MODULES MODULE_UNLOAD I2C GPIOLIB FB DEVTMPFS BLK_DEV_INITRD RD_GZIP BINFMT_ELF SERIAL_AMBA_PL011_CONSOLE; do
+          for opt in MODULES MODULE_UNLOAD MODVERSIONS ARCH_VIRT AEABI SMP PREEMPT I2C GPIOLIB FB DEVTMPFS BLK_DEV_INITRD RD_GZIP BINFMT_ELF SERIAL_AMBA_PL011_CONSOLE; do
             grep -qx "CONFIG_${opt}=y" .config || { echo "Missing CONFIG_$opt"; exit 1; }
           done
+          gpio_count=$(sed -n 's/^CONFIG_ARCH_NR_GPIO=//p' .config)
+          test -z "$gpio_count" || test "$gpio_count" -eq 0 || test "$gpio_count" -ge 416
           make HOSTCFLAGS="$HOSTCFLAGS" -j"$(nproc)" zImage modules > "$out/kernel-build.log" 2>&1 || { grep -nE "error:|Error:|undefined reference|multiple definition|No rule to make target" "$out/kernel-build.log" | tail -80 || true; tail -120 "$out/kernel-build.log"; exit 1; }
           test -s Module.symvers
+      - name: Validate guest kernel artifacts
+        run: |
+          set -euo pipefail
+          k="$RUNNER_TEMP/linux-4.9.117"
+          out="$RUNNER_TEMP/qemu-report"
+          test -s "$k/arch/arm/boot/zImage"
+          test -s "$k/Module.symvers"
+          test -x "$k/usr/gen_init_cpio"
+          cp "$k/.config" "$out/kernel.config"
+          sha256sum "$k/arch/arm/boot/zImage" "$k/Module.symvers" > "$out/kernel-artifacts.sha256"
+      - name: Save completed guest kernel before integration tests
+        if: steps.kernel-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/linux-4.9.117
+          key: ${{ steps.kernel-cache.outputs.cache-primary-key }}
       - name: Build P2 and virtual hardware against the same guest kernel
         run: |
           set -euo pipefail
@@ -73,7 +119,9 @@ jobs:
           export HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon"
           make -C "$k" HOSTCFLAGS="$HOSTCFLAGS" M="$p/src" modules 2>&1 | tee "$out/p2-build.log"
           make -C "$k" HOSTCFLAGS="$HOSTCFLAGS" M="$p/qemu" modules 2>&1 | tee "$out/virtual-build.log"
-          arm-linux-gnueabi-gcc -O2 -Wall -Wextra -static -pthread "$p/qemu/init.c" -o "$RUNNER_TEMP/qemu-init"
+          test -x "$RUNNER_TEMP/qemu-init"
+          arm-linux-gnueabi-readelf -h "$p/src/cd3313.ko" | tee "$out/p2.elf.txt"
+          arm-linux-gnueabi-readelf -h "$p/qemu/virtual_hw.ko" | tee "$out/virtual.elf.txt"
           cat > "$RUNNER_TEMP/initramfs.list" <<EOF
           dir /dev 0755 0 0
           nod /dev/console 0600 0 0 c 5 1
@@ -88,10 +136,10 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/qemu-report"
-          timeout 180 qemu-system-arm -M virt -cpu cortex-a15 -smp 2 -m 768 \
+          timeout 180 qemu-system-arm -M virt,gic-version=2 -cpu cortex-a15 -smp 2 -m 768 \
             -nographic -no-reboot -kernel "$RUNNER_TEMP/linux-4.9.117/arch/arm/boot/zImage" \
             -initrd "$RUNNER_TEMP/initramfs.cpio.gz" \
-            -append "console=ttyAMA0 rdinit=/init panic=1 loglevel=7" 2>&1 | tee "$out/serial.log"
+            -append "console=ttyAMA0 rdinit=/init panic=1 loglevel=7 earlycon=pl011,0x09000000" 2>&1 | tee "$out/serial.log"
           grep -q '^CD3313_QEMU_PASS' "$out/serial.log"
           if grep -E 'CD3313_QEMU_FAIL|Kernel panic|BUG:|WARNING: CPU:|Oops:|Unable to handle kernel' "$out/serial.log"; then exit 1; fi
       - name: Upload logs only (QEMU build is not for MT8163)
