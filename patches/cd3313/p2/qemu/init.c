@@ -11,6 +11,7 @@
 #include <pthread.h>
 #include <stdint.h>
 #include <stdatomic.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -138,8 +139,10 @@ static void *stress_producer(void *arg)
 	close(fd);
 	return NULL;
 }
-static void stress(int fd)
+static void stress(int fd, const char *suite)
 {
+	bool all = !strcmp(suite,"all");
+	if (all || !strcmp(suite,"traffic")) {
 	pthread_t threads[8];
 	unsigned int start=param("transfers");
 	for(int i=0;i<8;i++) CHECK(!pthread_create(&threads[i],NULL,stress_producer,NULL));
@@ -178,6 +181,8 @@ static void stress(int fd)
 	wait_param("gpio_values",1u<<12,0);
 	mute_expected(0);
 	puts("PASS: HFP bypass, ACC override, timed mute and mixing route");
+	}
+	if (all || !strcmp(suite,"power")) {
 
 	/* Full replay with the production 1500 ms unmute timer: 20 guest
 	 * cycles, in addition to 1000 accelerated power cycles in host tests. */
@@ -211,6 +216,7 @@ static void stress(int fd)
 	}
 	set_param("fail_result","-121");
 	puts("PASS: NACK, timeout, missing device, short transfer and direct wake recovery");
+	}
 }
 
 /* Exercise remove while open descriptors submit work and timers are pending. */
@@ -336,6 +342,13 @@ static void leak_end(void)
 int main(void)
 {
 	setvbuf(stdout,NULL,_IONBF,0);
+	const char *suite=getenv("CD3313_SUITE");
+	if (!suite) suite="all";
+	CHECK(!strcmp(suite,"all") || !strcmp(suite,"traffic") || !strcmp(suite,"power") || !strcmp(suite,"lifecycle"));
+#ifdef CD3313_DEBUG_TEST
+	CHECK(!strcmp(suite,"all"));
+#endif
+	printf("SUITE: %s\n",suite);
 	CHECK(!mount("proc","/proc","proc",0,NULL));
 	CHECK(!mount("sysfs","/sys","sysfs",0,NULL));
 	CHECK(!mount("devtmpfs","/dev","devtmpfs",0,NULL));
@@ -382,7 +395,7 @@ int main(void)
 	CHECK(!(param("gpio_values")&(1u<<9)));
 	CHECK(param("unsafe_unmute")==0);
 	puts("PASS: I2C NACK, safe mute, suspended write and replay");
-	stress(fd);
+	stress(fd,suite);
 	CHECK(syscall(SYS_delete_module,"cd3313",O_NONBLOCK)==-1);
 	unbind();
 	CHECK(write(fd,"60",2)==-1 && errno==ENODEV);
@@ -392,7 +405,7 @@ int main(void)
 	load("/cd3313.ko");
 	fd=open_mux();
 	close(fd);
-	lifecycle();
+	if (!strcmp(suite,"all") || !strcmp(suite,"lifecycle")) lifecycle();
 	CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
 	CHECK(!syscall(SYS_delete_module,"virtual_hw",O_NONBLOCK));
 	puts("PASS: open fd lifetime, unbind, unload and reload");
