@@ -102,7 +102,8 @@ static void transport_result(struct cd3313 *d, int ret, bool was_ready)
 static void apply(struct cd3313 *d, unsigned char byte)
 {
 	bool was_ready = d->regs.ready;
-	int ret = cd3313_set_reg(&d->regs, byte);
+	int ret = CD3313_HIFI ? cd3313_set_managed_reg(&d->regs, byte) :
+		cd3313_set_reg(&d->regs, byte);
 
 	transport_result(d, ret, was_ready);
 }

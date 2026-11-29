@@ -53,6 +53,43 @@ int main(void)
 		assert(v.registers[virtual_index(i)]==i);
 		matched(&r,&v);
 	}
+	/* Identical managed bytes skip I2C, but raw writes remain explicit. */
+	init(&r,&v);
+	boot(&r,&v);
+	for (i=0;i<256;i++) {
+		byte=(unsigned char)i;
+		assert(!cd3313_set_reg(&r,byte));
+		n=v.transfers;
+		assert(!cd3313_set_managed_reg(&r,byte));
+		assert(v.transfers==n);
+		matched(&r,&v);
+		assert(!cd3313_set_reg(&r,byte));
+		assert(v.transfers==n+1);
+		/* Invalid shadow: equal byte must still be transmitted. */
+		r.valid &= ~(1u<<virtual_index(byte));
+		assert(!cd3313_set_managed_reg(&r,byte));
+		assert(v.transfers==n+2);
+		matched(&r,&v);
+	}
+	init(&r,&v);
+	boot(&r,&v);
+	n=v.transfers;
+	virtual_fault(&v,1,1,-ETIMEDOUT);
+	assert(!cd3313_set_managed_reg(&r,r.applied[6]));
+	assert(v.transfers==n && v.fail_count==1);
+	assert(cd3313_set_managed_reg(&r,0x69)==-ETIMEDOUT);
+	assert(v.transfers==n+1 && v.muted && !r.ready);
+	assert(cd3313_set_managed_reg(&r,0x69)==-EIO);
+	assert(v.transfers==n+1);
+	assert(cd3313_release_mute(&r,true)==-EAGAIN);
+	boot(&r,&v);
+	assert(v.transfers==n+17);
+	assert(!cd3313_suspend_regs(&r));
+	n=v.transfers;
+	assert(!cd3313_set_managed_reg(&r,0x6a) && v.transfers==n);
+	boot(&r,&v);
+	assert(v.transfers==n+16);
+	puts("PASS: 256 managed dedup cases, forced raw writes, invalid shadow and replay");
 	/* Exhaustive ramp convergence, including noncanonical nibble 0xf. */
 	for (i=0;i<2;i++) {
 		unsigned int index = i ? 7 : 6;

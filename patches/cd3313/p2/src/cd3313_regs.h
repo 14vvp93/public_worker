@@ -110,6 +110,21 @@ static inline int cd3313_set_reg(struct cd3313_regs *r, unsigned char v)
 	return ret;
 }
 
+/* Managed commands only: raw writes and replay must always reach I2C.
+ * Applied is a software shadow, valid only within the known power epoch.
+ */
+static inline int cd3313_set_managed_reg(struct cd3313_regs *r, unsigned char v)
+{
+	unsigned int i = cd3313_reg_index(v);
+
+	if (!r->suspended && r->ready && (r->valid & (1u << i)) &&
+	    r->applied[i] == v) {
+		r->desired[i] = v;
+		return 0;
+	}
+	return cd3313_set_reg(r, v);
+}
+
 /* Call before the hardware is powered down. Do not modify desired volume. */
 static inline int cd3313_suspend_regs(struct cd3313_regs *r)
 {

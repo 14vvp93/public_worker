@@ -3,7 +3,7 @@ name: CD3313 P2 host tests
 on:
   workflow_dispatch:
   push:
-    branches: ['cd3313/kernel-handler-audit']
+    branches: ['cd3313/kernel-handler-audit', 'cd3313/p3-managed-write-dedup']
     paths:
       - 'patches/cd3313/p2/**'
       - '.github/workflows/test-cd3313-p2.yml'

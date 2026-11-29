@@ -216,6 +216,20 @@ static void hifi(int fd)
 	wait_reg(0,36);
 	wait_reg(5,0x5d);
 	mute_expected(0);
+	/* Same gain requests must not touch the bus in P3. A changed
+	 * gain queued last acts as the observable FIFO barrier. */
+	before=param("transfers");
+	for (unsigned int i=0;i<32;i++)
+		command(fd,3,3,1,3,0);
+	command(fd,3,3,1,0,0);
+	wait_reg(5,0x55);
+	CHECK(param("transfers")==before+1);
+	command(fd,3,3,1,3,0);
+	wait_reg(5,0x5d);
+	before=param("transfers");
+	CHECK(write(fd,"5d",2)==2 && write(fd,"5d",2)==2);
+	CHECK(param("transfers")==before+2);
+	puts("PASS: P3 managed write dedup and identical raw transfers");
 	/* The ordered loudness write also proves inactive gain did not
 	 * overwrite the currently active input gain. */
 	command(fd,3,3,2,0,0);

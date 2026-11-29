@@ -3,7 +3,7 @@ name: CD3313 P2 ARM QEMU integration
 on:
   workflow_dispatch:
   push:
-    branches: ['cd3313/kernel-handler-audit']
+    branches: ['cd3313/kernel-handler-audit', 'cd3313/p3-managed-write-dedup']
     paths:
       - 'patches/cd3313/p2/qemu/**'
       - 'patches/cd3313/p2/src/**'
@@ -140,7 +140,7 @@ jobs:
                 traffic) grep -q '^PASS: 100000 accepted ioctls' "$out/serial-$suite.log"; grep -q '^PASS: HFP bypass' "$out/serial-$suite.log" ;;
                 power) grep -q '^PASS: 20 complete guest suspend/resume' "$out/serial-$suite.log"; grep -q '^PASS: NACK, timeout' "$out/serial-$suite.log"; grep -q '^PASS: automatic recovery' "$out/serial-$suite.log" ;;
                 lifecycle) grep -q '^PASS: 20 unbind/unload/reload races' "$out/serial-$suite.log" ;;
-                hifi) grep -q '^PASS: P3 Hi-Fi gain isolation' "$out/serial-$suite.log"; grep -q '^PASS: P3 Hi-Fi suspend replay' "$out/serial-$suite.log"; grep -q '^PASS: automatic recovery' "$out/serial-$suite.log" ;;
+                hifi) grep -q '^PASS: P3 Hi-Fi gain isolation' "$out/serial-$suite.log"; grep -q '^PASS: P3 managed write dedup' "$out/serial-$suite.log"; grep -q '^PASS: P3 Hi-Fi suspend replay' "$out/serial-$suite.log"; grep -q '^PASS: automatic recovery' "$out/serial-$suite.log" ;;
               esac
             ) &
             pids+=("$!")
