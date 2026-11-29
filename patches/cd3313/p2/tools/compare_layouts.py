@@ -90,7 +90,8 @@ def layout(die, depth=0):
         members.append(row)
     return {"size": attr(die, "DW_AT_byte_size"), "members": members}
 
-def extract(path):
+def extract(path, types=None):
+    types = TYPES if types is None else types
     variants = defaultdict(dict)
     with open(path, "rb") as stream:
         elf = ELFFile(stream)
@@ -102,7 +103,7 @@ def extract(path):
                 if die.tag not in ("DW_TAG_structure_type", "DW_TAG_union_type", "DW_TAG_typedef"):
                     continue
                 name = attr(die, "DW_AT_name")
-                if name not in TYPES:
+                if name not in types:
                     continue
                 target = die
                 if die.tag == "DW_TAG_typedef":
@@ -116,20 +117,21 @@ def extract(path):
                 variants[name][key] = value
     return {n: list(v.values()) for n,v in variants.items()}
 
-original, candidate, report = map(pathlib.Path, sys.argv[1:])
-a, b = extract(original), extract(candidate)
-report.mkdir(parents=True, exist_ok=True)
-(report/"original.layouts.json").write_text(json.dumps(a, indent=2, sort_keys=True)+"\n")
-(report/"candidate.layouts.json").write_text(json.dumps(b, indent=2, sort_keys=True)+"\n")
-with (report/"layout-comparison.tsv").open("w") as f:
-    f.write("type\toriginal_sizes\tcandidate_sizes\tstatus\n")
-    for name in sorted(TYPES):
-        x,y = a.get(name,[]), b.get(name,[])
-        status = ("MISSING_EVIDENCE" if not x or not y else
-                  "AMBIGUOUS" if len(x)!=1 or len(y)!=1 else
-                  "LAYOUT_MATCH" if x==y else "DIFFERENT")
-        xs = ",".join(str(v["size"]) for v in x) or "-"
-        ys = ",".join(str(v["size"]) for v in y) or "-"
-        f.write(f"{name}\t{xs}\t{ys}\t{status}\n")
-print((report/"layout-comparison.tsv").read_text())
-print("Comparison only: missing/ambiguous types require independent evidence; no loadable module generated.")
+if __name__ == "__main__":
+    original, candidate, report = map(pathlib.Path, sys.argv[1:])
+    a, b = extract(original), extract(candidate)
+    report.mkdir(parents=True, exist_ok=True)
+    (report/"original.layouts.json").write_text(json.dumps(a, indent=2, sort_keys=True)+"\n")
+    (report/"candidate.layouts.json").write_text(json.dumps(b, indent=2, sort_keys=True)+"\n")
+    with (report/"layout-comparison.tsv").open("w") as f:
+        f.write("type\toriginal_sizes\tcandidate_sizes\tstatus\n")
+        for name in sorted(TYPES):
+            x,y = a.get(name,[]), b.get(name,[])
+            status = ("MISSING_EVIDENCE" if not x or not y else
+                      "AMBIGUOUS" if len(x)!=1 or len(y)!=1 else
+                      "LAYOUT_MATCH" if x==y else "DIFFERENT")
+            xs = ",".join(str(v["size"]) for v in x) or "-"
+            ys = ",".join(str(v["size"]) for v in y) or "-"
+            f.write(f"{name}\t{xs}\t{ys}\t{status}\n")
+    print((report/"layout-comparison.tsv").read_text())
+    print("Comparison only: missing/ambiguous types require independent evidence; no loadable module generated.")
