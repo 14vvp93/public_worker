@@ -1,3 +1,50 @@
+diff --git a/include/linux/backing-dev-defs.h b/include/linux/backing-dev-defs.h
+index 32728ff8..2abfb0ad 100644
+--- a/include/linux/backing-dev-defs.h
++++ b/include/linux/backing-dev-defs.h
+@@ -10,6 +10,7 @@
+ #include <linux/flex_proportions.h>
+ #include <linux/timer.h>
+ #include <linux/workqueue.h>
++#include <linux/kref.h>
+ 
+ struct page;
+ struct device;
+@@ -141,6 +142,7 @@ struct backing_dev_info {
+ 	void *congested_data;	/* Pointer to aux data for congested func */
+ 
+ 	char *name;
++	struct kref refcnt;
+ 
+ 	unsigned int min_ratio;
+ 	unsigned int max_ratio, max_prop_frac;
+diff --git a/include/linux/blk_types.h b/include/linux/blk_types.h
+index fec39031..69db7e30 100644
+--- a/include/linux/blk_types.h
++++ b/include/linux/blk_types.h
+@@ -23,6 +23,9 @@ struct bio_crypt_ctx {
+ 	unsigned int	bc_flags;
+ 	unsigned int	bc_key_size;
+ 	unsigned long   bc_fs_type;
++	struct super_block *bc_sb;
++	unsigned long bc_ino;
++	unsigned long bc_iv;
+ 	struct key	*bc_keyring_key;
+ #ifdef CONFIG_HIE_DUMMY_CRYPT
+ 	u32			dummy_crypt_key;
+diff --git a/include/linux/blkdev.h b/include/linux/blkdev.h
+index 657689db..54136827 100644
+--- a/include/linux/blkdev.h
++++ b/include/linux/blkdev.h
+@@ -345,7 +345,7 @@ struct request_queue {
+ 	 */
+ 	struct delayed_work	delay_work;
+ 
+-	struct backing_dev_info	backing_dev_info;
++	struct backing_dev_info *backing_dev_info;
+ 
+ 	/*
+ 	 * The queue owner gets to use this for whatever they like.
 diff --git a/include/linux/dcache.h b/include/linux/dcache.h
 index 57436d8f..014d7f9a 100644
 --- a/include/linux/dcache.h
@@ -23,6 +70,29 @@ index b2b7083c..5d180e0e 100644
  	struct list_head	bd_list;
  	/*
  	 * Private data.  You must have bd_claim'ed the block_device
+diff --git a/include/linux/pipe_fs_i.h b/include/linux/pipe_fs_i.h
+index acfb484c..f97c44d8 100644
+--- a/include/linux/pipe_fs_i.h
++++ b/include/linux/pipe_fs_i.h
+@@ -107,7 +107,7 @@ struct pipe_buf_operations {
+ 	/*
+ 	 * Get a reference to the pipe buffer.
+ 	 */
+-	bool (*get)(struct pipe_inode_info *, struct pipe_buffer *);
++	void (*get)(struct pipe_inode_info *, struct pipe_buffer *);
+ };
+ 
+ /**
+@@ -120,7 +120,8 @@ struct pipe_buf_operations {
+ static inline __must_check bool pipe_buf_get(struct pipe_inode_info *pipe,
+ 				struct pipe_buffer *buf)
+ {
+-	return buf->ops->get(pipe, buf);
++	buf->ops->get(pipe, buf);
++	return true;
+ }
+ 
+ /**
 diff --git a/include/linux/sched.h b/include/linux/sched.h
 index dc1999cb..5e6e8722 100644
 --- a/include/linux/sched.h
@@ -72,3 +142,25 @@ index 42868a9b..02c99dd9 100644
 +	head->next = NULL;
  }
  #endif /* _LINUX_TIMERQUEUE_H */
+diff --git a/include/linux/vmpressure.h b/include/linux/vmpressure.h
+index 167c221e..944a302a 100644
+--- a/include/linux/vmpressure.h
++++ b/include/linux/vmpressure.h
+@@ -15,7 +15,6 @@ struct vmpressure {
+ 
+ 	unsigned long tree_scanned;
+ 	unsigned long tree_reclaimed;
+-	unsigned long stall;
+ 	/* The lock is used to keep the scanned/reclaimed above in sync. */
+ 	struct spinlock sr_lock;
+ 
+@@ -25,9 +24,6 @@ struct vmpressure {
+ 	struct mutex events_lock;
+ 
+ 	struct work_struct work;
+-
+-	atomic_long_t users;
+-	rwlock_t users_lock;
+ };
+ 
+ struct mem_cgroup;

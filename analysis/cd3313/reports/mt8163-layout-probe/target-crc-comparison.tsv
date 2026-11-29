@@ -17,8 +17,8 @@ destroy_workqueue	0x8c03d20c	0x8c03d20c	CRC_MATCH
 devm_gpio_request_one	0xf79eba1e	0xf79eba1e	CRC_MATCH
 fb_register_client	0x80d68d3e	0x80d68d3e	CRC_MATCH
 fb_unregister_client	0xb12cbacb	0xb12cbacb	CRC_MATCH
-filp_close	0x52f63133	0xaaf5d47f	CRC_DIFFERENT
-filp_open	0x87634514	0xe4ff215a	CRC_DIFFERENT
+filp_close	0x52f63133	0x52f63133	CRC_MATCH
+filp_open	0x87634514	0x87634514	CRC_MATCH
 gpio_to_desc	0xb3706787	0xb3706787	CRC_MATCH
 gpiod_set_raw_value_cansleep	0x76ef3a45	0x76ef3a45	CRC_MATCH
 i2c_del_driver	0xd6a2eeee	0xd6a2eeee	CRC_MATCH
@@ -27,8 +27,8 @@ i2c_register_driver	0xae45ba0d	0xae45ba0d	CRC_MATCH
 init_timer_key	0x5ee52022	0x5ee52022	CRC_MATCH
 jiffies	0x526c3a6c	0x526c3a6c	CRC_MATCH
 kfree	0x037a0cba	0x037a0cba	CRC_MATCH
-kmalloc_caches	0x16bafe6a	0xc681d5a6	CRC_DIFFERENT
-kmem_cache_alloc_trace	0xe4aff1aa	0xcdb0ba13	CRC_DIFFERENT
+kmalloc_caches	0x16bafe6a	0x16bafe6a	CRC_MATCH
+kmem_cache_alloc_trace	0xe4aff1aa	0xe4aff1aa	CRC_MATCH
 kstrtouint	0xa46f2f1b	0xa46f2f1b	CRC_MATCH
 memchr	0xdd27fa87	0xdd27fa87	CRC_MATCH
 memcpy	0x9d669763	0x9d669763	CRC_MATCH
@@ -39,7 +39,7 @@ module_layout	0xd3d773b7	0xd3d773b7	CRC_MATCH
 msleep	0xf9a482f9	0xf9a482f9	CRC_MATCH
 mutex_lock	0xeaf1bdab	0xeaf1bdab	CRC_MATCH
 mutex_unlock	0x762664b3	0x762664b3	CRC_MATCH
-no_llseek	0xfba17e96	0xf26dec7c	CRC_DIFFERENT
+no_llseek	0xfba17e96	0xfba17e96	CRC_MATCH
 queue_work_on	0xb2d48a2e	0xb2d48a2e	CRC_MATCH
 scnprintf	0xf9e73082	0xf9e73082	CRC_MATCH
 simple_read_from_buffer	0x528c709d	0x528c709d	CRC_MATCH

@@ -1,10 +1,10 @@
 {
   "candidate": "mt8163-layout-probe",
-  "run_id": 46267882700,
-  "run_number": 1,
+  "run_id": 46268672519,
+  "run_number": 2,
   "attempt": 1,
-  "commit": "f813c73fc8937a61cc4196aa1acd16ec68bc8644",
-  "url": "https://github.com/14vvp93/public_worker/actions/runs/46267882700",
+  "commit": "9e1da14d34f14e1e8f1c5fb9f3c16c5d3b6edee6",
+  "url": "https://github.com/14vvp93/public_worker/actions/runs/46268672519",
   "compile_result": "success",
   "artifact_downloaded": true,
   "files": [
@@ -14,10 +14,6 @@
     "compiler.txt",
     "kernelrelease.txt",
     "config.diff",
-    "effective-config-differences.tsv",
-    "dependency-coverage.tsv",
-    "ranked-dependencies.tsv",
-    "recursive-layout-differences.json",
     "original.layouts.json",
     "candidate.layouts.json",
     "object.imports.txt",
@@ -33,7 +29,7 @@
   "oversized_files": [],
   "compile_jobs": [
     {
-      "id": 141361867210,
+      "id": 141364375014,
       "conclusion": "success",
       "steps": [
         {

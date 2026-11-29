@@ -1,8 +1,7 @@
 {
   "actual_imports_including_module_layout": 45,
   "crc_counts": {
-    "CRC_MATCH": 40,
-    "CRC_DIFFERENT": 5
+    "CRC_MATCH": 45
   },
   "delayed_work_layout": "MATCH",
   "release_ready": false,

@@ -58,8 +58,8 @@ badblocks	-	-	MISSING_EVIDENCE
 bdi_writeback	-	-	MISSING_EVIDENCE
 bdi_writeback_congested	-	-	MISSING_EVIDENCE
 bin_attribute	28	28	MATCH
-bio	-	104	MISSING_EVIDENCE
-bio_crypt_ctx	-	16	MISSING_EVIDENCE
+bio	-	120	MISSING_EVIDENCE
+bio_crypt_ctx	-	28	MISSING_EVIDENCE
 bio_end_io_t	-	-	MISSING_EVIDENCE
 bio_list	-	-	MISSING_EVIDENCE
 bio_set	-	-	MISSING_EVIDENCE
