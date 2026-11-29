@@ -1,0 +1,12 @@
+symbol	address	type
+mtk_i2c_calculate_speed	c081d500	t
+mtk_i2c_clock_disable	c081d964	t
+mtk_i2c_clock_enable	c081d9b8	t
+mtk_i2c_driver_init	c0f41afc	t
+mtk_i2c_functionality	c081d79c	t
+mtk_i2c_init_hw	c081d7d0	t
+mtk_i2c_irq	c081e7a4	t
+mtk_i2c_probe	c081e854	t
+mtk_i2c_remove	c081d7bc	t
+mtk_i2c_suspend	c081d7a8	t
+mtk_i2c_transfer	c081da90	t
