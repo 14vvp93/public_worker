@@ -28,7 +28,7 @@ jobs:
           tar -xJf "$RUNNER_TEMP/linux.tar.xz" -C "$RUNNER_TEMP"
           k="$RUNNER_TEMP/linux-4.9.117"
           make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- multi_v7_defconfig
-          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- -j2 modules_prepare
+          make -C "$k" ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- HOSTCFLAGS="-Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fcommon" -j2 modules_prepare
       - name: Compile object only (NOT a compatible module)
         run: |
           set -euo pipefail
