@@ -3,7 +3,7 @@ name: CD3313 P2 MT8163 diagnostic module link
 on:
   workflow_dispatch:
   push:
-    branches: ['cd3313/kernel-handler-audit', 'cd3313/p3-jni-usercopy']
+    branches: ['cd3313/kernel-handler-audit', 'cd3313/p3-jni-usercopy', 'cd3313/p3-datasheet-neutral']
     paths:
       - '.github/workflows/link-cd3313-mt8163-diagnostic.yml'
       - 'patches/cd3313/p2/src/**'
@@ -314,7 +314,7 @@ jobs:
   publish-status:
     name: Publish diagnostic ABI result
     needs: compile
-    if: ${{ always() && github.ref == 'refs/heads/cd3313/p3-jni-usercopy' }}
+    if: ${{ always() && (github.ref == 'refs/heads/cd3313/p3-jni-usercopy' || github.ref == 'refs/heads/cd3313/p3-datasheet-neutral') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
