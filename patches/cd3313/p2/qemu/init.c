@@ -205,6 +205,75 @@ static void auto_recovery(int fd)
 	puts("PASS: automatic recovery, bounded exhaustion, explicit wake and suspend cancellation");
 }
 
+/* A changed EQ register is an observable FIFO barrier; never accept a
+ * GPIO/register value left over from a preceding command as a new result. */
+static void matrix_barrier(int fd)
+{
+	unsigned int target = reg_value(6)==0x67 ? 1 : 8;
+	command(fd,0x55,2,0,target,0);
+	wait_reg(6,target==1 ? 0x64 : 0x67);
+	/* set_tone sleeps once after its final write; state is already visible. */
+}
+
+static void expect_audio(int fd, unsigned int atten, int muted)
+{
+	matrix_barrier(fd);
+	CHECK(reg_value(0)==atten);
+	CHECK(!!(param("gpio_values")&(1u<<9))==!!muted);
+	CHECK(param("unsafe_unmute")==0);
+}
+
+/* Test all channel reason bits, not only the common reason 3.
+ * Stock disassembly clears reason 16 on RADIO and ARM; on AUX it is
+ * a normal mute bit. Other bits must remain independent. */
+static void mute_matrix(int fd)
+{
+	const unsigned int sources[]={1,0,2};
+	for(unsigned int i=0;i<3;i++) {
+		unsigned int ch=sources[i];
+		command(fd,1,1,ch,0,0);
+		command(fd,0x10,1,24,0,0);
+		expect_audio(fd,22,0);
+		for(unsigned int bit=0;bit<32;bit++) {
+			command(fd,4,3,ch,1,bit);
+			int special=bit==16 && ch<=1;
+			expect_audio(fd,special ? 22 : 63,!special);
+			command(fd,4,3,ch,0,bit);
+			expect_audio(fd,22,0);
+			if(ch==1 && bit==16) {
+				command(fd,4,3,ch,1,bit);
+				expect_audio(fd,22,0);
+			}
+		}
+	}
+	command(fd,1,1,1,0,0);
+	/* Two independent reasons and an inactive-source mute. */
+	command(fd,4,3,2,1,3);
+	command(fd,4,3,1,1,3);
+	command(fd,4,3,1,1,7);
+	command(fd,4,3,1,0,3);
+	expect_audio(fd,63,1);
+	command(fd,4,3,1,0,7);
+	expect_audio(fd,22,0);
+	command(fd,1,1,2,0,0);
+	expect_audio(fd,63,1);
+	command(fd,4,3,2,0,3);
+	expect_audio(fd,22,0);
+	command(fd,1,1,1,0,0);
+	/* Volume zero and genuine master mute must remain effective. */
+	command(fd,0x10,1,0,0,0);
+	expect_audio(fd,63,1);
+	command(fd,0x10,1,24,0,0);
+	expect_audio(fd,22,0);
+	command(fd,0x11,2,1,5,0);
+	expect_audio(fd,22,1);
+	command(fd,0x11,2,0,5,0);
+	expect_audio(fd,22,0);
+	command(fd,0x55,2,0,8,0);
+	wait_reg(6,0x67);
+	puts("PASS: RC2 96 channel mute bits, independent masks, source switching, zero volume and master mute");
+}
+
 static void hifi(int fd)
 {
 	uint32_t speakers[4]={14,15,13,0};
@@ -671,6 +740,7 @@ int main(void)
 	if (!strcmp(suite,"hifi")) {
 		hifi(fd);
 		hifi_jni(fd);
+		mute_matrix(fd);
 		close(fd);
 		CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
 		CHECK(!syscall(SYS_delete_module,"virtual_hw",O_NONBLOCK));
