@@ -492,8 +492,18 @@ static long cmd_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 		return CD3313_IOCTL_OK;
 	if (n > CD3313_MAX_WORDS)
 		return -EINVAL;
-	if (n && copy_from_user(args, ptr, n * sizeof(u32)))
+	/* JNI SendCmdAudioMux encodes Java array length + 1. For the
+	 * two verified requests, the last encoded word is not payload.
+	 * Preserve the wire count for validation and zero the unused word.
+	 */
+	if (CD3313_HIFI &&
+	    (cmd == 0x40055500U || cmd == 0x40045600U)) {
+		args[n - 1] = 0;
+		if (copy_from_user(args, ptr, (n - 1) * sizeof(u32)))
+			return -EFAULT;
+	} else if (n && copy_from_user(args, ptr, n * sizeof(u32))) {
 		return -EFAULT;
+	}
 	ret = cd3313_queue_submit(&d->queue, cmd, args, n);
 	if (ret == CD3313_IOCTL_OK &&
 	    (((cmd >> 8) & 255) == 0x55 || ((cmd >> 8) & 255) == 0x5c))
