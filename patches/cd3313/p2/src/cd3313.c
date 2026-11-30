@@ -374,10 +374,13 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 		break;
 	case 0x04:
 		ch = a[0] == U32_MAX ? 6 : a[0];
+		/* Stock event_callback 0x16b0/0x1aac/0x1914:
+		 * ARM reason 16 signals HFP state, never a channel mute bit.
+		 * RADIO reason 16 also always clears its channel bit. */
 		if (ch == 1 && a[2] == 16)
 			d->hfp = !a[1];
 		cd3313_mute_reason(&d->channel_mute[ch], a[2],
-				  a[1] && !(ch == 0 && a[2] == 16));
+				  a[1] && !(ch <= 1 && a[2] == 16));
 		if (ch == d->active_source || (ch == 1 && a[2] == 16)) {
 			ch = d->active_source;
 			cd3313_mute_reason(&d->reasons, MUTE_CHANNEL,
