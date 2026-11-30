@@ -3,11 +3,11 @@
 [ "$(uname -r)" = "4.9.117+" ] || abort "Unsupported kernel release"
 [ "$(uname -m)" = "armv7l" ] || abort "Unsupported kernel architecture"
 [ "$(getprop ro.build.version.sdk)" = 28 ] || abort "Android 9 required"
-stock=/system/vendor/lib/cd3313.ko
-payload="$MODPATH/system/vendor/lib/cd3313.ko"
+stock=/system/vendor/lib/modules/cd3313.ko
+payload="$MODPATH/system/vendor/lib/modules/cd3313.ko"
 [ -f "$stock" ] || abort "Stock driver path not found"
-[ -f /vendor/lib/cd3313.ko ] || abort "Vendor driver path not found"
-[ "$(readlink -f "$stock")" = "$(readlink -f /vendor/lib/cd3313.ko)" ] || abort "Vendor path mismatch"
+[ -f /vendor/lib/modules/cd3313.ko ] || abort "Vendor driver path not found"
+[ "$(readlink -f "$stock")" = "$(readlink -f /vendor/lib/modules/cd3313.ko)" ] || abort "Vendor path mismatch"
 stock_hash=$(sha256sum "$stock") || abort "Cannot hash stock driver"
 [ "${stock_hash%% *}" = "b9ef172de1532867208fc620d4fe8d24612aa2ee4ad2d62ab2daaf6622387afb" ] || abort "Stock driver differs from verified older reference"
 [ "$(getprop ro.config.max_vol_steps)" = 40 ] || abort "Expected explicit 40-step volume configuration"
