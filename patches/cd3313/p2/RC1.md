@@ -36,6 +36,14 @@ RC1 is a source freeze, not a claim of readiness or acoustic quality. No new sou
 
 ## 5. Magisk build
 
-Use `tools/build-magisk.sh` only with an independently verified, fully built vendor kernel tree and its matching cross compiler. It compiles the frozen P3 profile and runs ELF preflight before packaging. The current installer supports only the older stock hash and the confirmed-at-installation 40-step configuration. See `magisk/README.md`. No automatic backup, module reload or boot scripts. No matching complete build found in Dropbox filename searches for kernel, Module.symvers, vmlinux; this does not exclude archives under unrelated names.
+Use `tools/build-magisk.sh` only with an independently verified, fully built vendor kernel tree and its matching cross compiler. It compiles the frozen P3 profile and runs ELF preflight before packaging. The current installer supports only the older stock hash and an absent or explicitly 40-valued volume property. See `magisk/README.md`. No automatic backup, module reload or boot scripts. No matching complete build found in Dropbox filename searches for kernel, Module.symvers, vmlinux; this does not exclude archives under unrelated names.
 
-Owner confirmed the live target module path is `/system/vendor/lib/modules/cd3313.ko`. Magisk payload uses `system/vendor/lib/modules/cd3313.ko`. The repository reference file remains at `rom/system/vendor/lib/cd3313.ko`; this is not a deployment path. Current on-device hash, alias, loader timing and GPIO are not verified.
+Owner confirmed the live target module path is `/system/vendor/lib/modules/cd3313.ko`. Magisk payload uses `system/vendor/lib/modules/cd3313.ko`. The repository reference file remains at `rom/system/vendor/lib/cd3313.ko`; this is not a deployment path. On-device hash and GPIO398 label now confirmed; alias, loader timing and electrical polarity remain unverified.
+
+## Owner runtime evidence (2026-11-30)
+
+- `/system/vendor/lib/modules/cd3313.ko`: SHA256 `b9ef172de1532867208fc620d4fe8d24612aa2ee4ad2d62ab2daaf6622387afb`, exact older reference match. This is file evidence, not a hash of loaded memory.
+- `ro.config.max_vol_steps` absent (queried twice). Accept absent or 40 at install; reject any other explicit value. Confirm actual UI range separately. No driver changes.
+- `persist.vendor.audiohal.besloudness_state=1`. Stored preference, not proof of active effect. No automatic changes to HAL properties.
+- `gpio-398 ( |dabradiosw ) out hi`; GPIO474 not present in filtered output. Retain P3 GPIO398. Static high does not prove electrical polarity for all source modes.
+- Still needed: running kernel release/architecture, actual loader timing, exact matching vendor build evidence, recovery access.
