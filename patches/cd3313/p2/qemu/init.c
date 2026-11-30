@@ -1,6 +1,7 @@
 /* QEMU initramfs integration test; runs as PID 1 on disposable guest. */
 #define _GNU_SOURCE
 #include <sys/mount.h>
+#include <sys/mman.h>
 #include <sys/reboot.h>
 #include <sys/syscall.h>
 #include <sys/ioctl.h>
@@ -334,14 +335,24 @@ static void hifi(int fd)
 	auto_recovery(fd);
 }
 
-/* Replay the observed JNI request format, with explicit allocated padding.
- * This tests wire compatibility, not the live Android call order or safety
- * of reading past a Java array. Only the two observed Java payloads are used.
+/* Place the exact JNI payloads at readable page boundaries.
+ * The extra encoded word must never be read from the guard page.
  */
 static void hifi_jni(int fd)
 {
-	uint32_t bass[5]={1,8,0,10,0};
-	uint32_t loud[4]={0,0,0x7fffffff,0};
+	long page=sysconf(_SC_PAGESIZE);
+	CHECK(page>0);
+	size_t len=(size_t)page*4;
+	char *mem=mmap(NULL,len,PROT_READ|PROT_WRITE,
+		       MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+	CHECK(mem!=MAP_FAILED);
+	CHECK(!mprotect(mem+page,(size_t)page,PROT_NONE));
+	CHECK(!mprotect(mem+3*page,(size_t)page,PROT_NONE));
+	uint32_t *bass=(uint32_t *)(mem+page)-4;
+	uint32_t *loud=(uint32_t *)(mem+3*page)-3;
+	const uint32_t b[]={1,8,0,10}, l[]={0,0,0x7fffffff};
+	memcpy(bass,b,sizeof(b));
+	memcpy(loud,l,sizeof(l));
 
 	/* Previous suite may have left the loudness request latched. */
 	send_cmd(fd,0x56,4,loud);
@@ -380,7 +391,8 @@ static void hifi_jni(int fd)
 	wait_reg(5,0x5d);
 	wait_reg(6,0x67);
 	CHECK(param("unsafe_unmute")==0);
-	puts("PASS: P3 JNI padded Bass/Loudness, neutral tone and OFF across route/replay");
+	CHECK(!munmap(mem,len));
+	puts("PASS: P3 JNI padded Bass/Loudness, guard pages, neutral tone and OFF across route/replay");
 }
 
 static void *stress_producer(void *arg)
