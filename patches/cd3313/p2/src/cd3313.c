@@ -665,6 +665,10 @@ static int probe(struct i2c_client *client, const struct i2c_device_id *id)
 		for (i = 0; i < 7; i++)
 			d->gain[i] = 3;
 		d->regs.desired[5] = 0x5f;
+		/* Both 0x7 and 0xf encode 0 dB (datasheet 4.3.7).
+		 * Start with the same canonical bytes as managed tone commands. */
+		d->regs.desired[6] = cd3313_tone_byte(false, 7);
+		d->regs.desired[7] = cd3313_tone_byte(true, 7);
 	}
 	ret = devm_gpio_request_one(&client->dev, GPIO_MUTE, GPIOF_OUT_INIT_HIGH, "mute");
 	if (ret)
