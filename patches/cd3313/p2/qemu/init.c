@@ -334,6 +334,53 @@ static void hifi(int fd)
 	auto_recovery(fd);
 }
 
+/* Replay the observed JNI request format, with explicit allocated padding.
+ * This tests wire compatibility, not the live Android call order or safety
+ * of reading past a Java array. Only the two observed Java payloads are used.
+ */
+static void hifi_jni(int fd)
+{
+	uint32_t bass[5]={1,8,0,10,0};
+	uint32_t loud[4]={0,0,0x7fffffff,0};
+
+	command(fd,1,1,1,0,0);
+	command(fd,3,3,1,3,0);
+	command(fd,0x10,1,10,0,0);
+	wait_reg(0,36);
+	wait_reg(5,0x5d);
+	mute_expected(0);
+
+	/* Java Bass payload is 4 words; Loudness is 3. JNI encodes +1. */
+	send_cmd(fd,0x55,5,bass);
+	wait_reg(6,0x67);
+	loud[0]=1;
+	loud[1]=1;
+	send_cmd(fd,0x56,4,loud);
+	wait_reg(5,0x59);
+	CHECK(reg_value(6)==0x67);
+	loud[0]=0;
+	loud[1]=0;
+	send_cmd(fd,0x56,4,loud);
+	wait_reg(5,0x5d);
+	CHECK(reg_value(6)==0x67);
+	command(fd,1,1,2,0,0);
+	wait_reg(5,0x54);
+	mute_expected(0);
+	command(fd,1,1,1,0,0);
+	wait_reg(5,0x5d);
+	mute_expected(0);
+	command(fd,0xf1,1,0,0,0);
+	mute_expected(1);
+	wait_reg(0,63);
+	command(fd,0xf1,1,1,0,0);
+	mute_expected(0);
+	wait_reg(0,36);
+	wait_reg(5,0x5d);
+	wait_reg(6,0x67);
+	CHECK(param("unsafe_unmute")==0);
+	puts("PASS: P3 JNI padded Bass/Loudness, neutral tone and OFF across route/replay");
+}
+
 static void *stress_producer(void *arg)
 {
 	(void)arg;
@@ -573,6 +620,7 @@ int main(void)
 	CHECK(!memcmp(id,"cd3313\0",8));
 	if (!strcmp(suite,"hifi")) {
 		hifi(fd);
+		hifi_jni(fd);
 		close(fd);
 		CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
 		CHECK(!syscall(SYS_delete_module,"virtual_hw",O_NONBLOCK));
