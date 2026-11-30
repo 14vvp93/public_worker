@@ -20,13 +20,13 @@ exports="$repo/analysis/cd3313/kernel/loader-exports.tsv"
 }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/src" "$tmp/pkg/system/vendor/lib"
+mkdir -p "$tmp/src" "$tmp/pkg/system/vendor/lib/modules"
 cp "$p/src/"*.c "$p/src/"*.h "$p/src/Makefile" "$tmp/src/"
 make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" M="$tmp/src" KCFLAGS=-DCD3313_HIFI=1 KBUILD_MODPOST_FAIL_ON_WARNINGS=1 modules
 ko="$tmp/src/cd3313.ko"
 test -s "$ko"
 python3 "$p/tools/check_linked_module.py" "$ref" "$ko" "$exports" --report "$tmp/elf-preflight.json"
-cp "$ko" "$tmp/pkg/system/vendor/lib/cd3313.ko"
+cp "$ko" "$tmp/pkg/system/vendor/lib/modules/cd3313.ko"
 cp "$p/magisk/module.prop" "$p/magisk/customize.sh" "$tmp/pkg/"
 sha256sum "$ko" | awk '{print $1}' > "$tmp/pkg/payload.sha256"
 sh -n "$tmp/pkg/customize.sh"
