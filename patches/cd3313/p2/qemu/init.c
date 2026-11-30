@@ -253,6 +253,37 @@ static void hifi(int fd)
 	wait_reg(0,36);
 	CHECK(param("transfers")==before+40);
 	puts("PASS: P3 adaptive volume fade and single-code precision");
+	/* RC1 real head unit: ARM reason 16 was incorrectly latched
+	 * after HFP exit. Use exact padded Android wire command (4 words).
+	 * Queue barrier: changed tone must be applied after mute event. */
+	uint32_t hfp[4]={1,1,16,0};
+	command(fd,0x10,1,24,0,0);
+	wait_reg(0,22);
+	send_cmd(fd,4,4,hfp);
+	command(fd,0x55,2,0,15,0);
+	wait_reg(6,0x6b);
+	CHECK(reg_value(0)==22);
+	CHECK(!(param("gpio_values")&(1u<<9)));
+	/* Preserve actual non-HFP channel mute and its release. */
+	command(fd,4,3,1,1,3);
+	mute_expected(1);
+	wait_reg(0,63);
+	hfp[1]=0;
+	send_cmd(fd,4,4,hfp);
+	wait_reg(0,22);
+	mute_expected(0);
+	hfp[1]=1;
+	send_cmd(fd,4,4,hfp);
+	mute_expected(1);
+	wait_reg(0,63);
+	command(fd,4,3,1,0,3);
+	wait_reg(0,22);
+	mute_expected(0);
+	command(fd,0x55,2,0,8,0);
+	wait_reg(6,0x67);
+	command(fd,0x10,1,10,0,0);
+	wait_reg(0,36);
+	puts("PASS: RC2 HFP reason 16 never latches ARM mute, other reasons preserved");
 	/* Repeated selection of the same logical source must not fade.
 	 * A changed gain is the ordered queue barrier. */
 	mute_expected(0);
