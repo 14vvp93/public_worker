@@ -49,3 +49,5 @@ Owner confirmed the live target module path is `/system/vendor/lib/modules/cd331
 - Still needed: running kernel release/architecture, actual loader timing, exact matching vendor build evidence, recovery access.
 
 Owner follow-up: UI maximum is 40. Changing BesLoudness makes no perceptible difference on the device; keep HAL properties untouched. This subjective observation does not establish that the effect is absent in every audio route. P3 volume policy remains 0..40, no 60-mode expansion needed. Remaining gates: running kernel release/architecture, loader timing, matching build and recovery access.
+
+Owner kernel evidence: `Linux localhost 4.9.117+ #1 SMP PREEMPT Thu Mar 26 17:29:53 CST 2026 armv7l`. Release, architecture and SMP/PREEMPT agree with diagnostic vermagic; the timestamp is now recorded but no exact banner match was found in repository text search. This is not proof of semantic ABI. No new device changes. Remaining gates: actual module loader relative to Magic Mount, recovery access, matching build evidence.
