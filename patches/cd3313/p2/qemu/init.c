@@ -261,7 +261,7 @@ static void hifi(int fd)
 	wait_reg(0,22);
 	send_cmd(fd,4,4,hfp);
 	command(fd,0x55,2,0,15,0);
-	wait_reg(6,0x6b);
+	wait_reg(6,0x6c);
 	CHECK(reg_value(0)==22);
 	CHECK(!(param("gpio_values")&(1u<<9)));
 	/* Preserve actual non-HFP channel mute and its release. */
