@@ -21,7 +21,7 @@ for dev in /sys/bus/i2c/devices/*-0044; do
     section "$dev name" cat "$dev/name"
     section "$dev driver" readlink "$dev/driver"
 done
-for file in /system/vendor/lib/cd3313.ko /vendor/lib/cd3313.ko /vendor/lib/modules/cd3313.ko /system/lib/modules/cd3313.ko; do
+for file in /system/vendor/lib/modules/cd3313.ko /system/vendor/lib/cd3313.ko /vendor/lib/cd3313.ko /vendor/lib/modules/cd3313.ko /system/lib/modules/cd3313.ko; do
     [ -f "$file" ] || continue
     section "$file" sha256sum "$file"
 done
