@@ -47,3 +47,5 @@ Owner confirmed the live target module path is `/system/vendor/lib/modules/cd331
 - `persist.vendor.audiohal.besloudness_state=1`. Stored preference, not proof of active effect. No automatic changes to HAL properties.
 - `gpio-398 ( |dabradiosw ) out hi`; GPIO474 not present in filtered output. Retain P3 GPIO398. Static high does not prove electrical polarity for all source modes.
 - Still needed: running kernel release/architecture, actual loader timing, exact matching vendor build evidence, recovery access.
+
+Owner follow-up: UI maximum is 40. Changing BesLoudness makes no perceptible difference on the device; keep HAL properties untouched. This subjective observation does not establish that the effect is absent in every audio route. P3 volume policy remains 0..40, no 60-mode expansion needed. Remaining gates: running kernel release/architecture, loader timing, matching build and recovery access.
