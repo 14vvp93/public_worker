@@ -1,0 +1,36 @@
+# CD3313 P3 RC1 — frozen source candidate, NOT installable release
+
+Source baseline: 1c183de597379683fbbceb7925dd9df6f089f18e (CD3313_HIFI=1).
+QEMU: https://github.com/14vvp93/public_worker/actions/runs/46338004954 (success; all four suites, P3 JNI guard pages and canonical neutral EQ).
+MT8163 diagnostic ABI: https://github.com/14vvp93/public_worker/actions/runs/46398910969 (success; independent CRCs, layouts, diagnostic module link and ELF preflight).
+Artifact: p2-mt8163-link-audit-1, ID 15367808688, SHA256 9f30d58fba70c4becc5cda6e9f817fae5e9788f8baac81fa7ffb169ac4050acd.
+These are diagnostic evidence only. Neither QEMU module nor module linked against temporarily adapted headers/partial symvers is a deployable release. Exact target source/semantic ABI still unverified; no forced loading, forged CRCs, boot flash or installation from these artifacts.
+
+## 1. Read-only target evidence
+
+Run on an ADB host with root access:
+```sh
+adb exec-out su -c sh < tools/target-snapshot.sh > target-snapshot.txt
+sh tools/backup-target.sh cd3313-backup
+```
+Run from patches/cd3313/p2. Keep logs local; share only relevant sections after redacting private identifiers. The backup script copies files to the host and compares SHA256; it does not modify the device. A path or file hash alone does not prove which bytes are loaded into the running kernel. Verify actual loader, mount aliases and Magisk overlays.
+
+Record:
+- uname -r, original module SHA256, path, mode, UID/GID, SELinux label, actual module startup sequence.
+- GPIO398 vs GPIO474 and electrical polarity for radio/source switching; debugfs may be unavailable and static GPIO state alone cannot prove polarity.
+- BesLoudness property/effect chain, volume maximum (40 vs 60), and neutral UI EQ position.
+- Verified stock boot/system/vendor backup appropriate to the device and working independent recovery/ADB access. A module copy is not a full recovery backup.
+
+## 2. Release gate
+
+Obtain a defensible target build from matching vendor kernel source/config/toolchain and exports; validate ABI, artifact SHA256, and board mapping. Exact vendor tree has not been identified. Diagnostic success does not waive this condition. Confirm actual loader path and SELinux requirements. Do not write an automatic installer before these are known.
+
+## 3. Rollback design (not activated)
+
+Prefer a removable Magisk overlay only if verified to be applied before the actual module loader, without touching stock partitions. Verify the ability to disable/remove that particular overlay from independent recovery before enabling it. If the loader runs earlier, stop and design another board-specific method; do not assume late service.sh or live rmmod/insmod is safe. Disable the test overlay and reboot into stock on failure, then verify original SHA256 and audio function. A kernel panic can prevent Android/ADB startup; recovery must not rely solely on them.
+
+## 4. Controlled test, after release gate only
+
+Parked vehicle, low volume initially; verify mute, media, FM, AUX, BT/HFP, navigation mixing, channel balance, ACC/suspend/resume, no new I2C faults or kernel warnings. Compare identical audio with equalized listening level and same settings, loudness off, Bass/Treble neutral. Do not increase gain to compensate for a fault. Stop on pops, loss of audio, hangs, unexpected loudness or kernel errors. Restore stock before further investigation.
+
+RC1 is a source freeze, not a claim of readiness or acoustic quality. No new sound tuning or hardware operations in this branch.
