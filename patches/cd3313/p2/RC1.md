@@ -37,3 +37,5 @@ RC1 is a source freeze, not a claim of readiness or acoustic quality. No new sou
 ## 5. Magisk build
 
 Use `tools/build-magisk.sh` only with an independently verified, fully built vendor kernel tree and its matching cross compiler. It compiles the frozen P3 profile and runs ELF preflight before packaging. The current installer supports only the older stock hash and the confirmed-at-installation 40-step configuration. See `magisk/README.md`. No automatic backup, module reload or boot scripts. No matching complete build found in Dropbox filename searches for kernel, Module.symvers, vmlinux; this does not exclude archives under unrelated names.
+
+Owner confirmed the live target module path is `/system/vendor/lib/modules/cd3313.ko`. Magisk payload uses `system/vendor/lib/modules/cd3313.ko`. The repository reference file remains at `rom/system/vendor/lib/cd3313.ko`; this is not a deployment path. Current on-device hash, alias, loader timing and GPIO are not verified.
