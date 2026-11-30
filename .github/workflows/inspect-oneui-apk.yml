@@ -49,6 +49,97 @@ jobs:
           $exitCode = $null
           $timedOut = $false
           $targetPid = $null
+          $windowSamples = [System.Collections.Generic.List[object]]::new()
+          $windowErrors = [System.Collections.Generic.List[string]]::new()
+          $tracked = [System.Collections.Generic.HashSet[int]]::new()
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Text;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          public static class InstallerWindows {
+            private delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+            [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc callback, IntPtr lParam);
+            [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+            [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
+            [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int length);
+            [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr hWnd, StringBuilder text, int length);
+            public class WindowInfo {
+              public int Pid;
+              public bool Visible;
+              public string Title;
+              public string ClassName;
+            }
+            public static WindowInfo[] Read(int[] pids) {
+              var wanted = new HashSet<int>(pids);
+              var result = new List<WindowInfo>();
+              EnumWindows(delegate(IntPtr h, IntPtr unused) {
+                uint pid;
+                GetWindowThreadProcessId(h, out pid);
+                if (wanted.Contains((int)pid)) {
+                  var title = new StringBuilder(512);
+                  var cls = new StringBuilder(256);
+                  GetWindowText(h, title, title.Capacity);
+                  GetClassName(h, cls, cls.Capacity);
+                  result.Add(new WindowInfo { Pid=(int)pid, Visible=IsWindowVisible(h), Title=title.ToString(), ClassName=cls.ToString() });
+                }
+                return true;
+              }, IntPtr.Zero);
+              return result.ToArray();
+            }
+          }
+          '@
+          function Get-WindowMarkers([string]$value) {
+            foreach ($rule in @(
+              @{name='license';pattern='(?i)licen[cs]e|activat|registr|purchase|serial'},
+              @{name='device';pattern='(?i)samsung|device|android|usb|adb'},
+              @{name='error';pattern='(?i)error|failed|warning|denied|exception'},
+              @{name='installer';pattern='(?i)one.?ui|localiz|install|setup'},
+              @{name='environment';pattern='(?i)virtual|debug|unsupported|compatib'},
+              @{name='input';pattern='(?i)enter|select|input|confirm|connect'}
+            )) { if ($value -match $rule.pattern) { $rule.name } }
+          }
+          function Get-ProcessSnapshot {
+            $all = @(Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,SessionId)
+            do {
+              $previous = $tracked.Count
+              foreach ($proc in $all) {
+                if ($tracked.Contains([int]$proc.ParentProcessId)) { [void]$tracked.Add([int]$proc.ProcessId) }
+              }
+            } while ($tracked.Count -gt $previous)
+            $active = @($all | Where-Object { $tracked.Contains([int]$_.ProcessId) })
+            $windows = @([InstallerWindows]::Read([int[]]@($active.ProcessId)))
+            $items = @(foreach ($proc in $active) {
+              $live = Get-Process -Id $proc.ProcessId -ErrorAction SilentlyContinue
+              if ($null -eq $live) { continue }
+              try {
+                $owned = @($windows | Where-Object { $_.Pid -eq $proc.ProcessId })
+                $safeWindows = @(foreach ($win in $owned) {
+                  [ordered]@{
+                    visible = $win.Visible
+                    class = $win.ClassName
+                    titleLength = $win.Title.Length
+                    titleMarkers = @(Get-WindowMarkers $win.Title)
+                  }
+                })
+                [ordered]@{
+                  pid = $proc.ProcessId
+                  parentPid = $proc.ParentProcessId
+                  name = $proc.Name
+                  sessionId = $proc.SessionId
+                  cpuSeconds = $live.CPU
+                  responding = $live.Responding
+                  mainWindow = ($live.MainWindowHandle -ne [IntPtr]::Zero)
+                  mainTitleMarkers = @(Get-WindowMarkers ([string]$live.MainWindowTitle))
+                  windows = $safeWindows
+                }
+              } catch { continue }
+            })
+            [ordered]@{
+              elapsedSeconds = [math]::Round(((Get-Date) - $startedAt).TotalSeconds)
+              processes = $items
+            }
+          }
           try {
             Start-Process -FilePath $pm -ArgumentList "/AcceptEula /Quiet /Minimized /BackingFile $pml"
             Start-Sleep -Seconds 8
@@ -56,8 +147,17 @@ jobs:
             try {
               $target = Start-Process -FilePath $exe -WorkingDirectory $root -PassThru -RedirectStandardOutput "$root\stdout.txt" -RedirectStandardError "$root\stderr.txt"
               $targetPid = $target.Id
-              $deadline = (Get-Date).AddSeconds(120)
+              [void]$tracked.Add([int]$targetPid)
+              $startedAt = Get-Date
+              $deadline = $startedAt.AddSeconds(120)
+              $nextSample = $startedAt
               while ((Get-Date) -lt $deadline) {
+                if ((Get-Date) -ge $nextSample) {
+                  try { $windowSamples.Add((Get-ProcessSnapshot)) } catch {
+                    $windowErrors.Add($_.Exception.GetType().Name)
+                  }
+                  $nextSample = (Get-Date).AddSeconds(10)
+                }
                 Start-Sleep -Seconds 1
                 $target.Refresh()
               }
@@ -186,6 +286,10 @@ jobs:
             timedOut = $timedOut
             launchError = $launchError
             observedRelatedProcesses = $related.Count
+            runnerSessionId = (Get-Process -Id $PID).SessionId
+            userInteractive = [Environment]::UserInteractive
+            windowSamples = $windowSamples.ToArray()
+            windowErrors = $windowErrors.ToArray()
             traceEventCount = $rows.Count
             relatedEventCount = $relatedRows.Count
             processes = $processes
@@ -204,6 +308,10 @@ jobs:
           Write-Host "Write events: $($writes.Count); candidate files: $($candidates.Count); ZIP candidates: $($zipCandidates.Count)"
           Write-Host "Network events: $(($network | Measure-Object -Property events -Sum).Sum)"
           Write-Host "Console diagnostics: $(ConvertTo-Json -InputObject $console -Depth 4 -Compress)"
+          Write-Host "Runner session: $((Get-Process -Id $PID).SessionId); interactive: $([Environment]::UserInteractive)"
+          Write-Host "Related processes: $(ConvertTo-Json -InputObject $processes -Depth 4 -Compress)"
+          Write-Host "Window samples: $(ConvertTo-Json -InputObject ($windowSamples.ToArray()) -Depth 8 -Compress)"
+          Write-Host "Window diagnostic errors: $(ConvertTo-Json -InputObject ($windowErrors.ToArray()) -Compress)"
           Write-Host "Related APK events: $($apkRows.Count); surviving files: $($files.Count)"
       - name: Upload metadata only
         if: always()
