@@ -343,6 +343,8 @@ static void hifi_jni(int fd)
 	uint32_t bass[5]={1,8,0,10,0};
 	uint32_t loud[4]={0,0,0x7fffffff,0};
 
+	/* Previous suite may have left the loudness request latched. */
+	send_cmd(fd,0x56,4,loud);
 	command(fd,1,1,1,0,0);
 	command(fd,3,3,1,3,0);
 	command(fd,0x10,1,10,0,0);
