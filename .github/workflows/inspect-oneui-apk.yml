@@ -1,0 +1,132 @@
+name: Inspect ONEUI installer for APK activity
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  inspect:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verify exact installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'oneui-inspection'
+          New-Item -ItemType Directory -Force $root, "$root\report" | Out-Null
+          $exe = Join-Path $root 'ONEUI70P_1.1.exe'
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/14vvp93/public_worker/main/temp/ONEUI70P_1.1.exe' -OutFile $exe
+          $hash = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLowerInvariant()
+          if ($hash -ne '1d89199e59a8cbc04d87667ac2214ef0e8bedddd00cb3c66aa7b1c6a674f0558') {
+            throw 'Sample hash mismatch'
+          }
+          $sig = Get-AuthenticodeSignature -FilePath $exe
+          [ordered]@{
+            sha256 = $hash
+            bytes = (Get-Item $exe).Length
+            signatureStatus = [string]$sig.Status
+            signer = $sig.SignerCertificate.Subject
+          } | ConvertTo-Json | Set-Content "$root\report\sample.json"
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Empire Home Automation LLC') {
+            throw 'Sample signature or publisher verification failed; execution skipped'
+          }
+      - name: Observe APK file activity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'oneui-inspection'
+          $exe = Join-Path $root 'ONEUI70P_1.1.exe'
+          Invoke-WebRequest -Uri 'https://download.sysinternals.com/files/ProcessMonitor.zip' -OutFile "$root\procmon.zip"
+          Expand-Archive -LiteralPath "$root\procmon.zip" -DestinationPath "$root\procmon"
+          $pm = Join-Path $root 'procmon\Procmon64.exe'
+          $pmSig = Get-AuthenticodeSignature -FilePath $pm
+          if ($pmSig.Status -ne 'Valid' -or $pmSig.SignerCertificate.Subject -notmatch 'Microsoft Corporation') {
+            throw 'Process Monitor signature verification failed'
+          }
+          $pml = Join-Path $root 'trace.pml'
+          $csv = Join-Path $root 'trace.csv'
+          $target = $null
+          $launchError = $null
+          $exitCode = $null
+          $timedOut = $false
+          $targetPid = $null
+          try {
+            Start-Process -FilePath $pm -ArgumentList "/AcceptEula /Quiet /Minimized /BackingFile $pml"
+            Start-Sleep -Seconds 8
+            if (-not (Test-Path -LiteralPath $pml)) { throw 'Process Monitor trace not created' }
+            try {
+              $target = Start-Process -FilePath $exe -WorkingDirectory $root -PassThru -RedirectStandardOutput "$root\stdout.txt" -RedirectStandardError "$root\stderr.txt"
+              $targetPid = $target.Id
+              $deadline = (Get-Date).AddSeconds(45)
+              while ((Get-Date) -lt $deadline -and -not $target.HasExited) {
+                Start-Sleep -Seconds 1
+                $target.Refresh()
+              }
+              if ($target.HasExited) { $exitCode = $target.ExitCode } else { $timedOut = $true }
+              Start-Sleep -Seconds 3
+            } catch {
+              $launchError = $_.Exception.GetType().Name
+            }
+          } finally {
+            if ($null -ne $target -and -not $target.HasExited) {
+              & taskkill.exe /PID $target.Id /T /F 2>&1 | Out-Null
+            }
+            Start-Process -FilePath $pm -ArgumentList '/Terminate /Quiet' -Wait
+          }
+          Start-Process -FilePath $pm -ArgumentList "/OpenLog $pml /SaveAs $csv /Quiet" -Wait
+          if (-not (Test-Path -LiteralPath $csv)) { throw 'Process Monitor CSV export failed' }
+          $related = [System.Collections.Generic.HashSet[string]]::new()
+          if ($null -ne $targetPid) { [void]$related.Add([string]$targetPid) }
+          $rows = @(Import-Csv -LiteralPath $csv)
+          foreach ($row in $rows) {
+            if ($related.Contains([string]$row.PID) -and $row.Operation -eq 'Process Create' -and $row.Detail -match '\bPID:\s*(\d+)') {
+              [void]$related.Add($Matches[1])
+            }
+          }
+          $apkRows = @($rows | Where-Object { $_.Path -match '(?i)\.apk$' -and $related.Contains([string]$_.PID) })
+          $events = @($apkRows | Select-Object -First 500 | ForEach-Object {
+            [ordered]@{
+              process = $_.'Process Name'
+              file = [IO.Path]::GetFileName($_.Path)
+              operation = $_.Operation
+              result = $_.Result
+            }
+          })
+          $files = @(foreach ($path in ($apkRows.Path | Sort-Object -Unique)) {
+            if (-not $path -or -not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+            try {
+              $item = Get-Item -LiteralPath $path
+              $zip = [IO.Compression.ZipFile]::OpenRead($item.FullName)
+              try {
+                $manifest = $null -ne $zip.GetEntry('AndroidManifest.xml')
+                $dex = $null -ne $zip.GetEntry('classes.dex')
+              } finally { $zip.Dispose() }
+              [ordered]@{
+                file = $item.Name
+                bytes = $item.Length
+                sha256 = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                androidManifest = $manifest
+                classesDex = $dex
+              }
+            } catch {
+              [ordered]@{ file = [IO.Path]::GetFileName($path); readableApk = $false }
+            }
+          })
+          [ordered]@{
+            targetPid = $targetPid
+            exitCode = $exitCode
+            timedOut = $timedOut
+            launchError = $launchError
+            observedRelatedProcesses = $related.Count
+            apkEventCount = $apkRows.Count
+            apkEvents = $events
+            remainingFiles = $files
+          } | ConvertTo-Json -Depth 8 | Set-Content "$root\report\apk-activity.json"
+          Write-Host "Related APK events: $($apkRows.Count); surviving files: $($files.Count)"
+      - name: Upload metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oneui-apk-diagnostics
+          path: ${{ runner.temp }}/oneui-inspection/report/*.json
+          if-no-files-found: warn
+          retention-days: 1
