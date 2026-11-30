@@ -211,6 +211,7 @@ static void hifi(int fd)
 	unsigned int before;
 
 	CHECK(reg_value(5)==0x5f);
+	CHECK(reg_value(6)==0x67 && reg_value(7)==0x77);
 	mute_expected(1);
 	command(fd,1,1,1,0,0);
 	command(fd,0x10,1,10,0,0);
@@ -222,6 +223,9 @@ static void hifi(int fd)
 	before=param("transfers");
 	for (unsigned int i=0;i<32;i++)
 		command(fd,3,3,1,3,0);
+	/* Neutral tone commands must not write either 0 dB register. */
+	command(fd,0x55,2,0,8,0);
+	command(fd,0x5c,2,0,8,0);
 	command(fd,3,3,1,0,0);
 	wait_reg(5,0x55);
 	CHECK(param("transfers")==before+1);
@@ -231,6 +235,7 @@ static void hifi(int fd)
 	CHECK(write(fd,"5d",2)==2 && write(fd,"5d",2)==2);
 	CHECK(param("transfers")==before+2);
 	puts("PASS: P3 managed write dedup and identical raw transfers");
+	puts("PASS: P3 canonical neutral tone at probe and no redundant tone writes");
 	/* No loudness transition here. Thirty attenuation codes should
 	 * converge in 19 writes in either direction; a one-code change
 	 * must remain one write. */
