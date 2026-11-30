@@ -11,9 +11,8 @@ These are diagnostic evidence only. Neither QEMU module nor module linked agains
 Run on an ADB host with root access:
 ```sh
 adb exec-out su -c sh < tools/target-snapshot.sh > target-snapshot.txt
-sh tools/backup-target.sh cd3313-backup
 ```
-Run from patches/cd3313/p2. Keep logs local; share only relevant sections after redacting private identifiers. The backup script copies files to the host and compares SHA256; it does not modify the device. A path or file hash alone does not prove which bytes are loaded into the running kernel. Verify actual loader, mount aliases and Magisk overlays.
+Run from patches/cd3313/p2. Keep logs local; share only relevant sections after redacting private identifiers. Per owner preference, the optional module backup script is not part of the Magisk workflow. A path or file hash alone does not prove which bytes are loaded into the running kernel. Verify actual loader, mount aliases and Magisk overlays.
 
 Record:
 - uname -r, original module SHA256, path, mode, UID/GID, SELinux label, actual module startup sequence.
@@ -23,7 +22,7 @@ Record:
 
 ## 2. Release gate
 
-Obtain a defensible target build from matching vendor kernel source/config/toolchain and exports; validate ABI, artifact SHA256, and board mapping. Exact vendor tree has not been identified. Diagnostic success does not waive this condition. Confirm actual loader path and SELinux requirements. Do not write an automatic installer before these are known.
+Obtain a defensible target build from matching vendor kernel source/config/toolchain and exports; validate ABI, artifact SHA256, and board mapping. Exact vendor tree has not been identified. Diagnostic success does not waive this condition. Confirm actual loader path and SELinux requirements. A conservative Magisk source template and build/packaging script now exist; no installable ZIP is published before these gates are satisfied.
 
 ## 3. Rollback design (not activated)
 
@@ -34,3 +33,7 @@ Prefer a removable Magisk overlay only if verified to be applied before the actu
 Parked vehicle, low volume initially; verify mute, media, FM, AUX, BT/HFP, navigation mixing, channel balance, ACC/suspend/resume, no new I2C faults or kernel warnings. Compare identical audio with equalized listening level and same settings, loudness off, Bass/Treble neutral. Do not increase gain to compensate for a fault. Stop on pops, loss of audio, hangs, unexpected loudness or kernel errors. Restore stock before further investigation.
 
 RC1 is a source freeze, not a claim of readiness or acoustic quality. No new sound tuning or hardware operations in this branch.
+
+## 5. Magisk build
+
+Use `tools/build-magisk.sh` only with an independently verified, fully built vendor kernel tree and its matching cross compiler. It compiles the frozen P3 profile and runs ELF preflight before packaging. The current installer supports only the older stock hash and the confirmed-at-installation 40-step configuration. See `magisk/README.md`. No automatic backup, module reload or boot scripts. No matching complete build found in Dropbox filename searches for kernel, Module.symvers, vmlinux; this does not exclude archives under unrelated names.
