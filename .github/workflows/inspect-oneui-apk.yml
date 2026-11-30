@@ -29,7 +29,7 @@ jobs:
           if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Empire Home Automation LLC') {
             throw 'Sample signature or publisher verification failed; execution skipped'
           }
-      - name: Observe APK file activity
+      - name: Observe installer activity (120 seconds)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -56,8 +56,8 @@ jobs:
             try {
               $target = Start-Process -FilePath $exe -WorkingDirectory $root -PassThru -RedirectStandardOutput "$root\stdout.txt" -RedirectStandardError "$root\stderr.txt"
               $targetPid = $target.Id
-              $deadline = (Get-Date).AddSeconds(45)
-              while ((Get-Date) -lt $deadline -and -not $target.HasExited) {
+              $deadline = (Get-Date).AddSeconds(120)
+              while ((Get-Date) -lt $deadline) {
                 Start-Sleep -Seconds 1
                 $target.Refresh()
               }
@@ -77,11 +77,80 @@ jobs:
           $related = [System.Collections.Generic.HashSet[string]]::new()
           if ($null -ne $targetPid) { [void]$related.Add([string]$targetPid) }
           $rows = @(Import-Csv -LiteralPath $csv)
-          foreach ($row in $rows) {
-            if ($related.Contains([string]$row.PID) -and $row.Operation -eq 'Process Create' -and $row.Detail -match '\bPID:\s*(\d+)') {
-              [void]$related.Add($Matches[1])
+          do {
+            $oldCount = $related.Count
+            foreach ($row in $rows) {
+              if ($related.Contains([string]$row.PID) -and $row.Operation -eq 'Process Create' -and $row.Detail -match '\bPID:\s*(\d+)') {
+                [void]$related.Add($Matches[1])
+              }
+              if ($row.Operation -eq 'Process Start' -and $row.Detail -match '\bParent PID:\s*(\d+)' -and $related.Contains($Matches[1])) {
+                [void]$related.Add([string]$row.PID)
+              }
             }
-          }
+          } while ($related.Count -gt $oldCount)
+          $relatedRows = @($rows | Where-Object { $related.Contains([string]$_.PID) })
+          $processes = @($relatedRows | Group-Object -Property PID,'Process Name' | ForEach-Object {
+            [ordered]@{ process = $_.Group[0].'Process Name'; pid = $_.Group[0].PID; events = $_.Count }
+          })
+          $network = @($relatedRows | Where-Object { $_.Operation -match '^(TCP|UDP) ' } | Group-Object Operation | ForEach-Object {
+            [ordered]@{ operation = $_.Name; events = $_.Count }
+          })
+          $console = @(foreach ($stream in @('stdout','stderr')) {
+            $log = Join-Path $root "$stream.txt"
+            if (-not (Test-Path -LiteralPath $log)) { continue }
+            $reader = [IO.StreamReader]::new($log)
+            try {
+              $buffer = [char[]]::new(65536)
+              $n = $reader.ReadBlock($buffer,0,$buffer.Length)
+              $output = [string]::new($buffer,0,$n)
+            } finally { $reader.Dispose() }
+            $markers = @(foreach ($entry in @(
+              @{ name='device'; pattern='(?i)\b(device|smartphone|samsung|usb|adb)\b' },
+              @{ name='license'; pattern='(?i)\b(licen[cs]e|activation|serial|purchase|account)\b' },
+              @{ name='prompt'; pattern='(?i)(press any key|enter|input|select|choose)' },
+              @{ name='network'; pattern='(?i)\b(network|connection|server|download|http)\b' },
+              @{ name='error'; pattern='(?i)\b(error|failed|failure|exception|denied)\b' },
+              @{ name='apk'; pattern='(?i)\bapk\b' }
+            )) {
+              if ($output -match $entry.pattern) { $entry.name }
+            })
+            [ordered]@{ stream = $stream; bytes = (Get-Item -LiteralPath $log).Length; markers = $markers }
+          })
+          $writes = @($relatedRows | Where-Object {
+            $_.Operation -in @('WriteFile','SetEndOfFileInformationFile','SetRenameInformationFile','SetDispositionInformationFile') -and $_.Result -eq 'SUCCESS'
+          })
+          $extensions = @($writes | Group-Object { [IO.Path]::GetExtension($_.Path).ToLowerInvariant() } | Sort-Object Count -Descending | Select-Object -First 50 | ForEach-Object {
+            [ordered]@{ extension = $_.Name; events = $_.Count }
+          })
+          $tempPrefixes = @($root,$env:TEMP,$env:LOCALAPPDATA,$env:APPDATA) | Where-Object { $_ }
+          $candidates = @($writes.Path | Sort-Object -Unique | Where-Object {
+            $candidate = $_
+            ($tempPrefixes | Where-Object { $candidate.StartsWith($_.TrimEnd('\') + '\',[StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
+          } | Select-Object -First 1000)
+          $zipCandidates = @(foreach ($path in $candidates) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+            try {
+              $item = Get-Item -LiteralPath $path
+              if ($item.Length -lt 22 -or $item.Length -gt 256MB) { continue }
+              $fs = [IO.File]::Open($item.FullName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite)
+              try {
+                $magic = [byte[]]::new(4)
+                $read = $fs.Read($magic,0,4)
+              } finally { $fs.Dispose() }
+              if ($read -ne 4 -or $magic[0] -ne 80 -or $magic[1] -ne 75 -or $magic[2] -ne 3 -or $magic[3] -ne 4) { continue }
+              $zip = [IO.Compression.ZipFile]::OpenRead($item.FullName)
+              try {
+                $manifest = $null -ne $zip.GetEntry('AndroidManifest.xml')
+                $dex = $null -ne $zip.GetEntry('classes.dex')
+              } finally { $zip.Dispose() }
+              [ordered]@{
+                extension = $item.Extension
+                bytes = $item.Length
+                androidManifest = $manifest
+                classesDex = $dex
+              }
+            } catch { continue }
+          })
           $apkRows = @($rows | Where-Object { $_.Path -match '(?i)\.apk$' -and $related.Contains([string]$_.PID) })
           $events = @($apkRows | Select-Object -First 500 | ForEach-Object {
             [ordered]@{
@@ -117,10 +186,24 @@ jobs:
             timedOut = $timedOut
             launchError = $launchError
             observedRelatedProcesses = $related.Count
+            traceEventCount = $rows.Count
+            relatedEventCount = $relatedRows.Count
+            processes = $processes
+            console = $console
+            networkOperations = $network
+            writeEventCount = $writes.Count
+            writtenExtensions = $extensions
+            candidateCount = $candidates.Count
+            zipCandidates = $zipCandidates
             apkEventCount = $apkRows.Count
             apkEvents = $events
             remainingFiles = $files
           } | ConvertTo-Json -Depth 8 | Set-Content "$root\report\apk-activity.json"
+          Write-Host "Exit: $exitCode; timeout: $timedOut; launch error: $launchError"
+          Write-Host "Trace events: $($rows.Count); related: $($relatedRows.Count); processes: $($related.Count)"
+          Write-Host "Write events: $($writes.Count); candidate files: $($candidates.Count); ZIP candidates: $($zipCandidates.Count)"
+          Write-Host "Network events: $(($network | Measure-Object -Property events -Sum).Sum)"
+          Write-Host "Console diagnostics: $(ConvertTo-Json -InputObject $console -Depth 4 -Compress)"
           Write-Host "Related APK events: $($apkRows.Count); surviving files: $($files.Count)"
       - name: Upload metadata only
         if: always()
