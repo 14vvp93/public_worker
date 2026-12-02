@@ -16,13 +16,14 @@ int main(void)
 	for (p=0;p<=101;p++)
 		for (v=0;v<=40;v++) {
 			unsigned int a=cd3313_hifi_attenuation(v,p);
-			assert(a<=63 && a>=6);
+			assert(a==cd3313_attenuation(v,p));
+			assert(a<=63);
 			if(v) assert(a<=cd3313_hifi_attenuation(v-1,p));
 			if(v && p) assert(a<=cd3313_hifi_attenuation(v,p-1));
 			count++;
 		}
-	assert(cd3313_hifi_attenuation(1,100)==60);
-	assert(cd3313_hifi_attenuation(40,100)==6);
+	assert(cd3313_hifi_attenuation(1,100)==42);
+	assert(cd3313_hifi_attenuation(40,100)==0);
 	assert(cd3313_hifi_attenuation(41,100)==63);
 	for (i=0;i<2;i++) {
 		unsigned int range=i?4:3;
@@ -60,11 +61,24 @@ int main(void)
 		count++;
 	}
 	assert(cd3313_hifi_gain(0x7fffffff)==0x7fffffff);
-	for(v=0;v<=40;v++) {
-		assert(!cd3313_hifi_loudness(false,v));
-		assert(cd3313_hifi_loudness(true,v)==(v>0 && v<=12));
-		count++;
-	}
+	/* Exhaustive manual EQ, requested state and volume combinations. */
+	for(i=0;i<2;i++)
+		for(j=1;j<=15;j++)
+			for(v=0;v<=40;v++) {
+				unsigned int manual=cd3313_hifi_tone_index(i,j);
+				unsigned int on=cd3313_hifi_effective_tone(i,manual,true,v);
+				unsigned int expected = !v ? 0 :
+					i ? (v<=20) : (v<=6 ? 2 : v<=16);
+				unsigned int limit=i?11:10;
+				assert(cd3313_hifi_effective_tone(i,manual,false,v)==manual);
+				assert(on==(manual+expected>limit ? limit : manual+expected));
+				if(v>1) {
+					unsigned int prev=cd3313_hifi_effective_tone(i,manual,true,v-1);
+					assert(prev>=on && prev-on<=1);
+				}
+				count++;
+			}
+	puts("PASS: RC3 stock volume and bounded manual/automatic EQ matrix");
 	/* Every start/target combination: monotonic, bounded, exact target.
 	 * Near-target changes retain the original one-code steps. */
 	for (i=0;i<64;i++) {
