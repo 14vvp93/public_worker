@@ -233,16 +233,16 @@ static void mute_matrix(int fd)
 		unsigned int ch=sources[i];
 		command(fd,1,1,ch,0,0);
 		command(fd,0x10,1,24,0,0);
-		expect_audio(fd,22,0);
+		expect_audio(fd,16,0);
 		for(unsigned int bit=0;bit<32;bit++) {
 			command(fd,4,3,ch,1,bit);
 			int special=bit==16 && ch<=1;
-			expect_audio(fd,special ? 22 : 63,!special);
+			expect_audio(fd,special ? 16 : 63,!special);
 			command(fd,4,3,ch,0,bit);
-			expect_audio(fd,22,0);
+			expect_audio(fd,16,0);
 			if(ch==1 && bit==16) {
 				command(fd,4,3,ch,1,bit);
-				expect_audio(fd,22,0);
+				expect_audio(fd,16,0);
 			}
 		}
 	}
@@ -254,24 +254,51 @@ static void mute_matrix(int fd)
 	command(fd,4,3,1,0,3);
 	expect_audio(fd,63,1);
 	command(fd,4,3,1,0,7);
-	expect_audio(fd,22,0);
+	expect_audio(fd,16,0);
 	command(fd,1,1,2,0,0);
 	expect_audio(fd,63,1);
 	command(fd,4,3,2,0,3);
-	expect_audio(fd,22,0);
+	expect_audio(fd,16,0);
 	command(fd,1,1,1,0,0);
 	/* Volume zero and genuine master mute must remain effective. */
 	command(fd,0x10,1,0,0,0);
 	expect_audio(fd,63,1);
 	command(fd,0x10,1,24,0,0);
-	expect_audio(fd,22,0);
+	expect_audio(fd,16,0);
 	command(fd,0x11,2,1,5,0);
-	expect_audio(fd,22,1);
+	expect_audio(fd,16,1);
 	command(fd,0x11,2,0,5,0);
-	expect_audio(fd,22,0);
+	expect_audio(fd,16,0);
 	command(fd,0x55,2,0,8,0);
 	wait_reg(6,0x67);
 	puts("PASS: RC2 96 channel mute bits, independent masks, source switching, zero volume and master mute");
+}
+
+/* Simulated Play/Pause (ordinary input mute, reason 3). The actual
+ * head-unit HAL sequence remains to be captured. */
+static void pause_edges(int fd)
+{
+	unsigned int before_on, before_off;
+	command(fd,1,1,1,0,0);
+	command(fd,0x10,1,24,0,0);
+	expect_audio(fd,16,0);
+	before_on=param("mute_edges");
+	before_off=param("unmute_edges");
+	for (unsigned int i=0;i<8;i++) {
+		command(fd,4,3,1,1,3);
+		command(fd,4,3,1,1,3);
+		expect_audio(fd,63,1);
+		CHECK(param("mute_edge_atten")==63);
+		CHECK(param("mute_edges")==before_on+i+1);
+		command(fd,4,3,1,0,3);
+		command(fd,4,3,1,0,3);
+		expect_audio(fd,16,0);
+		CHECK(param("unmute_edge_atten")==63);
+		CHECK(param("unmute_edges")==before_off+i+1);
+	}
+	command(fd,0x55,2,0,8,0);
+	wait_reg(6,0x67);
+	puts("PASS: RC3 ordinary input MUTE edges at maximum attenuation, duplicate requests");
 }
 
 static void hifi(int fd)
@@ -284,7 +311,7 @@ static void hifi(int fd)
 	mute_expected(1);
 	command(fd,1,1,1,0,0);
 	command(fd,0x10,1,10,0,0);
-	wait_reg(0,36);
+	wait_reg(0,30);
 	wait_reg(5,0x5d);
 	mute_expected(0);
 	/* Same gain requests must not touch the bus in P3. A changed
@@ -310,16 +337,16 @@ static void hifi(int fd)
 	 * must remain one write. */
 	before=param("transfers");
 	command(fd,0x10,1,40,0,0);
-	wait_reg(0,6);
+	wait_reg(0,0);
 	CHECK(param("transfers")==before+19);
 	command(fd,0x10,1,39,0,0);
-	wait_reg(0,7);
+	wait_reg(0,1);
 	CHECK(param("transfers")==before+20);
 	command(fd,0x10,1,40,0,0);
-	wait_reg(0,6);
+	wait_reg(0,0);
 	CHECK(param("transfers")==before+21);
 	command(fd,0x10,1,10,0,0);
-	wait_reg(0,36);
+	wait_reg(0,30);
 	CHECK(param("transfers")==before+40);
 	puts("PASS: P3 adaptive volume fade and single-code precision");
 	/* RC1 real head unit: ARM reason 16 was incorrectly latched
@@ -327,11 +354,11 @@ static void hifi(int fd)
 	 * Queue barrier: changed tone must be applied after mute event. */
 	uint32_t hfp[4]={1,1,16,0};
 	command(fd,0x10,1,24,0,0);
-	wait_reg(0,22);
+	wait_reg(0,16);
 	send_cmd(fd,4,4,hfp);
 	command(fd,0x55,2,0,15,0);
 	wait_reg(6,0x6c);
-	CHECK(reg_value(0)==22);
+	CHECK(reg_value(0)==16);
 	CHECK(!(param("gpio_values")&(1u<<9)));
 	/* Preserve actual non-HFP channel mute and its release. */
 	command(fd,4,3,1,1,3);
@@ -339,19 +366,19 @@ static void hifi(int fd)
 	wait_reg(0,63);
 	hfp[1]=0;
 	send_cmd(fd,4,4,hfp);
-	wait_reg(0,22);
+	wait_reg(0,16);
 	mute_expected(0);
 	hfp[1]=1;
 	send_cmd(fd,4,4,hfp);
 	mute_expected(1);
 	wait_reg(0,63);
 	command(fd,4,3,1,0,3);
-	wait_reg(0,22);
+	wait_reg(0,16);
 	mute_expected(0);
 	command(fd,0x55,2,0,8,0);
 	wait_reg(6,0x67);
 	command(fd,0x10,1,10,0,0);
-	wait_reg(0,36);
+	wait_reg(0,30);
 	puts("PASS: RC2 HFP reason 16 never latches ARM mute, other reasons preserved");
 	/* Repeated selection of the same logical source must not fade.
 	 * A changed gain is the ordered queue barrier. */
@@ -369,28 +396,63 @@ static void hifi(int fd)
 	before=param("transfers");
 	command(fd,1,1,1,0,0);
 	wait_reg(5,0x5d);
-	wait_reg(0,36);
+	wait_reg(0,30);
 	mute_expected(0);
-	CHECK(param("transfers")==before+19);
+	CHECK(param("transfers")==before+23);
 	CHECK(param("unsafe_unmute")==0);
 	puts("PASS: P3 repeated source dedup and raw override reselect");
 	/* The ordered loudness write also proves inactive gain did not
 	 * overwrite the currently active input gain. */
 	command(fd,3,3,2,0,0);
 	command(fd,0x56,1,1,0,0);
-	wait_reg(5,0x59);
+	wait_reg(6,0x6e);
+	wait_reg(7,0x7e);
+	CHECK(reg_value(5)==0x5d);
 	command(fd,3,3,1,0,0);
-	wait_reg(5,0x51);
-	command(fd,0x10,1,13,0,0);
-	wait_reg(0,33);
 	wait_reg(5,0x55);
+	/* RC2 had a binary transition at 12/13. RC3 retains the
+	 * same compensation there and rolls off one 2 dB step at a time. */
+	command(fd,0x10,1,12,0,0);
+	wait_reg(0,28);
+	command(fd,0x10,1,13,0,0);
+	wait_reg(0,27);
+	CHECK(reg_value(6)==0x6e && reg_value(7)==0x7e);
+	command(fd,0x10,1,6,0,0);
+	wait_reg(0,34);
+	wait_reg(6,0x6d);
+	command(fd,0x10,1,7,0,0);
+	wait_reg(0,33);
+	wait_reg(6,0x6e);
+	command(fd,0x10,1,16,0,0);
+	wait_reg(0,24);
+	command(fd,0x10,1,17,0,0);
+	wait_reg(0,23);
+	wait_reg(6,0x67);
+	CHECK(reg_value(7)==0x7e);
+	command(fd,0x10,1,20,0,0);
+	wait_reg(0,20);
+	command(fd,0x10,1,21,0,0);
+	wait_reg(0,19);
+	wait_reg(7,0x77);
+	command(fd,0x10,1,13,0,0);
+	wait_reg(0,27);
+	wait_reg(6,0x6e);
+	wait_reg(7,0x7e);
+	/* Manual EQ remains independent of the compensation request. */
+	command(fd,0x55,2,0,1,0);
+	wait_reg(6,0x65);
+	command(fd,0x56,1,0,0,0);
+	wait_reg(6,0x64);
+	wait_reg(7,0x77);
+	CHECK(reg_value(5)==0x55);
+	puts("PASS: RC3 compensation rolloff, hardware filter OFF and manual EQ restored");
 	command(fd,1,1,2,0,0);
 	wait_reg(5,0x54);
-	wait_reg(0,33);
+	wait_reg(0,27);
 	mute_expected(0);
 	command(fd,1,1,1,0,0);
 	wait_reg(5,0x55);
-	wait_reg(0,33);
+	wait_reg(0,27);
 	mute_expected(0);
 	command(fd,0x55,2,0,8,0);
 	command(fd,0x5c,2,0,8,0);
@@ -402,7 +464,7 @@ static void hifi(int fd)
 	wait_reg(1,0xc2);
 	wait_reg(2,0xff);
 	command(fd,0x10,1,40,0,0);
-	wait_reg(0,6);
+	wait_reg(0,0);
 	puts("PASS: P3 Hi-Fi gain isolation, volume, EQ, loudness and speaker encoding");
 
 	command(fd,0xf1,1,0,0,0);
@@ -413,7 +475,7 @@ static void hifi(int fd)
 	CHECK(param("transfers")==before);
 	command(fd,0xf1,1,1,0,0);
 	mute_expected(0);
-	wait_reg(0,6);
+	wait_reg(0,0);
 	wait_reg(6,0x6a);
 	wait_reg(5,0x55);
 	CHECK(param("transfers")==before+16);
@@ -464,7 +526,7 @@ static void hifi_jni(int fd)
 	command(fd,1,1,1,0,0);
 	command(fd,3,3,1,3,0);
 	command(fd,0x10,1,10,0,0);
-	wait_reg(0,36);
+	wait_reg(0,30);
 	wait_reg(5,0x5d);
 	mute_expected(0);
 
@@ -474,13 +536,15 @@ static void hifi_jni(int fd)
 	loud[0]=1;
 	loud[1]=1;
 	send_cmd(fd,0x56,4,loud);
-	wait_reg(5,0x59);
-	CHECK(reg_value(6)==0x67);
+	wait_reg(6,0x6e);
+	wait_reg(7,0x7e);
+	CHECK(reg_value(5)==0x5d);
 	loud[0]=0;
 	loud[1]=0;
 	send_cmd(fd,0x56,4,loud);
-	wait_reg(5,0x5d);
-	CHECK(reg_value(6)==0x67);
+	wait_reg(6,0x67);
+	wait_reg(7,0x77);
+	CHECK(reg_value(5)==0x5d);
 	command(fd,1,1,2,0,0);
 	wait_reg(5,0x54);
 	mute_expected(0);
@@ -492,7 +556,7 @@ static void hifi_jni(int fd)
 	wait_reg(0,63);
 	command(fd,0xf1,1,1,0,0);
 	mute_expected(0);
-	wait_reg(0,36);
+	wait_reg(0,30);
 	wait_reg(5,0x5d);
 	wait_reg(6,0x67);
 	CHECK(param("unsafe_unmute")==0);
@@ -741,6 +805,7 @@ int main(void)
 		hifi(fd);
 		hifi_jni(fd);
 		mute_matrix(fd);
+		pause_edges(fd);
 		close(fd);
 		CHECK(!syscall(SYS_delete_module,"cd3313",O_NONBLOCK));
 		CHECK(!syscall(SYS_delete_module,"virtual_hw",O_NONBLOCK));
