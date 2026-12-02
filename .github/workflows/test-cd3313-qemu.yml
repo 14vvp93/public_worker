@@ -3,10 +3,11 @@ name: CD3313 P2 ARM QEMU integration
 on:
   workflow_dispatch:
   push:
-    branches: ['cd3313/kernel-handler-audit', 'cd3313/p3-managed-write-dedup', 'cd3313/p3-adaptive-fade', 'cd3313/p3-source-dedup', 'cd3313/new-firmware-audit', 'cd3313/p3-jni-usercopy', 'cd3313/p3-datasheet-neutral', 'cd3313/p3-rc2']
+    branches: ['cd3313/kernel-handler-audit', 'cd3313/p3-managed-write-dedup', 'cd3313/p3-adaptive-fade', 'cd3313/p3-source-dedup', 'cd3313/new-firmware-audit', 'cd3313/p3-jni-usercopy', 'cd3313/p3-datasheet-neutral', 'cd3313/p3-rc2', 'cd3313/p3-rc3']
     paths:
       - 'patches/cd3313/p2/qemu/**'
       - 'patches/cd3313/p2/src/**'
+      - 'patches/cd3313/p2/tests/**'
       - '.github/workflows/test-cd3313-qemu.yml'
       - '.github/scripts/cd3313-kernel-normal.sh'
 
@@ -29,8 +30,14 @@ jobs:
             .github/scripts
           persist-credentials: false
       - name: RC2 host differential mute contract (UBSan)
-        if: github.ref == 'refs/heads/cd3313/p3-rc2'
+        if: github.ref == 'refs/heads/cd3313/p3-rc2' || github.ref == 'refs/heads/cd3313/p3-rc3'
         run: python3 patches/cd3313/p2/tests/test_mute_contract.py
+      - name: RC3 host audio profile matrix (UBSan)
+        if: github.ref == 'refs/heads/cd3313/p3-rc3'
+        run: |
+          set -euo pipefail
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all patches/cd3313/p2/tests/test_hifi.c -o "$RUNNER_TEMP/test-hifi"
+          "$RUNNER_TEMP/test-hifi"
       - name: Install cross toolchain and QEMU
         run: |
           sudo apt-get update -qq
@@ -143,7 +150,7 @@ jobs:
                 traffic) grep -q '^PASS: 100000 accepted ioctls' "$out/serial-$suite.log"; grep -q '^PASS: HFP bypass' "$out/serial-$suite.log" ;;
                 power) grep -q '^PASS: 20 complete guest suspend/resume' "$out/serial-$suite.log"; grep -q '^PASS: NACK, timeout' "$out/serial-$suite.log"; grep -q '^PASS: automatic recovery' "$out/serial-$suite.log" ;;
                 lifecycle) grep -q '^PASS: 20 unbind/unload/reload races' "$out/serial-$suite.log" ;;
-                hifi) grep -q '^PASS: P3 Hi-Fi gain isolation' "$out/serial-$suite.log"; grep -q '^PASS: P3 managed write dedup' "$out/serial-$suite.log"; grep -q '^PASS: P3 canonical neutral tone' "$out/serial-$suite.log"; grep -q '^PASS: RC2 HFP reason 16' "$out/serial-$suite.log"; if [ "$GITHUB_REF" = refs/heads/cd3313/p3-rc2 ]; then grep -q '^PASS: RC2 96 channel mute bits' "$out/serial-$suite.log"; fi; grep -q '^PASS: P3 adaptive volume fade' "$out/serial-$suite.log"; grep -q '^PASS: P3 repeated source dedup' "$out/serial-$suite.log"; grep -q '^PASS: P3 Hi-Fi suspend replay' "$out/serial-$suite.log"; grep -q '^PASS: P3 JNI padded Bass/Loudness, guard pages' "$out/serial-$suite.log"; grep -q '^PASS: automatic recovery' "$out/serial-$suite.log" ;;
+                hifi) grep -q '^PASS: P3 Hi-Fi gain isolation' "$out/serial-$suite.log"; grep -q '^PASS: P3 managed write dedup' "$out/serial-$suite.log"; grep -q '^PASS: P3 canonical neutral tone' "$out/serial-$suite.log"; grep -q '^PASS: RC2 HFP reason 16' "$out/serial-$suite.log"; if [ "$GITHUB_REF" = refs/heads/cd3313/p3-rc2 ] || [ "$GITHUB_REF" = refs/heads/cd3313/p3-rc3 ]; then grep -q '^PASS: RC2 96 channel mute bits' "$out/serial-$suite.log"; fi; grep -q '^PASS: P3 adaptive volume fade' "$out/serial-$suite.log"; grep -q '^PASS: P3 repeated source dedup' "$out/serial-$suite.log"; if [ "$GITHUB_REF" = refs/heads/cd3313/p3-rc3 ]; then grep -q '^PASS: RC3 compensation rolloff' "$out/serial-$suite.log"; grep -q '^PASS: RC3 ordinary input MUTE edges' "$out/serial-$suite.log"; fi; grep -q '^PASS: P3 Hi-Fi suspend replay' "$out/serial-$suite.log"; grep -q '^PASS: P3 JNI padded Bass/Loudness, guard pages' "$out/serial-$suite.log"; grep -q '^PASS: automatic recovery' "$out/serial-$suite.log" ;;
               esac
             ) &
             pids+=("$!")
