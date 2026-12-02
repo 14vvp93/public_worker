@@ -6,6 +6,7 @@
 #include <linux/errno.h>
 
 static unsigned int regs[8], written, transfers, unsafe_unmute;
+static unsigned int mute_edges, unmute_edges, mute_edge_atten, unmute_edge_atten;
 static unsigned int gpio_values = ~0U;
 static unsigned int fail_count;
 static int fail_result = -EREMOTEIO;
@@ -14,6 +15,10 @@ module_param_array(regs, uint, NULL, 0444);
 module_param(written, uint, 0444);
 module_param(transfers, uint, 0444);
 module_param(unsafe_unmute, uint, 0444);
+module_param(mute_edges, uint, 0444);
+module_param(unmute_edges, uint, 0444);
+module_param(mute_edge_atten, uint, 0444);
+module_param(unmute_edge_atten, uint, 0444);
 module_param(gpio_values, uint, 0444);
 module_param(fail_count, uint, 0644);
 module_param(fail_result, int, 0644);
@@ -64,6 +69,16 @@ static int gpio_get(struct gpio_chip *gc, unsigned int offset)
 }
 static void gpio_set(struct gpio_chip *gc, unsigned int offset, int val)
 {
+	if (offset == 393 - 384 && !!(gpio_values & BIT(offset)) != !!val) {
+		if (val) {
+			mute_edges++;
+			mute_edge_atten = regs[0] & 63;
+		} else {
+			unmute_edges++;
+			unmute_edge_atten = regs[0] & 63;
+		}
+	}
+
 	if (offset == 393 - 384 && !val && written != 255)
 		unsafe_unmute++;
 	if (val)
