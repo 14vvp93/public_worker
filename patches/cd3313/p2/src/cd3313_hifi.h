@@ -8,20 +8,12 @@
 #define CD3313_HIFI 0
 #endif
 
-/* Volume 1..10: 60..36; 11..40: 35..6. Code 0 volume remains muted.
- * Six steps (nominal 7.5 dB) of master attenuation at maximum.
- */
+/* Restore the verified stock master curve, with the P3 gain cap retained.
+ * Maximum 0 dB master attenuation; no guarantee of analog headroom. */
 static inline unsigned char cd3313_hifi_attenuation(unsigned int volume,
 		unsigned int percentage)
 {
-	unsigned int a;
-	if (!volume || volume > 40)
-		return 63;
-	if (percentage > 100)
-		percentage = 100;
-	a = volume <= 10 ? 60 - ((volume - 1) * 24 + 4) / 9 : 46 - volume;
-	a += (100 - percentage) / 3;
-	return a > 63 ? 63 : a;
+	return cd3313_attenuation(volume, percentage);
 }
 
 /* Accelerate long volume ramps only. Keep the last eight attenuation
@@ -59,10 +51,27 @@ static inline unsigned int cd3313_hifi_gain(unsigned int value)
 	return value < 2 ? 2 : value;
 }
 
-/* Never enable Loudness unless requested. Threshold is experimental. */
-static inline bool cd3313_hifi_loudness(bool requested, unsigned int volume)
+/* Software-managed analog EQ compensation, not the hardware loudness
+ * filter. One index step is 2 dB. Limit the combined manual+automatic
+ * boost to the existing tone ranges; OFF restores the manual index.
+ * No single boundary changes more than one step per band. */
+static inline unsigned int cd3313_hifi_compensation(bool treble,
+		bool requested, unsigned int volume)
 {
-	return requested && volume > 0 && volume <= 12;
+	if (!requested || !volume)
+		return 0;
+	if (treble)
+		return volume <= 20 ? 1 : 0;
+	return volume <= 6 ? 2 : volume <= 16 ? 1 : 0;
+}
+
+static inline unsigned int cd3313_hifi_effective_tone(bool treble,
+		unsigned int manual, bool requested, unsigned int volume)
+{
+	unsigned int limit = treble ? 11 : 10;
+	unsigned int result = manual +
+		cd3313_hifi_compensation(treble, requested, volume);
+	return result > limit ? limit : result;
 }
 
 /* Finer attenuation near the unattenuated end; level zero remains mute. */
