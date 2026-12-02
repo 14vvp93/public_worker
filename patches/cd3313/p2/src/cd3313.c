@@ -41,7 +41,8 @@ struct cd3313 {
 	unsigned long replay_at, unmute_at, timed_at;
 	bool dead, sleeping, mixing, hfp, acc, sub, radio_via_arm;
 	bool replay_pending, unmute_pending, timed_pending;
-	bool loudness_requested, route_known;
+	bool loudness_requested, route_known, gpio_muted;
+	unsigned int manual_tone[2];
 	unsigned int source, active_source, percentage, volume, reasons;
 	unsigned int channel_mute[7], gain[7];
 	unsigned int recovery_attempts;
@@ -56,7 +57,11 @@ static int bus_send(void *ctx, unsigned char byte)
 
 static int bus_mute(void *ctx, bool on)
 {
-	gpio_set_value_cansleep(GPIO_MUTE, on);
+	/* Never suppress an explicit safety assertion. Repeated releases
+	 * need not touch the GPIO after successful register verification. */
+	if (!CD3313_HIFI || on || d->gpio_muted)
+		gpio_set_value_cansleep(GPIO_MUTE, on);
+	d->gpio_muted = on;
 	return 0; /* GPIO set API provides no electrical confirmation. */
 }
 
@@ -76,9 +81,10 @@ static void mute_update(struct cd3313 *d)
 	bool on = d->dead || d->sleeping || !d->regs.ready ||
 		d->unmute_pending ||
 		cd3313_should_mute(d->reasons, d->hfp, d->acc);
-	if (on)
-		bus_mute(d, true);
-	else
+	if (on) {
+		if (!CD3313_HIFI || !d->gpio_muted)
+			bus_mute(d, true);
+	} else
 		remember_error(d, cd3313_release_mute(&d->regs, true));
 }
 
@@ -143,23 +149,55 @@ static unsigned int volume_target(struct cd3313 *d)
 		cd3313_attenuation(d->volume, d->percentage);
 }
 
+static void managed_tone(struct cd3313 *d, bool treble)
+{
+	bool was_ready = d->regs.ready;
+	unsigned int index = cd3313_hifi_effective_tone(treble,
+		d->manual_tone[treble], d->loudness_requested, d->volume);
+	int ret = cd3313_set_tone_index(&d->regs, treble, index);
+
+	transport_result(d, ret, was_ready);
+}
+
 static void loudness_update(struct cd3313 *d)
 {
-	unsigned char byte = cd3313_loudness_byte(d->regs.desired[5],
-			cd3313_hifi_loudness(d->loudness_requested, d->volume));
+	/* Hardware filter stays OFF for managed audio; raw writes remain raw. */
+	unsigned char byte = cd3313_loudness_byte(d->regs.desired[5], false);
 	if (byte != d->regs.desired[5])
 		apply(d, byte);
+	managed_tone(d, false);
+	managed_tone(d, true);
 }
 
 static void volume_update(struct cd3313 *d)
 {
+	unsigned int target = volume_target(d);
+	bool louder = target < (d->regs.desired[0] & 63);
+
 	if (!d->volume)
 		reason(d, MUTE_VOLUME, true);
-	if (CD3313_HIFI && !cd3313_hifi_loudness(d->loudness_requested, d->volume))
+	/* Lower any compensation before raising level. Add compensation
+	 * after attenuation rises, keeping the manual EQ independently. */
+	if (CD3313_HIFI && louder)
 		loudness_update(d);
-	fade(d, volume_target(d), 1, 1);
-	if (CD3313_HIFI && cd3313_hifi_loudness(d->loudness_requested, d->volume))
+	/* On ordinary channel unmute, release the amplifier while master
+	 * attenuation is still maximal, then ramp up. Fault, sleep, ACC,
+	 * timed mute and other active reasons remain authoritative. */
+	if (CD3313_HIFI && target < 63 && d->gpio_muted &&
+	    d->regs.desired[0] == 63 && d->regs.applied[0] == 63 &&
+	    !d->sleeping && !d->unmute_pending && d->regs.ready &&
+	    !cd3313_should_mute(d->reasons, d->hfp, d->acc)) {
+		mute_update(d);
+		if (!d->gpio_muted)
+			msleep(10);
+	}
+	fade(d, target, 1, 1);
+	if (CD3313_HIFI && !louder)
 		loudness_update(d);
+	if (CD3313_HIFI && target == 63 && !d->gpio_muted &&
+	    d->regs.ready && !d->sleeping &&
+	    (d->reasons & BIT(MUTE_CHANNEL)))
+		msleep(10);
 	if (d->volume) {
 		if (!d->sleeping && d->regs.ready &&
 		    (d->reasons & BIT(MUTE_VOLUME)))
@@ -229,10 +267,14 @@ static void select_source(struct cd3313 *d, unsigned int source)
 static void tone(struct cd3313 *d, bool treble, int value)
 {
 	bool was_ready = d->regs.ready;
-	int ret = CD3313_HIFI ?
-		cd3313_set_tone_index(&d->regs, treble, cd3313_hifi_tone_index(treble, value)) :
-		cd3313_set_tone(&d->regs, treble, value);
+	int ret;
 
+	if (CD3313_HIFI) {
+		d->manual_tone[treble] = cd3313_hifi_tone_index(treble, value);
+		managed_tone(d, treble);
+		return;
+	}
+	ret = cd3313_set_tone(&d->regs, treble, value);
 	transport_result(d, ret, was_ready);
 }
 
@@ -588,12 +630,18 @@ static ssize_t cmd_read(struct file *file, char __user *buf,
 		"mixing state    : %d\nhfp activity    : %d\nacc activity    : %d\n"
 		"loudness on     : %d\nchannel status:\n",
 		names[d->source], d->source, d->volume, d->reasons,
-		d->mixing, d->hfp, d->acc, !(d->regs.desired[5]&4) ? 4 : 0);
+		d->mixing, d->hfp, d->acc,
+		(CD3313_HIFI ? d->loudness_requested : !(d->regs.desired[5]&4)) ? 4 : 0);
 	for (i = 0; i < 7; i++)
 		n += scnprintf(text+n, capacity-n, "channel %6s(%u) : mute:%x, gain %u\n",
 			names[i], i, d->channel_mute[i], d->gain[i]);
 	n += scnprintf(text+n, capacity-n, "applied valid: 0x%x; last error: %d\n",
 		      d->regs.valid, d->last_error);
+	if (CD3313_HIFI)
+		n += scnprintf(text+n, capacity-n,
+			"hardware loudness: %u; manual tone indices: %u,%u; GPIO mute: %u\\n",
+			!(d->regs.desired[5]&4), d->manual_tone[0], d->manual_tone[1],
+			d->gpio_muted);
 	mutex_unlock(&d->state);
 	ret = simple_read_from_buffer(buf, count, pos, text, n);
 	kfree(text);
@@ -668,6 +716,7 @@ static int probe(struct i2c_client *client, const struct i2c_device_id *id)
 		for (i = 0; i < 7; i++)
 			d->gain[i] = 3;
 		d->regs.desired[5] = 0x5f;
+		d->manual_tone[0] = d->manual_tone[1] = 7;
 		/* Both 0x7 and 0xf encode 0 dB (datasheet 4.3.7).
 		 * Start with the same canonical bytes as managed tone commands. */
 		d->regs.desired[6] = cd3313_tone_byte(false, 7);
