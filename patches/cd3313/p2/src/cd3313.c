@@ -639,7 +639,7 @@ static ssize_t cmd_read(struct file *file, char __user *buf,
 		      d->regs.valid, d->last_error);
 	if (CD3313_HIFI)
 		n += scnprintf(text+n, capacity-n,
-			"hardware loudness: %u; manual tone indices: %u,%u; GPIO mute: %u\\n",
+			"hardware loudness: %u; manual tone indices: %u,%u; GPIO mute: %u\n",
 			!(d->regs.desired[5]&4), d->manual_tone[0], d->manual_tone[1],
 			d->gpio_muted);
 	mutex_unlock(&d->state);
