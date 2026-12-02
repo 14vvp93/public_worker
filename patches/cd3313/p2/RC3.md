@@ -1,0 +1,9 @@
+# RC3 (experimental)
+
+Owner reports RC2 plays audio but is too quiet, binary loudness sounds dull with a noticeable threshold, and Play/Pause clicks. No new live HAL trace was available. RC2 is preserved.
+
+- Restore stock 0..40 master attenuation table, retain RC2 input gain cap (maximum +3.75 dB) and speaker/EQ mapping. 0 dB attenuation at maximum is not a guarantee of analog headroom. Start hardware tests at low volume.
+- Managed loudness uses analog Bass/Treble register offsets instead of enabling the fixed hardware filter. Bass +4 dB at 1..6, +2 dB at 7..16; treble +2 dB at 1..20; otherwise zero. Manual EQ separately cached; combined positive boost capped at the existing +6/+8 dB limits. Step changes 2 dB, 20 ms per tone write. Thresholds and offsets are experimental; no measured frequency response. Raw diagnostic writes remain raw, but subsequent managed volume/loudness updates can restore managed settings.
+- Ordinary input unmute at maximum attenuation, 10 ms settling, then fade to target. Ordinary channel mute fades down and waits 10 ms before GPIO assertion. Skip duplicate normal GPIO requests; explicit safety assertions remain unconditional. ACC, timed mute, sleep, I2C recovery and RC2 HFP semantics retained. Actual Play/Pause ioctl sequence and electrical click origin not confirmed. No guarantee of click elimination.
+- QEMU virtual GPIO edge counters and attenuation-at-edge tests, host profile matrix (UBSan), previous HFP differential tests, four guest suites. QEMU has no analog waveform model. Test workflow revision a8a71469e451aec687de88b9cc710e452d23377d; results not yet verified.
+- RC3 package not published. Require successful QEMU, then independent MT8163 CRC/layout/ELF build and new artifact; no production readiness claim. Recovery access required for real device test. No modifications to RC2 or main.
