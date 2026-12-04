@@ -107,6 +107,58 @@ jobs:
               print('thumb sample:', '; '.join(f'{x.mnemonic} {x.op_str}' for x in list(md.disasm(raw[0x180:0x1c0],0x180))[:16]))
               if i<3: pathlib.Path(f'analysis/candidate-{i}.bin').write_bytes(raw)
           PY
+      - name: Inspect structural patterns and alternate encodings
+        run: |
+          python - <<'PY' | tee analysis/structure.txt
+          import pathlib, collections, struct, itertools, re
+          d=next(pathlib.Path('analysis').glob('*.upg')).read_bytes()
+          print('First 1024 bytes:')
+          for i in range(0,1024,16): print(f'{i:04x}: {d[i:i+16].hex(" ")}')
+          print('Most frequent bytes:')
+          for phase in range(4):
+              print(phase, [(hex(k),v) for k,v in collections.Counter(d[phase::4]).most_common(24)])
+          print('Most frequent aligned words:')
+          print([(k.hex(),v) for k,v in collections.Counter(d[i:i+4] for i in range(0,len(d)-3,4)).most_common(24)])
+          # A vector table hypothesis must explain both core and external interrupt addresses.
+          # Test a wider family of byte transforms, plus independent rotations on 64-byte blocks.
+          def rol(x,n): return ((x<<n)|(x>>(8-n)))&255
+          def gray(x):
+              x^=x>>1; x^=x>>2; x^=x>>4
+              return x
+          ops=[('xor',lambda x:x^0x17),('sub',lambda x:(x-0x17)&255),('rsub',lambda x:(0x17-x)&255)]
+          norms=[]
+          for label,f in ops:
+              for n,g in [('raw',lambda x:x),('gray',gray),('grayenc',lambda x:x^(x>>1))]:
+                  norms.append((label+'-'+n,bytes(g(f(x)) for x in range(256))))
+          # Fixed bit permutations after normalization, plus word/byte diagnostics.
+          groups=[[],[]]
+          for label,norm in norms:
+              for perm in itertools.permutations(range(8)):
+                  def p(x): return sum(((x>>i)&1)<<j for i,j in enumerate(perm))
+                  targets=[p(norm[x]) for x in (0xd7,0xf7,0x0f)]
+                  if targets[:2]!=[0x20,0x08] and targets[2]!=0x08: continue
+                  table=bytes(p(x) for x in range(256))
+                  for idx,start in enumerate((0x80,0xc0)):
+                      if idx==0 and targets[:2]!=[0x20,0x08]: continue
+                      if idx==1 and targets[2]!=0x08: continue
+                      w=struct.unpack('<16I',d[start:start+64].translate(table))
+                      if idx==0 and (w[0]%4 or not 0x20000000<=w[0]<0x20080000): continue
+                      good=sum(x==0 or (0x08000000<=x<0x08020000 and x&1) for x in w[idx==0:])
+                      if good<13: continue
+                      groups[idx].append((good,label,str(perm),table,w))
+          for i,group in enumerate(groups):
+              print('group',i,'candidate count',len(group))
+              # Rank by even/odd code byte distribution and plausible addresses.
+              ranked=[]
+              for good,label,perm,table,w in group:
+                  h=collections.Counter(d[0x200+1::2].translate(table))
+                  # Common Thumb high bytes; negative weight for unlikely high-byte values.
+                  score=sum(h[x] for x in (0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27,0x46,0x47,0x48,0x49,0x4a,0x4b,0x68,0x69,0x60,0xb5,0xbd,0xf0,0xf7))
+                  ranked.append((score,good,label,perm,table,w))
+              for score,good,label,perm,table,w in sorted(ranked,reverse=True)[:8]:
+                  print(score,good,label,perm,'vectors',[hex(v) for v in w])
+                  print('decoded code sample',d[0x200:0x240].translate(table).hex(' '))
+          PY
       - name: Upload static inspection
         if: always()
         uses: actions/upload-artifact@v4
@@ -115,4 +167,5 @@ jobs:
           path: |
             analysis/inspection.txt
             analysis/transformations.txt
+            analysis/structure.txt
           if-no-files-found: warn
