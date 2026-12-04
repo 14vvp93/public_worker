@@ -46,10 +46,73 @@ jobs:
           for v in [0x28f,0x290,0x291,0x400,0x401,0x201,0x202,0x215]:
               print(hex(v), 'LE16:', d.count(struct.pack('<H',v)), 'LE32:', d.count(struct.pack('<I',v)))
           PY
+      - name: Test reversible byte transformations
+        run: |
+          python -m pip install --quiet capstone
+          python - <<'PY' | tee analysis/transformations.txt
+          import itertools, pathlib, struct, collections
+          from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS
+          d=next(pathlib.Path('analysis').glob('*.upg')).read_bytes()
+          # Repeated 0x17 suggests an encoded zero; the apparent table begins at 0x80.
+          # Test this hypothesis, rather than claiming a confirmed architecture.
+          def rol(x,n): return ((x<<n)|(x>>(8-n)))&255
+          def norm(x,mode,k=0):
+              if mode==0: return x^0x17
+              if mode==1: return (x-0x17)&255
+              if mode==2: return (0x17-x)&255
+              if mode==3: return ((x^k)-(0x17^k))&255
+              return (((x+k)&255)^((0x17+k)&255))
+          cands={}
+          def consider(table,desc):
+              if table[0x17] or table[0xd7] not in (0x10,0x20) or table[0xf7] not in (0x01,0x04,0x08,0x10,0x18): return
+              head=d[0x80:0x180].translate(table)
+              words=struct.unpack('<64I',head)
+              sp=words[0]
+              if sp%4 or sp&0xffffff > 0x80000: return
+              base=words[1]&0xffff0000
+              first=words[1:7]
+              if not all(v&1 and (v&0xffff0000)==base for v in first): return
+              if not (max(first)-min(first)<len(d)): return
+              if table in cands: return
+              good=sum(v==0 or v&1 for v in words[:48])
+              cands[table]=(good,desc,sp,first,words[16:24])
+          for mode in range(5):
+              for k in (range(256) if mode>=3 else [0]):
+                  for r in range(8):
+                      for mult in range(1,256,2):
+                          if (rol(norm(0xd7,mode,k),r)*mult)&255 not in (0x10,0x20): continue
+                          if (rol(norm(0xf7,mode,k),r)*mult)&255 not in (0x01,0x04,0x08,0x10,0x18): continue
+                          consider(bytes((rol(norm(x,mode,k),r)*mult)&255 for x in range(256)),f'mode={mode} key={k} rot={r} mult={mult}')
+          for mode in range(3):
+              for perm in itertools.permutations(range(8)):
+                  def permute(x): return sum(((x>>i)&1)<<j for i,j in enumerate(perm))
+                  if permute(norm(0xd7,mode)) not in (0x10,0x20) or permute(norm(0xf7,mode)) not in (0x01,0x04,0x08,0x10,0x18): continue
+                  consider(bytes(permute(norm(x,mode)) for x in range(256)),f'mode={mode} perm={perm}')
+          print('Candidate count:',len(cands))
+          md=Cs(CS_ARCH_ARM,CS_MODE_THUMB|CS_MODE_MCLASS)
+          md.skipdata=True
+          ranked=[]
+          for table,(score,desc,sp,first,irq) in cands.items():
+              raw=d.translate(table)
+              # Rank by recognizable common Thumb instruction encodings and odd vectors.
+              code=raw[0x180:]
+              hist=collections.Counter(code[1::2])
+              score+=sum(hist[x] for x in (0xb5,0xbd,0x47,0x48,0x49,0x46,0xf0,0x68,0x60))
+              ranked.append((score,desc,table,sp,first,irq))
+          for i,(score,desc,table,sp,first,irq) in enumerate(sorted(ranked,reverse=True)[:12]):
+              raw=d.translate(table)
+              print('rank',i,'score',score,desc,'SP',hex(sp),'vectors',[hex(x) for x in first],'IRQ',[hex(x) for x in irq])
+              print('strings:',[s[:70] for s in __import__('re').findall(rb'[ -~]{6,}',raw)[:12]])
+              print('code bytes at 0x180:',raw[0x180:0x1c0].hex(' '))
+              print('thumb sample:', '; '.join(f'{x.mnemonic} {x.op_str}' for x in list(md.disasm(raw[0x180:0x1c0],0x180))[:16]))
+              if i<3: pathlib.Path(f'analysis/candidate-{i}.bin').write_bytes(raw)
+          PY
       - name: Upload static inspection
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: raise-mzd05-inspection
-          path: analysis/inspection.txt
+          path: |
+            analysis/inspection.txt
+            analysis/transformations.txt
           if-no-files-found: warn
