@@ -1,0 +1,55 @@
+name: Raise MZD05 static research
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-mzd05-research.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download public firmware
+        run: |
+          python -m pip install --quiet gdown
+          mkdir -p analysis
+          gdown 'https://drive.google.com/uc?id=16xRcD3OjP1mrmcan23boq2Os2wzb3dMR' -O analysis/MZD-RZ-05-0113-N12.upg
+          file analysis/*.upg
+          sha256sum analysis/*.upg
+      - name: Inspect bytes without executing firmware
+        run: |
+          python - <<'PY' | tee analysis/inspection.txt
+          import collections, math, pathlib, re, struct
+          p = next(pathlib.Path('analysis').glob('*.upg'))
+          d = p.read_bytes()
+          def entropy(b):
+              return -sum((n/len(b))*math.log2(n/len(b)) for n in collections.Counter(b).values()) if b else 0
+          print('size:', len(d), 'entropy:', round(entropy(d), 3))
+          print('header:', d[:256].hex(' '))
+          print('trailer:', d[-128:].hex(' '))
+          if not d or d.lstrip().startswith((b'<!DOCTYPE', b'<html')):
+              raise SystemExit('Not a valid binary download')
+          print('entropy by 4KiB block:')
+          for i in range(0,len(d),4096):
+              print(f'{i:08x}: {entropy(d[i:i+4096]):.3f}')
+          print('ASCII strings (first 150):')
+          for m in list(re.finditer(rb'[ -~]{5,}',d))[:150]:
+              print(f'{m.start():08x}: {m.group().decode()}')
+          print('Possible Cortex-M vector tables (heuristic; not validated):')
+          for i in range(0,len(d)-32,4):
+              sp,reset,*irq=struct.unpack_from('<8I',d,i)
+              if 0x20000000 <= sp <= 0x20080000 and sp%4==0 and 0x08000001 <= reset < 0x08200000 and reset&1 and sum(0x08000001<=x<0x08200000 and x&1 for x in irq)>=3:
+                  print(f'{i:08x}: SP={sp:08x} RESET={reset:08x}')
+          print('Potential raw CAN ID constants (matches alone prove nothing):')
+          for v in [0x28f,0x290,0x291,0x400,0x401,0x201,0x202,0x215]:
+              print(hex(v), 'LE16:', d.count(struct.pack('<H',v)), 'LE32:', d.count(struct.pack('<I',v)))
+          PY
+      - name: Upload static inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raise-mzd05-inspection
+          path: analysis/inspection.txt
+          if-no-files-found: warn
