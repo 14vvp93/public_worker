@@ -1,0 +1,47 @@
+name: Raise additional firmware samples
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-additional-samples.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download public samples and inspect
+        run: |
+          python -m pip install --quiet gdown==5.2.0
+          mkdir -p analysis
+          python - <<'PY' | tee analysis/report.txt
+          import gdown, hashlib, pathlib, base64
+          samples = {
+              "VW-RZ-08-0040.212.04-HSE-N12-Speak.upg": "1PFpT-MBJ_qKp0njk8s1PJ0JOvGqwyERA",
+              "B1-D-VW-RZ-01-0002.01-B1.upg": "1Aly-Ywua68b-pl_AxXTUBPcAbegTJPru",
+              "instructions1.txt": "1AAiSYgm7l2cHBdh5mhSGGuViuIVzldQp",
+              "instructions2.txt": "1vVa8jd0RvsrIZ2hF0Fp60Hyi79w8kRti",
+          }
+          for name, ident in samples.items():
+              try:
+                  p = pathlib.Path("analysis") / name
+                  if not gdown.download(id=ident, output=str(p), quiet=True):
+                      raise RuntimeError("download failed")
+                  d = p.read_bytes()
+                  print(name, len(d), hashlib.sha256(d).hexdigest())
+                  if name.endswith(".upg"):
+                      print("HEADER", d[:128].hex())
+                      print("TAIL", d[-64:].hex())
+                      if len(d) <= 262144 and not d.lstrip().lower().startswith(b"<"):
+                          for off in range(0, len(d), 384):
+                              print("SAMPLE", name, f"{off:08x}", base64.b64encode(d[off:off+384]).decode())
+                  else:
+                      print(d.decode("utf-8", errors="replace")[:4000])
+              except Exception as e:
+                  print(name, type(e).__name__, str(e))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raise-additional-samples
+          path: analysis/
