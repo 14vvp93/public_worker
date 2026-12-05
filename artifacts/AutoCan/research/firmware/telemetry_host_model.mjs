@@ -15,6 +15,10 @@ export function model() {
     },
     offer(now, queueUsed, stockPending, accept) {
       now >>>= 0;
+      // Expire even when congested, so old samples cannot revive after wrap.
+      for (let i=0;i<cache.length;i++) {
+        if (cache[i] && age(now,cache[i].time)>=1000) cache[i]=null;
+      }
       if (last !== null && age(now,last) < 200) return null;
       last = now;
       // Optional packet never waits, and never queues ahead of stock traffic.
@@ -68,6 +72,13 @@ export function runTests() {
   check(m.offer(71,0,false,yes)===null,"wrap rate");
   check(m.offer(72,0,false,yes)[0]===1,"wrap fresh");
   check(m.offer(872,0,false,yes)[0]===0,"wrap stale");
+  m=model();
+  m.observe(frame(0x700,99),0);
+  check(m.offer(0,0,false,yes)[0]===1,"long uptime initial");
+  check(m.offer(1000,255,true,yes)===null,"expire during congestion");
+  check(m.offer(0x80000000,0,false,yes)[0]===0,"long uptime stale");
+  check(m.offer(0xffffff00,0,false,yes)[0]===0,"before full wrap stale");
+  check(m.offer(10,0,false,yes)[0]===0,"no stale revival after full wrap");
   for(let used=1;used<=255;used++) {
     m=model();
     check(m.offer(0,used,false,()=>{throw Error("busy enqueue");})===null,"busy "+used);
