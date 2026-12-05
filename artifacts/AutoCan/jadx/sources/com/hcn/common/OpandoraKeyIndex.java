@@ -1,0 +1,52 @@
+package com.hcn.common;
+
+/* loaded from: classes8.dex */
+public class OpandoraKeyIndex {
+    public static final int KEY_0 = 7;
+    public static final int KEY_1 = 8;
+    public static final int KEY_2 = 9;
+    public static final int KEY_3 = 10;
+    public static final int KEY_4 = 11;
+    public static final int KEY_5 = 12;
+    public static final int KEY_6 = 13;
+    public static final int KEY_7 = 14;
+    public static final int KEY_8 = 15;
+    public static final int KEY_9 = 16;
+    public static final int KEY_AIR_AUTO = 98;
+    public static final int KEY_AIR_BACK_DEFROST = 97;
+    public static final int KEY_AIR_FRONT_DEFROST = 96;
+    public static final int KEY_AIR_OFF_ON = 99;
+    public static final int KEY_AS = 297;
+    public static final int KEY_AUDIO = 209;
+    public static final int KEY_BAND = 304;
+    public static final int KEY_CALL_OFF = 307;
+    public static final int KEY_CALL_ON = 302;
+    public static final int KEY_EQ = 308;
+    public static final int KEY_MENU = 314;
+    public static final int KEY_MODE = 285;
+    public static final int KEY_MUTE = 164;
+    public static final int KEY_NAV = 298;
+    public static final int KEY_PAUSE = 127;
+    public static final int KEY_PLAY = 126;
+    public static final int KEY_POWER = 26;
+    public static final int KEY_RANDOM = 296;
+    public static final int KEY_REPEAT = 286;
+    public static final int KEY_RETURN = 4;
+    public static final int KEY_SCAN = 295;
+    public static final int KEY_SEEK_DOWN = 87;
+    public static final int KEY_SEEK_STEP_DOWN = 274;
+    public static final int KEY_SEEK_STEP_UP = 275;
+    public static final int KEY_SEEK_UP = 88;
+    public static final int KEY_SMART_CCW = 312;
+    public static final int KEY_SMART_CW = 313;
+    public static final int KEY_UICC_A2DP = 331;
+    public static final int KEY_UICC_AUX = 301;
+    public static final int KEY_UICC_HOME = 3;
+    public static final int KEY_UICC_PLAY_PAUSE = 85;
+    public static final int KEY_UICC_RETURN = 4;
+    public static final int KEY_UICC_SETTINGS = 314;
+    public static final int KEY_UICC_TIME_SET = 329;
+    public static final int KEY_UICC_VOICE_WAKEUP = 231;
+    public static final int KEY_VOL_ADD = 24;
+    public static final int KEY_VOL_DEC = 25;
+}

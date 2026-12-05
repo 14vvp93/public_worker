@@ -1,0 +1,742 @@
+package com.hcn.autocan.oudi.venucia;
+
+import android.content.Context;
+import android.os.Message;
+import android.text.format.Time;
+import android.view.MotionEvent;
+import android.view.View;
+import com.hcn.autocan.CanApp;
+import com.hcn.autocan.R;
+import com.hcn.autocan.View.CanDoorWindow;
+import com.hcn.autocan.View.CanRadarVedioWindow;
+import com.hcn.autocan.activity.CanActivity;
+import com.hcn.autocan.hiworld.ford.Fragment_AirSetMondeo;
+import com.hcn.autocan.hiworld.gm.air.AIR;
+import com.hcn.autocan.hiworld.gm.air.CanAirWindowDisp;
+import com.hcn.autocan.hiworld.gm.air.IAir;
+import com.hcn.autocan.hiworld.gm.setting.HW_SettingFragmet;
+import com.hcn.autocan.hiworld.gm.setting.IMenuItem;
+import com.hcn.autocan.hiworld.gm.setting.ISettingItem;
+import com.hcn.autocan.hiworld.gm.setting.MenuItem;
+import com.hcn.base.CanBaseData;
+import com.hcn.base.CanDataBaseDecorder;
+import com.hcn.common.OpandoraKeyIndex;
+import com.hcn.skin2.Skin2;
+import com.hcn.util.ConvertHelper;
+import com.hcn.util.Util;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import kotlin.UByte;
+
+/* loaded from: classes8.dex */
+public class OD_Venucia_18_D60_EV extends CanDataBaseDecorder {
+    int[] AIR_INVISIBLE_ID;
+    int[][] Menu;
+    int[] VISIBLE_ID;
+    private byte[] airArr;
+    private IAir air_obj;
+    ArrayList<IMenuItem> allMenu;
+    protected CanAirWindowDisp mAirView;
+    CanBaseData mCanbusData;
+    private final CanRadarVedioWindow.RadarOnClick mRadarOnClick;
+    IMenuItem menuSetting;
+    int old_minute;
+    private int preDoor;
+    private int prekeycode;
+    ArrayList<ISettingItem> settingList;
+    Time time;
+
+    public OD_Venucia_18_D60_EV(Context mContext) {
+        super(mContext);
+        this.mAirView = null;
+        this.Menu = new int[][]{new int[]{R.drawable.can_air, R.string.main_carAir}};
+        this.mRadarOnClick = null;
+        this.AIR_INVISIBLE_ID = new int[]{R.id.air_set_ion, R.id.air_set_fornt_heat, R.id.air_set_dual, R.id.air_set_left_chair_wind, R.id.air_set_right_chair_wind, R.id.air_set_wind_up};
+        this.VISIBLE_ID = new int[]{R.id.air_set_sync, R.id.air_set_ac_max, R.id.air_set_wind_palle, R.id.air_set_wind_pall_down, R.id.air_set_wind_up_down, R.id.air_set_wind_down, R.id.air_set_fornt_heat};
+        this.allMenu = new ArrayList<>();
+        this.menuSetting = new MenuItem();
+        this.settingList = new ArrayList<>();
+        this.airArr = null;
+        this.prekeycode = 0;
+        this.preDoor = -1;
+        this.time = null;
+        this.old_minute = -1;
+        AIR air = new AIR();
+        this.air_obj = air;
+        air.setInvisibleID(this.AIR_INVISIBLE_ID);
+        this.air_obj.setVisibleID(this.VISIBLE_ID);
+        this.mAirView = new CanAirWindowDisp(R.layout.ac_layout_all, this.air_obj);
+        this.mRadarVedioView = new CanRadarVedioWindow(R.layout.radarview_layout, this);
+        this.mRadarVedioView.SetRadarDisplay(0, true);
+        this.air_obj.setAirWindModeType(1);
+        this.mDoorView = new CanDoorWindow(R.layout.door_layout);
+        if (this.mCanbusData == null) {
+            this.mCanbusData = getCanbusData();
+        }
+        initSetting();
+    }
+
+    private void initSetting() {
+        this.settingList.clear();
+        this.menuSetting.setMenuTitle(getStr(R.string.main_canset));
+        this.menuSetting.setSettingItem(this.settingList);
+        this.allMenu = addToMenu(this.allMenu, this.menuSetting);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public ArrayList<IMenuItem> getMenuItemList() {
+        return this.allMenu;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void OnItemClickCanMenuFragment(CanActivity canActivity, int imageID) {
+        super.OnItemClickCanMenuFragment(canActivity, imageID);
+        if (canActivity == null) {
+            return;
+        }
+        if (imageID == R.drawable.can_air) {
+            canActivity.switchFragment(Fragment_AirSetMondeo.class.getName());
+        }
+        if (imageID == R.drawable.can_setting) {
+            canActivity.switchFragment(HW_SettingFragmet.class.getName());
+        }
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void RequestData() {
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public CanBaseData getCanbusData() {
+        if (this.mCanbusData == null) {
+            this.mCanbusData = new CanBaseData() { // from class: com.hcn.autocan.oudi.venucia.OD_Venucia_18_D60_EV.1
+            };
+        }
+        return this.mCanbusData;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public int[][] getMainMenuItemData() {
+        return this.Menu;
+    }
+
+    /* JADX WARN: Can't fix incorrect switch cases order, some code will duplicate */
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public boolean ParseData(byte[] pData, int size) {
+        switch (pData[0] & UByte.MAX_VALUE) {
+            case 33:
+                readSwcButton(pData);
+                return false;
+            case 35:
+                if (!Util.checkDiff(pData, this.airArr, pData[1], 2)) {
+                    return false;
+                }
+                readAirInfo(pData, size);
+                this.airArr = pData;
+                this.mCanbusData.setRefreshType(CanBaseData.OutdoorTempType);
+                NotifyUI(this.mCanbusData, 0);
+                return false;
+            case 36:
+            case 37:
+                readRadarInfo(pData, size);
+                return false;
+            case 40:
+                readDoorInfo(pData);
+                return false;
+            case 48:
+                readAngleInfo(pData);
+                return false;
+            case 127:
+                readVersionInfo(pData, size);
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    private void readRadarInfo(byte[] pData, int size) {
+        if ((pData[0] & UByte.MAX_VALUE) == 36) {
+            this.mRadarVedioView.mRearLeft = getRadarLevel(pData[2]);
+            this.mRadarVedioView.mRearMidLeft = getRadarLevel(pData[3]);
+            this.mRadarVedioView.mRearMidRight = getRadarLevel(pData[4]);
+            this.mRadarVedioView.mRearRight = getRadarLevel(pData[5]);
+        } else {
+            this.mRadarVedioView.mFrontLeft = getRadarLevel(pData[2]);
+            this.mRadarVedioView.mFrontMidLeft = getRadarLevel(pData[3]);
+            this.mRadarVedioView.mFrontMidRight = getRadarLevel(pData[4]);
+            this.mRadarVedioView.mFrontRight = getRadarLevel(pData[5]);
+        }
+        if (this.mRadarVedioView.getShow()) {
+            this.mRadarVedioView.RefreshUpdata();
+        }
+    }
+
+    private int getRadarLevel(int data) {
+        if (data == 4) {
+            return 1;
+        }
+        if (data == 3) {
+            return 3;
+        }
+        if (data == 2) {
+            return 5;
+        }
+        if (data != 1) {
+            return 8;
+        }
+        return 7;
+    }
+
+    private void readPanelInfo(byte[] pData) {
+        if ((pData[2] & UByte.MAX_VALUE) == 11) {
+            PerformSWCKey(pData[3] & UByte.MAX_VALUE, 313);
+            return;
+        }
+        if ((pData[2] & UByte.MAX_VALUE) == 12) {
+            PerformSWCKey(pData[3] & UByte.MAX_VALUE, 312);
+        } else if (pData[3] == 0) {
+            handleSWCRelease(this.mCurrentSWCKeyCode);
+            this.prekeycode = 0;
+        } else {
+            setPanelInfo(pData[2] & UByte.MAX_VALUE);
+        }
+    }
+
+    private void setPanelInfo(int keycode) {
+        if (keycode == this.prekeycode) {
+        }
+        this.prekeycode = keycode;
+        this.mbSWCLongPress = false;
+        this.mSWCKeyIntervalTime = System.currentTimeMillis();
+        this.mHandler.removeMessages(4096);
+        switch (keycode) {
+            case 1:
+                this.mCurrentSWCKeyCode = 26;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 2:
+                this.mCurrentSWCKeyCode = 302;
+                break;
+            case 3:
+                this.mCurrentSWCKeyCode = OpandoraKeyIndex.KEY_MUTE;
+                break;
+            case 4:
+            case 20:
+                if (CanDataBaseDecorder.BTinfo2.bt_status == 10 || CanDataBaseDecorder.BTinfo2.bt_status == 13) {
+                    this.mCurrentSWCKeyCode = 302;
+                    break;
+                } else {
+                    this.mCurrentSWCKeyCode = 307;
+                    break;
+                }
+            case 5:
+                this.mCurrentSWCKeyCode = 310;
+                break;
+            case 6:
+                this.mCurrentSWCKeyCode = 314;
+                break;
+            case 7:
+                this.mCurrentSWCKeyCode = 4;
+                break;
+            case 8:
+                this.mCurrentSWCKeyCode = 304;
+                break;
+            case 9:
+                this.mCurrentSWCKeyCode = 209;
+                break;
+            case 10:
+                this.mCurrentSWCKeyCode = 85;
+                break;
+            case 13:
+                this.mCurrentSWCKeyCode = 308;
+                break;
+            case 14:
+                this.mCurrentSWCKeyCode = 25;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 15:
+                this.mCurrentSWCKeyCode = 24;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 16:
+                this.mCurrentSWCKeyCode = 314;
+                break;
+            case 17:
+                this.mCurrentSWCKeyCode = 88;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 18:
+                this.mCurrentSWCKeyCode = 87;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 19:
+                this.mCurrentSWCKeyCode = OpandoraKeyIndex.KEY_NAV;
+                break;
+        }
+    }
+
+    private void readVersionInfo(byte[] pData, int size) {
+        String isoString = new String(pData, StandardCharsets.ISO_8859_1);
+        this.mCanbusData.CanVersion = isoString.substring(2, size - 1);
+        this.mCanbusData.setRefreshType(CanBaseData.CanVersionType);
+        NotifyUI(this.mCanbusData, pData[1]);
+    }
+
+    private void readAirInfo(byte[] pData, int size) {
+        this.air_obj.airPower(Util.getData(pData[2], 7));
+        this.air_obj.AC(Util.getData(pData[2], 6));
+        if (Util.getData(pData[2], 5) == 0) {
+            this.air_obj.cycleMode(2);
+        } else if (Util.getData(pData[2], 5) == 1) {
+            this.air_obj.cycleMode(1);
+        }
+        if (Util.getData(pData[2], 4) == 1) {
+            this.air_obj.ACMax(2);
+        } else {
+            this.air_obj.ACMax(0);
+        }
+        this.air_obj.autoMode(Util.getData(pData[2], 3));
+        this.air_obj.Sync(Util.getData(pData[2], 2));
+        this.air_obj.rearDisFog(Util.getData(pData[2], 1));
+        this.air_obj.frontDisFog(Util.getData(pData[2], 0));
+        this.air_obj.windMode(dealWindMode(pData[3] & UByte.MAX_VALUE));
+        this.air_obj.windLevel(pData[4] & UByte.MAX_VALUE);
+        if ((pData[5] & UByte.MAX_VALUE) == 0) {
+            this.air_obj.setLeftTemp("LO");
+        } else if ((pData[5] & UByte.MAX_VALUE) == 255) {
+            this.air_obj.setLeftTemp("HI");
+        } else if (pData[5] >= 18 && pData[5] <= 32) {
+            this.air_obj.setLeftTemp((pData[5] & UByte.MAX_VALUE) + getStr(R.string.Centigrade));
+        } else {
+            this.air_obj.setLeftTemp("--");
+        }
+        if ((pData[6] & UByte.MAX_VALUE) == 0) {
+            this.air_obj.setRightTemp("LO");
+        } else if ((pData[6] & UByte.MAX_VALUE) == 255) {
+            this.air_obj.setRightTemp("HI");
+        } else if (pData[6] >= 18 && pData[6] <= 32) {
+            this.air_obj.setRightTemp((pData[6] & UByte.MAX_VALUE) + getStr(R.string.Centigrade));
+        } else {
+            this.air_obj.setRightTemp("--");
+        }
+        this.air_obj.leftChairHeat(Util.getData(pData[7], 4, 7));
+        this.air_obj.rightChairHeat(Util.getData(pData[7], 0, 3));
+        if ((this.air_obj.getPowerFlag() == 1 || this.air_obj.getWind_level() > 0) && CanApp.air_show) {
+            this.mAirView.Refresh();
+        } else if (this.mAirView.getShow()) {
+            this.mAirView.HideMsg();
+        }
+    }
+
+    private int dealWindMode(int data) {
+        switch (data) {
+            case 0:
+                return 2;
+            case 1:
+                return 3;
+            case 2:
+                return 1;
+            case 3:
+                return 5;
+            default:
+                return 0;
+        }
+    }
+
+    private void readSwcButton(byte[] pData) {
+        if (pData[3] == 0) {
+            handleSWCRelease(this.mCurrentSWCKeyCode);
+            this.prekeycode = 0;
+        } else {
+            handleSWCPress(pData[2] & UByte.MAX_VALUE);
+        }
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void handleSWCPress(int keycode) {
+        if (keycode == this.prekeycode) {
+        }
+        this.prekeycode = keycode;
+        this.mbSWCLongPress = false;
+        this.mSWCKeyIntervalTime = System.currentTimeMillis();
+        this.mHandler.removeMessages(4096);
+        switch (keycode) {
+            case 1:
+                this.mCurrentSWCKeyCode = 24;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 2:
+                this.mCurrentSWCKeyCode = 25;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 3:
+                this.mCurrentSWCKeyCode = 88;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 4:
+                this.mCurrentSWCKeyCode = 87;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 6:
+                this.mCurrentSWCKeyCode = OpandoraKeyIndex.KEY_MUTE;
+                break;
+            case 7:
+                this.mCurrentSWCKeyCode = OpandoraKeyIndex.KEY_MODE;
+                break;
+            case 8:
+                this.mCurrentSWCKeyCode = OpandoraKeyIndex.KEY_UICC_VOICE_WAKEUP;
+                break;
+            case 9:
+                if (CanDataBaseDecorder.BTinfo2.bt_status == 10 || CanDataBaseDecorder.BTinfo2.bt_status == 13) {
+                    this.mCurrentSWCKeyCode = 302;
+                    break;
+                } else {
+                    this.mCurrentSWCKeyCode = 307;
+                    break;
+                }
+            case 10:
+                Util.goToFragment(this.mServiceContext, Fragment_AirSetMondeo.class.getName());
+                break;
+        }
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void handleSWCRelease(int keycode) {
+        if (this.mbSWCLongPress) {
+            this.mbSWCLongPress = false;
+            this.mHandler.removeMessages(4096);
+            this.mCurrentSWCKeyCode = 0;
+            this.mSWCKeyIntervalTime = 0L;
+            return;
+        }
+        this.mHandler.removeMessages(4096);
+        if (keycode != 0) {
+            PerformSWCKey(keycode);
+        }
+        this.mCurrentSWCKeyCode = 0;
+        this.mSWCKeyIntervalTime = 0L;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void handleSWCLongPress() {
+        this.mSWCKeyIntervalTime = System.currentTimeMillis();
+        super.handleSWCLongPress();
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void HandleCanbusMessage(Message msg) {
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void USBMusicInfo(int mUpdateType, int mUsbState, int mPlayState, int mPlayMode, int mTotleIndex, int mCurrentIndex, int mProgress, String mTitle, String mAlbum, String mArtist, String mDisplayname, int mHour, int mMinute, int mSecond) {
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void ModeChangCallBack(int curMode, String packageName) {
+        super.ModeChangCallBack(curMode, packageName);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public boolean RadioInfo() {
+        return false;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void VolumeInfoChangCallBack(boolean isMute, int vol) {
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void eqBalanceInfoChang() {
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void sendStringCmd(String str) {
+        byte[] cmdArr = ConvertHelper.hexString2ByteArray(str);
+        sendCmdToCan(cmdArr, cmdArr.length);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public IAir getAirBean() {
+        if (this.air_obj == null) {
+            this.air_obj = new AIR();
+        }
+        return this.air_obj;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public CanAirWindowDisp getAirWindow() {
+        if (this.mAirView == null) {
+            this.mAirView = new CanAirWindowDisp(R.layout.ac_layout_all, this.air_obj);
+        }
+        return this.mAirView;
+    }
+
+    private void readDoorInfo(byte[] pData) {
+        if (this.preDoor == (pData[2] & UByte.MAX_VALUE)) {
+            return;
+        }
+        this.mDoorView.mRear = Util.getData(pData[2], 3);
+        this.mDoorView.mRearLeft = Util.getData(pData[2], 4);
+        this.mDoorView.mRearRight = Util.getData(pData[2], 5);
+        this.mDoorView.mFrontLeft = Util.getData(pData[2], 6);
+        this.mDoorView.mFrontRight = Util.getData(pData[2], 7);
+        int nIsHasOneOpen = this.mDoorView.mRear + this.mDoorView.mFrontLeft + this.mDoorView.mFrontRight + this.mDoorView.mRearLeft + this.mDoorView.mRearRight;
+        if (nIsHasOneOpen == 0) {
+            this.mDoorView.HideMsg();
+        } else {
+            this.mDoorView.RefreshWithoutTimeout();
+        }
+        this.preDoor = pData[2] & UByte.MAX_VALUE;
+    }
+
+    private void readAngleInfo(byte[] pData) {
+        int direction;
+        int eps;
+        int eps2 = Util.get2byteToInt(pData[2], pData[3]);
+        if (eps2 > 7680) {
+            direction = 1;
+            eps = (eps2 - 7680) / 107;
+        } else {
+            direction = -1;
+            eps = (7680 - eps2) / 107;
+        }
+        if (eps > 54) {
+            eps = 54;
+        }
+        CanRadarVedioWindow.getInst().UpdateBackCarView(direction, (char) eps);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void TimeChangCallBack() {
+        super.TimeChangCallBack();
+        sendTimeInfo();
+    }
+
+    private void sendTimeInfo() {
+        Time time = new Time();
+        this.time = time;
+        time.setToNow();
+        if (this.old_minute == this.time.minute) {
+            this.time = null;
+            return;
+        }
+        byte[] srcCmd = new byte[8];
+        for (int index = 0; index < srcCmd.length; index++) {
+            srcCmd[index] = 0;
+        }
+        srcCmd[0] = -126;
+        srcCmd[1] = 6;
+        srcCmd[2] = (byte) (this.time.year - 2000);
+        srcCmd[3] = (byte) (this.time.month + 1);
+        srcCmd[4] = (byte) this.time.monthDay;
+        srcCmd[5] = (byte) this.time.hour;
+        srcCmd[6] = (byte) this.time.minute;
+        srcCmd[7] = 0;
+        this.old_minute = this.time.minute;
+        sendCmdToCan(srcCmd, srcCmd.length);
+        this.time = null;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public boolean callBackOnTouch(View v, MotionEvent event) {
+        byte[] cmdByte = {-125, 2, 0, 0};
+        switch (Skin2.getId(v)) {
+            case R.id.air_set_ac /* 2131296783 */:
+                if (event.getAction() == 0) {
+                    if (this.air_obj.getACFlag() == 1) {
+                        cmdByte[2] = -92;
+                        cmdByte[3] = 0;
+                        break;
+                    } else {
+                        cmdByte[2] = -92;
+                        cmdByte[3] = 1;
+                        break;
+                    }
+                }
+                break;
+            case R.id.air_set_ac_max /* 2131296787 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -86;
+                    if (this.air_obj.getACMax() == 2) {
+                        cmdByte[3] = 0;
+                        break;
+                    } else {
+                        cmdByte[3] = 1;
+                        break;
+                    }
+                }
+                break;
+            case R.id.air_set_air_off_on /* 2131296796 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -88;
+                    cmdByte[3] = 1;
+                    break;
+                }
+                break;
+            case R.id.air_set_auto /* 2131296800 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -87;
+                    if (this.air_obj.getAutoMode() == 0) {
+                        cmdByte[3] = 1;
+                        break;
+                    } else {
+                        cmdByte[3] = 0;
+                        break;
+                    }
+                }
+                break;
+            case R.id.air_set_back_heat /* 2131296807 */:
+                if (event.getAction() == 0) {
+                    if (this.air_obj.getRearDisFog() == 0) {
+                        cmdByte[2] = -89;
+                        cmdByte[3] = 1;
+                        break;
+                    } else {
+                        cmdByte[2] = -89;
+                        cmdByte[3] = 0;
+                        break;
+                    }
+                }
+                break;
+            case R.id.air_set_cycle_btn /* 2131296829 */:
+                if (event.getAction() == 0) {
+                    if (this.air_obj.getCycleMode() == 1) {
+                        cmdByte[2] = -91;
+                        cmdByte[3] = 1;
+                        break;
+                    } else {
+                        cmdByte[2] = -91;
+                        cmdByte[3] = 0;
+                        break;
+                    }
+                }
+                break;
+            case R.id.air_set_fan_add /* 2131296842 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -96;
+                    cmdByte[3] = 1;
+                    break;
+                }
+                break;
+            case R.id.air_set_fan_dec /* 2131296848 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -96;
+                    cmdByte[3] = 0;
+                    break;
+                }
+                break;
+            case R.id.air_set_fornt_heat /* 2131296864 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -93;
+                    cmdByte[3] = 4;
+                    break;
+                }
+                break;
+            case R.id.air_set_left_heat /* 2131296894 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -84;
+                    cmdByte[3] = 0;
+                    break;
+                }
+                break;
+            case R.id.air_set_left_t_add /* 2131296898 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -95;
+                    cmdByte[3] = 1;
+                    break;
+                }
+                break;
+            case R.id.air_set_left_t_dec /* 2131296901 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -95;
+                    cmdByte[3] = 0;
+                    break;
+                }
+                break;
+            case R.id.air_set_right_heat /* 2131296967 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -83;
+                    cmdByte[3] = 0;
+                    break;
+                }
+                break;
+            case R.id.air_set_right_t_add /* 2131296971 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -94;
+                    cmdByte[3] = 1;
+                    break;
+                }
+                break;
+            case R.id.air_set_right_t_dec /* 2131296974 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -94;
+                    cmdByte[3] = 0;
+                    break;
+                }
+                break;
+            case R.id.air_set_sync /* 2131296991 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -85;
+                    if (this.air_obj.getSyncFlag() == 0) {
+                        cmdByte[3] = 1;
+                        break;
+                    } else {
+                        cmdByte[3] = 0;
+                        break;
+                    }
+                }
+                break;
+            case R.id.air_set_wind_down /* 2131297013 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -93;
+                    cmdByte[3] = 3;
+                    break;
+                }
+                break;
+            case R.id.air_set_wind_pall_down /* 2131297032 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -93;
+                    cmdByte[3] = 1;
+                    break;
+                }
+                break;
+            case R.id.air_set_wind_palle /* 2131297034 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -93;
+                    cmdByte[3] = 0;
+                    break;
+                }
+                break;
+            case R.id.air_set_wind_up_down /* 2131297043 */:
+                if (event.getAction() == 0) {
+                    cmdByte[2] = -93;
+                    cmdByte[3] = 2;
+                    break;
+                }
+                break;
+        }
+        if (event.getAction() != 2) {
+            sendCmdToCan(cmdByte, cmdByte.length);
+        }
+        return super.callBackOnTouch(v, event);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void callBackSetClickLeft(ISettingItem iSettingItem) {
+        super.callBackSetClickLeft(iSettingItem);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void callBackSetClickRight(ISettingItem iSettingItem) {
+        super.callBackSetClickRight(iSettingItem);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void dealAirSet() {
+        if (isAppTopRunning("com.hcn.autocan") && getAirSetShow()) {
+            CanApp.GetInstance().getActivity().finish();
+        } else {
+            Util.goToFragment(this.mServiceContext, Fragment_AirSetMondeo.class.getName());
+        }
+    }
+}

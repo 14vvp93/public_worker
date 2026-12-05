@@ -1,0 +1,54 @@
+package com.hcn.util;
+
+/* loaded from: classes18.dex */
+public class GuideInfoExtraKey {
+    public static final String CAMERA_DIST = "CAMERA_DIST";
+    public static final String CAMERA_INDEX = "CAMERA_INDEX";
+    public static final String CAMERA_SPEED = "CAMERA_SPEED";
+    public static final String CAMERA_TYPE = "CAMERA_TYPE";
+    public static final String CAR_DIRECTION = "CAR_DIRECTION";
+    public static final String CAR_LATITUDE = "CAR_LATITUDE";
+    public static final String CAR_LONGITUDE = "CAR_LONGITUDE";
+    public static final String CUR_POINT_NUM = "CUR_POINT_NUM";
+    public static final String CUR_ROAD_NAME = "CUR_ROAD_NAME";
+    public static final String CUR_SEG_NUM = "CUR_SEG_NUM";
+    public static final String CUR_SPEED = "CUR_SPEED";
+    public static final String ICON = "ICON";
+    public static final int ICON_ARRIVE_PASS_POINT = 10;
+    public static final int ICON_CAR_ICON = 1;
+    public static final int ICON_DESTINATION = 15;
+    public static final int ICON_GO_FLUENTLY = 20;
+    public static final int ICON_GO_STRAIGHT_LINE = 9;
+    public static final int ICON_IN_ROUND_ABOUT_LEFT_CLOCKWISE = 17;
+    public static final int ICON_IN_ROUND_ABOUT_RIGHT_COUNTERCLOCKWISE = 11;
+    public static final int ICON_LEFT_FRONT = 4;
+    public static final int ICON_LEFT_REAR = 6;
+    public static final int ICON_LEFT_TURN_AROUNT = 8;
+    public static final int ICON_OUT_ROUND_ABOUT_LEFT_CLOCKWISE = 18;
+    public static final int ICON_OUT_ROUND_ABOUT_RIGHT_COUNTERCLOCKWISE = 12;
+    public static final int ICON_PARK_SERVICE = 13;
+    public static final int ICON_RIGHT_FRONT = 5;
+    public static final int ICON_RIGHT_REAR = 7;
+    public static final int ICON_TOLL = 14;
+    public static final int ICON_TUNNEL = 16;
+    public static final int ICON_TURN_AROUND_RIGHT = 19;
+    public static final int ICON_TURN_LEFT = 2;
+    public static final int ICON_TURN_RIGHT = 3;
+    public static final String LIMITED_SPEED = "LIMITED_SPEED";
+    public static final String NEXT_ROAD_NAME = "NEXT_ROAD_NAME";
+    public static final String ROAD_TYPE = "ROAD_TYPE";
+    public static final String ROUND_ABOUT_NUM = "ROUNG_ABOUT_NUM";
+    public static final String ROUND_ALL_NUM = "ROUND_ALL_NUM";
+    public static final String ROUTE_ALL_DIS = "ROUTE_ALL_DIS";
+    public static final String ROUTE_ALL_TIME = "ROUTE_ALL_TIME";
+    public static final String ROUTE_REMAIN_DIS = "ROUTE_REMAIN_DIS";
+    public static final String ROUTE_REMAIN_TIME = "ROUTE_REMAIN_TIME";
+    public static final String SAPA_DIST = "SAPA_DIST";
+    public static final String SAPA_NAME = "SAPA_NAME";
+    public static final String SAPA_NUM = "SAPA_NUM";
+    public static final String SAPA_TYPE = "SAPA_TYPE";
+    public static final String SEG_REMAIN_DIS = "SEG_REMAIN_DIS";
+    public static final String SEG_REMAIN_TIME = "SEG_REMAIN_TIME";
+    public static final String TRAFFIC_LIGHT_NUM = "TRAFFIC_LIGHT_NUM";
+    public static final String TYPE = "TYPE";
+}

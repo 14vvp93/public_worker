@@ -1,0 +1,362 @@
+package com.hcn.autocan.luzheng.audi;
+
+import android.content.Context;
+import android.media.AudioManager;
+import android.os.Message;
+import com.hcn.autocan.R;
+import com.hcn.autocan.SimpleSoft.Toyota.ToyotaOdbInfoFragment;
+import com.hcn.autocan.View.CanDoorWindow;
+import com.hcn.autocan.View.CanRadarVedioWindow;
+import com.hcn.autocan.activity.CanActivity;
+import com.hcn.autocan.hiworld.gm.air.AIR;
+import com.hcn.autocan.hiworld.gm.air.CanAirWindowDisp;
+import com.hcn.autocan.hiworld.gm.air.IAir;
+import com.hcn.autocan.hiworld.ui.carinfo.CarInfoItem;
+import com.hcn.autocan.hiworld.ui.carinfo.CarInfoUIFragment;
+import com.hcn.autocan.hiworld.ui.carinfo.ICarInfoItem;
+import com.hcn.base.CanBaseData;
+import com.hcn.base.CanDataBaseDecorder;
+import com.hcn.common.OpandoraKeyIndex;
+import com.hcn.util.Util;
+import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import kotlin.UByte;
+
+/* loaded from: classes5.dex */
+public class LZ_AudiDecoder extends CanDataBaseDecorder {
+    int[][] Menu;
+    private final IAir air_obj;
+    ICarInfoItem itemAccessory;
+    ICarInfoItem itemIllumination;
+    ICarInfoItem itemKeyIN;
+    ICarInfoItem itemParkBrake;
+    ICarInfoItem itemReverse;
+    ICarInfoItem item_long_beep;
+    ICarInfoItem item_short_beep;
+    protected CanAirWindowDisp mAirView;
+    LZ_Audi_Data mCanbusData;
+    ArrayList<ICarInfoItem> myCarInfoList;
+
+    public LZ_AudiDecoder(Context mContext) {
+        super(mContext);
+        this.mAirView = null;
+        this.Menu = new int[][]{new int[]{R.drawable.can_info, R.string.main_carinfo}};
+        this.myCarInfoList = null;
+        this.mCanbusData = (LZ_Audi_Data) getCanbusData();
+        AIR air = new AIR();
+        this.air_obj = air;
+        this.mAirView = new CanAirWindowDisp(R.layout.ac_layout_all, air);
+        this.mRadarVedioView = new CanRadarVedioWindow(R.layout.radarview_layout, this);
+        this.mRadarVedioView.SetRadarDisplay(0, true);
+        this.mDoorView = new CanDoorWindow(R.layout.door_layout);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void RequestData() {
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public CanBaseData getCanbusData() {
+        if (this.mCanbusData == null) {
+            this.mCanbusData = new LZ_Audi_Data();
+        }
+        return this.mCanbusData;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public boolean ParseData(byte[] pData, int size) {
+        if (pData[3] != 0) {
+            handleSWCPress(pData[3] & UByte.MAX_VALUE);
+        } else if (pData[3] == 0) {
+            handleSWCRelease(this.mCurrentSWCKeyCode);
+        }
+        ReadCarMsg(pData, size);
+        return false;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void handleSWCPress(int keycode) {
+        if (this.mCurrentSWCKeyCode != 0) {
+        }
+        this.mbSWCLongPress = false;
+        this.mSWCKeyIntervalTime = System.currentTimeMillis();
+        this.mHandler.removeMessages(4096);
+        switch (keycode) {
+            case 1:
+                this.mCurrentSWCKeyCode = 24;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 2:
+                this.mCurrentSWCKeyCode = 25;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 3:
+                if (CanDataBaseDecorder.BTinfo2.bt_status == 10 || CanDataBaseDecorder.BTinfo2.bt_status == 13) {
+                    this.mCurrentSWCKeyCode = 302;
+                    break;
+                } else {
+                    this.mCurrentSWCKeyCode = 307;
+                    break;
+                }
+            case 4:
+                this.mCurrentSWCKeyCode = OpandoraKeyIndex.KEY_MUTE;
+                break;
+            case 5:
+                this.mCurrentSWCKeyCode = 87;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 6:
+                this.mCurrentSWCKeyCode = 88;
+                this.mHandler.sendEmptyMessageDelayed(4096, 1200L);
+                break;
+            case 7:
+                this.mCurrentSWCKeyCode = OpandoraKeyIndex.KEY_MODE;
+                break;
+            default:
+                this.mCurrentSWCKeyCode = 0;
+                break;
+        }
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void handleSWCRelease(int keycode) {
+        if (this.mCurrentSWCKeyCode == 0) {
+            return;
+        }
+        if (!this.mbSWCLongPress) {
+            if (this.mCurrentSWCKeyCode == 26) {
+                PerformSWCKey(OpandoraKeyIndex.KEY_MUTE);
+            } else {
+                PerformSWCKey(this.mCurrentSWCKeyCode);
+            }
+        }
+        this.mbSWCLongPress = false;
+        this.mHandler.removeMessages(4096);
+        this.mCurrentSWCKeyCode = 0;
+        this.mSWCKeyIntervalTime = 0L;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void handleSWCLongPress() {
+        super.handleSWCLongPress();
+        this.mSWCKeyIntervalTime = System.currentTimeMillis();
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void HandleCanbusMessage(Message msg) {
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void USBMusicInfo(int mUpdateType, int mUsbState, int mPlayState, int mPlayMode, int mTotleIndex, int mCurrentIndex, int mProgress, String mTitle, String mAlbum, String mArtist, String mDisplayname, int mHour, int mMinute, int mSecond) {
+        byte[] pData = new byte[14];
+        pData[0] = ToyotaOdbInfoFragment.kmrodbinfoitem.E_carhighbeam;
+        pData[1] = 84;
+        pData[2] = (byte) getVolume();
+        pData[3] = 8;
+        int titleMaxLength = pData.length - 4;
+        try {
+            byte[] song = CanDataBaseDecorder.MediaInfo.MediaInfo_mTitle.getBytes("GBK");
+            if (song.length > 0 && song.length < titleMaxLength) {
+                System.arraycopy(song, 0, pData, 4, song.length);
+            } else if (song.length >= titleMaxLength) {
+                System.arraycopy(song, 0, pData, 4, titleMaxLength);
+            }
+            if (mSecond % 2 == 0) {
+                try {
+                    sendCmdToCan(pData, pData.length);
+                } catch (UnsupportedEncodingException e) {
+                    e = e;
+                    e.printStackTrace();
+                }
+            }
+        } catch (UnsupportedEncodingException e2) {
+            e = e2;
+        }
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public boolean RadioInfo() {
+        byte[] pData = new byte[14];
+        String sendData = null;
+        if (CanDataBaseDecorder.RadioInfoData.RadioInfo_band == 0) {
+            pData[1] = 17;
+            BigDecimal bd = new BigDecimal(100);
+            BigDecimal bdFreq = new BigDecimal(CanDataBaseDecorder.RadioInfoData.RadioInfo_Freq);
+            float freq = bdFreq.divide(bd).floatValue();
+            sendData = freq + "MHz";
+        } else if (CanDataBaseDecorder.RadioInfoData.RadioInfo_band == 1) {
+            pData[1] = 18;
+            BigDecimal bd2 = new BigDecimal(100);
+            BigDecimal bdFreq2 = new BigDecimal(CanDataBaseDecorder.RadioInfoData.RadioInfo_Freq);
+            float freq2 = bdFreq2.divide(bd2).floatValue();
+            sendData = freq2 + "MHz";
+        } else if (CanDataBaseDecorder.RadioInfoData.RadioInfo_band == 2) {
+            pData[1] = ToyotaOdbInfoFragment.kmrodbinfoitem.E_car_mileage;
+            BigDecimal bd3 = new BigDecimal(100);
+            BigDecimal bdFreq3 = new BigDecimal(CanDataBaseDecorder.RadioInfoData.RadioInfo_Freq);
+            float freq3 = bdFreq3.divide(bd3).floatValue();
+            sendData = freq3 + "MHz";
+        } else if (CanDataBaseDecorder.RadioInfoData.RadioInfo_band == 3) {
+            pData[1] = ToyotaOdbInfoFragment.kmrodbinfoitem.E_car_tripa;
+            sendData = CanDataBaseDecorder.RadioInfoData.RadioInfo_Freq + "KHz";
+        } else if (CanDataBaseDecorder.RadioInfoData.RadioInfo_band == 4) {
+            pData[1] = ToyotaOdbInfoFragment.kmrodbinfoitem.E_car_battery;
+            sendData = CanDataBaseDecorder.RadioInfoData.RadioInfo_Freq + "KHz";
+        } else {
+            pData[1] = ToyotaOdbInfoFragment.kmrodbinfoitem.E_car_rightrearlock;
+        }
+        pData[0] = ToyotaOdbInfoFragment.kmrodbinfoitem.E_carhighbeam;
+        pData[2] = (byte) getVolume();
+        pData[3] = 8;
+        for (int i = 0; i < sendData.length(); i++) {
+            pData[i + 4] = (byte) sendData.charAt(i);
+        }
+        int i2 = mCurMode;
+        if (i2 == 1) {
+            sendCmdToCan(pData, pData.length);
+        }
+        return false;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void VolumeInfoChangCallBack(boolean isMute, int vol) {
+    }
+
+    private int getVolume() {
+        AudioManager mAudioManager = (AudioManager) this.mServiceContext.getSystemService("audio");
+        return mAudioManager.getStreamVolume(3);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void eqBalanceInfoChang() {
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void ModeChangCallBack(int curMode, String packageName) {
+        super.ModeChangCallBack(curMode, packageName);
+        byte[] pData = new byte[14];
+        pData[0] = ToyotaOdbInfoFragment.kmrodbinfoitem.E_carhighbeam;
+        pData[2] = (byte) getVolume();
+        pData[3] = 8;
+        pData[1] = 0;
+        switch (curMode) {
+            case 1:
+                RadioInfo();
+                return;
+            case 2:
+            case 3:
+                pData[1] = 84;
+                break;
+            case 4:
+                pData[1] = 34;
+                break;
+            case 5:
+                pData[1] = 81;
+                break;
+            case 6:
+                pData[1] = 48;
+                break;
+            case 7:
+                pData[1] = 82;
+                break;
+            case 8:
+            case 9:
+                pData[1] = 83;
+                break;
+            case 10:
+                pData[1] = 64;
+                break;
+        }
+        sendCmdToCan(pData, pData.length);
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public int[][] getMainMenuItemData() {
+        return this.Menu;
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public void OnItemClickCanMenuFragment(CanActivity canActivity, int imageID) {
+        super.OnItemClickCanMenuFragment(canActivity, imageID);
+        if (canActivity != null && imageID == R.drawable.can_info) {
+            canActivity.switchFragment(CarInfoUIFragment.class.getName());
+        }
+    }
+
+    @Override // com.hcn.base.CanDataBaseDecorder
+    public ArrayList<ICarInfoItem> getCarInfoList() {
+        return this.myCarInfoList;
+    }
+
+    private void ReadCarMsg(byte[] pData, int size) {
+        if (this.myCarInfoList == null) {
+            this.myCarInfoList = new ArrayList<>();
+        }
+        if (this.itemAccessory == null) {
+            CarInfoItem carInfoItem = new CarInfoItem();
+            this.itemAccessory = carInfoItem;
+            carInfoItem.setTitle("Accessory");
+            if (!this.myCarInfoList.contains(this.itemAccessory)) {
+                this.myCarInfoList.add(this.itemAccessory);
+            }
+        }
+        this.itemAccessory.setValue(Util.getData(pData[1], 0) == 1 ? "ON" : "OFF");
+        if (this.itemIllumination == null) {
+            CarInfoItem carInfoItem2 = new CarInfoItem();
+            this.itemIllumination = carInfoItem2;
+            carInfoItem2.setTitle("Illumination");
+            if (!this.myCarInfoList.contains(this.itemIllumination)) {
+                this.myCarInfoList.add(this.itemIllumination);
+            }
+        }
+        this.itemIllumination.setValue(Util.getData(pData[1], 1) == 1 ? "ON" : "OFF");
+        if (this.itemReverse == null) {
+            CarInfoItem carInfoItem3 = new CarInfoItem();
+            this.itemReverse = carInfoItem3;
+            carInfoItem3.setTitle("Reverse");
+            if (!this.myCarInfoList.contains(this.itemReverse)) {
+                this.myCarInfoList.add(this.itemReverse);
+            }
+        }
+        this.itemReverse.setValue(Util.getData(pData[1], 2) == 1 ? "ON" : "OFF");
+        if (this.itemParkBrake == null) {
+            CarInfoItem carInfoItem4 = new CarInfoItem();
+            this.itemParkBrake = carInfoItem4;
+            carInfoItem4.setTitle("Park Brake");
+            if (!this.myCarInfoList.contains(this.itemParkBrake)) {
+                this.myCarInfoList.add(this.itemParkBrake);
+            }
+        }
+        this.itemParkBrake.setValue(Util.getData(pData[1], 3) == 1 ? "ON" : "OFF");
+        if (this.itemKeyIN == null) {
+            CarInfoItem carInfoItem5 = new CarInfoItem();
+            this.itemKeyIN = carInfoItem5;
+            carInfoItem5.setTitle("KeyIN");
+            if (!this.myCarInfoList.contains(this.itemKeyIN)) {
+                this.myCarInfoList.add(this.itemKeyIN);
+            }
+        }
+        this.itemKeyIN.setValue(Util.getData(pData[1], 4) == 1 ? "ON" : "OFF");
+        if (this.item_short_beep == null) {
+            CarInfoItem carInfoItem6 = new CarInfoItem();
+            this.item_short_beep = carInfoItem6;
+            carInfoItem6.setTitle("SHORT_BEEP");
+            if (!this.myCarInfoList.contains(this.item_short_beep)) {
+                this.myCarInfoList.add(this.item_short_beep);
+            }
+        }
+        this.item_short_beep.setValue(Util.getData(pData[1], 6) == 1 ? "ON" : "OFF");
+        if (this.item_long_beep == null) {
+            CarInfoItem carInfoItem7 = new CarInfoItem();
+            this.item_long_beep = carInfoItem7;
+            carInfoItem7.setTitle("LONG_BEEP");
+            if (!this.myCarInfoList.contains(this.item_long_beep)) {
+                this.myCarInfoList.add(this.item_long_beep);
+            }
+        }
+        this.item_long_beep.setValue(Util.getData(pData[1], 7) != 1 ? "OFF" : "ON");
+        this.mCanbusData.setRefreshType(CanBaseData.CanCarInfo);
+        NotifyUI(this.mCanbusData, pData[1]);
+    }
+}
