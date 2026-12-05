@@ -21,18 +21,19 @@ export function vehicleState() {
 export function gestures({holdMs=1200,idleMs=10000,stuckMs=5000}={}) {
   if(![holdMs,idleMs,stuckMs].every(Number.isFinite)||holdMs<=0||idleMs<=0||stuckMs<=holdMs)
     throw Error("Invalid durations");
-  let active=false, last=0, down=null, clock=0;
+  let active=false, last=0, down=null, clock=0, blocked=false;
   function advance(now,out) {
     if(!Number.isFinite(now)||now<clock)throw Error("Non-monotonic clock");
     clock=now;
     // Fail closed on missing release; no inferred action.
-    if(down&&now-down.at>=stuckMs){down=null;out.push("key.cancel");}
+    if(down&&now-down.at>=stuckMs){down=null;blocked=true;out.push("key.cancel");}
     if(active&&!down&&now-last>=idleMs){active=false;out.push("info.exit.timeout");}
   }
   return {
     input(event,now) {
       const out=[];advance(now,out);
       if(event.type!=="key")return out;
+      if(blocked){if(!event.pressed)blocked=false;return out;}
       if(event.pressed) {
         if(down&&down.raw===event.raw)return out;
         if(down)out.push("key.cancel");
@@ -56,7 +57,7 @@ export function gestures({holdMs=1200,idleMs=10000,stuckMs=5000}={}) {
       return out;
     },
     tick(now){const out=[];advance(now,out);return out;},
-    reset(){active=false;down=null;last=clock;},
+    reset(){active=false;down=null;blocked=false;last=clock;},
     get active(){return active;}
   };
 }
@@ -107,6 +108,16 @@ export function runTests(parser,decode) {
   g.input(key(17,"mode"),6000);
   check(eq(g.input(key(18,"next"),6100),["key.cancel"]),"replacement");
   check(eq(g.input(release,6200),["normal.next.short"]),"replacement release");
+  g=gestures();
+  g.input(key(17,"mode"),0);
+  check(eq(g.input(key(17,"mode"),5000),["key.cancel"]),"stuck repeat");
+  check(eq(g.input(key(17,"mode"),5100),[]),"blocked repeat");
+  check(eq(g.input(release,6500),[]),"blocked release");
+  check(!g.active,"no accidental INFO");
+  g.input(key(17,"mode"),7000);
+  check(eq(g.input(release,8200),["info.enter"]),"fresh hold");
+  g.input(key(17,"mode"),8300);
+  check(eq(g.input(release,9500),["info.exit"]),"long MODE exit");
   for(let i=0;i<1000;i++){
     g=gestures();g.input(key(17,"mode"),0);
     const t=1000+i;
