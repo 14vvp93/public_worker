@@ -1,0 +1,68 @@
+name: AutoCAN APK research
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/autocan-research.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APK_URL: ${{ secrets.AUTOCAN_APK_URL }}
+    steps:
+      - name: Check private source
+        run: |
+          if [ -z "$APK_URL" ]; then
+            echo "::error::Configure AUTOCAN_APK_URL in Actions secrets before running."
+            exit 1
+          fi
+
+      - name: Download and verify APK
+        run: |
+          set +x
+          curl --fail --silent --location --proto '=https' --max-time 180 "$APK_URL" -o /tmp/AutoCan.apk 2>/dev/null || { echo "::error::APK download failed"; exit 1; }
+          python3 - <<'PY'
+          import hashlib, zipfile
+          h = hashlib.sha256()
+          with open('/tmp/AutoCan.apk', 'rb') as f:
+              while chunk := f.read(4*1024*1024):
+                  h.update(hashlib.sha256(chunk).digest())
+          assert h.hexdigest() == '7930e41b695e6663a3f2a307ef7e0484b04744097b81057165a3372620c883da', 'Unexpected APK content hash'
+          with zipfile.ZipFile('/tmp/AutoCan.apk') as z:
+              assert 'AndroidManifest.xml' in z.namelist()
+              print('Verified AutoCan APK; DEX files:', sum(n.startswith('classes') and n.endswith('.dex') for n in z.namelist()))
+          PY
+
+      - name: Install JADX
+        run: |
+          curl -fsSL https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip -o /tmp/jadx.zip
+          unzip -q /tmp/jadx.zip -d /tmp/jadx
+
+      - name: Decompile and index
+        run: |
+          /tmp/jadx/bin/jadx --no-res -j 2 -d /tmp/autocan /tmp/AutoCan.apk >/tmp/jadx.log 2>&1 || true
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('/tmp/autocan/sources')
+          files = list(root.rglob('*.java'))
+          assert files, 'No decompiled Java files'
+          print('Java files:', len(files))
+          for p in files:
+              name = str(p.relative_to(root))
+              if re.search(r'mazda|raise|simplesoft|canservice|serialport', name, re.I):
+                  print(name)
+          for term in ('persist.vendor.cem.speed', 'persist.sys.cem.speed.from.can', 'hcn.air.outdoor_temp'):
+              hits = [str(p.relative_to(root)) for p in files if term in p.read_text(errors='ignore')]
+              print(term, ':', ', '.join(hits[:40]))
+          PY
+
+      - name: Clean temporary files
+        if: always()
+        run: rm -rf /tmp/AutoCan.apk /tmp/autocan /tmp/jadx.log /tmp/jadx.zip /tmp/jadx
