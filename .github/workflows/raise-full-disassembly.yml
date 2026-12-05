@@ -1,0 +1,63 @@
+name: Raise full application disassembly
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-full-disassembly.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire original and decode
+        run: |
+          python -m pip install --quiet gdown==5.2.0 capstone==5.0.6
+          mkdir -p analysis
+          gdown 'https://drive.google.com/uc?id=16xRcD3OjP1mrmcan23boq2Os2wzb3dMR' -O analysis/original.upg
+          echo '263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074  analysis/original.upg' | sha256sum -c
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {decodeImage, verifyImage} from './artifacts/AutoCan/research/firmware/whole_image_codec.mjs';
+          const raw=fs.readFileSync('analysis/original.upg');
+          console.log(verifyImage(raw));
+          fs.writeFileSync('analysis/decoded.bin',decodeImage(raw));
+          JS
+      - name: Disassemble application and index direct branches
+        run: |
+          python - <<'PY'
+          import pathlib, struct, json
+          from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS
+          from capstone.arm import ARM_OP_IMM
+          p=pathlib.Path('analysis')
+          d=(p/'decoded.bin').read_bytes()
+          base=0x08002780
+          md=Cs(CS_ARCH_ARM,CS_MODE_THUMB|CS_MODE_MCLASS)
+          md.detail=True
+          md.skipdata=True
+          # Linear sweep includes literal pools, not a complete CFG.
+          edges=[]
+          count=0
+          with (p/'application.asm').open('w') as f:
+              for ins in md.disasm(d[0x1c8:0x53c0],base+0x1c8):
+                  off=ins.address-base
+                  f.write(f'{off:04x} {ins.address:08x} {ins.bytes.hex():10} {ins.mnemonic:10} {ins.op_str}\n')
+                  count+=1
+                  if ins.id and ins.mnemonic in ('bl','b.w','blx') and ins.operands and ins.operands[0].type==ARM_OP_IMM:
+                      edges.append([off,ins.operands[0].imm-base])
+          (p/'direct-branches.json').write_text(json.dumps(edges,indent=2))
+          vectors=struct.unpack_from('<16I',d,0x80)
+          print('Vector SP/reset:',*[hex(x) for x in vectors[:2]])
+          print('Linear sweep entries:',count,'direct branch candidates:',len(edges))
+          print('Decoded header:',d[:128].hex())
+          print('No update or device operations performed.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raise-full-disassembly
+          path: |
+            analysis/application.asm
+            analysis/direct-branches.json
+            analysis/decoded.bin
