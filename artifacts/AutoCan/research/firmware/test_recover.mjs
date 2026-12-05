@@ -15,5 +15,6 @@ check(word(ram,40)===125);
 check(ram[0x504]===2);
 const ids=[0x86,0x285,0x2a0,0x39e,0x3f3,0x400,0x401,0x433,0x43e,0x445,0x470,0x482,0x48b,0x79d,0x7ff];
 for(let i=0;i<ids.length;i++)check(word(ram,0x574+i*8)===ids[i]);
+check(!rows.some(x=>x.status==="conflict"));
 console.log(count+" assertions passed");
 console.log(JSON.stringify(rows,null,2));
