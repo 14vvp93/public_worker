@@ -2,6 +2,8 @@ name: Raise BK public capture audit
 on:
   workflow_dispatch:
   push:
+    branches:
+      - research/raise-mzd05
     paths:
       - '.github/workflows/raise-bk-public-log-audit.yml'
 jobs:
@@ -9,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - name: Fetch public capture and analyze all lines
+      - name: Fetch capture and audit every line and session
         run: |
           curl -fLsS --retry 1 --connect-timeout 15 --max-time 45 https://she-devel.com/Mazda3_raw_CAN_monitor.txt -o /tmp/bk.txt
           python3 - <<'PY'
@@ -19,42 +21,63 @@ jobs:
           print('SOURCE',len(raw),len(lines),hashlib.sha256(raw).hexdigest())
           bus='unknown'
           section='initial'
+          session=0
           groups=collections.defaultdict(list)
-          controls=[]
+          sections=collections.Counter()
+          labels=[]
+          rejected=[]
+          empty=0
           for n,line in enumerate(lines,1):
               s=line.strip()
-              if s.startswith('>STP51') or 'MS CAN (ISO' in s: bus='MS'
-              elif s.startswith('>STP31') or 'HS CAN (ISO' in s: bus='HS'
-              if s.startswith('>STP') or 'CAN (ISO' in s: controls.append((n,bus,s))
+              if not s:
+                  empty+=1
+                  continue
+              cmd=s.upper()
+              if cmd.startswith('>STP51') or 'MS CAN (ISO' in cmd: bus='MS'
+              elif cmd.startswith('>STP31') or 'HS CAN (ISO' in cmd: bus='HS'
+              if cmd=='>STMA': session+=1
+              if s.startswith('>') and not re.match(r'^>(?:ST|AT)[A-Z0-9 ]*$',cmd):
+                  label=s[1:].strip()
+                  if label and re.search(r'[a-zA-Z]{3}',label):
+                      section=label[:100]
+                      labels.append([n,bus,section])
               m=re.fullmatch(r'([0-9A-Fa-f]{3})\s+([0-8])(?:\s+((?:[0-9A-Fa-f]{2}\s*)+))?',s)
               if not m:
-                  if s and not s.startswith('>') and s not in ('OK','STOPPED','BUFFER FULL','31','51','?'):
-                      if not re.match(r'^[0-9A-Fa-f ]+$',s):
-                          section=s[:120]
-                          controls.append((n,bus,section))
+                  rejected.append(n)
                   continue
               ident,dlc,data=m.groups()
               d=bytes.fromhex(data or '')
-              if len(d)!=int(dlc): continue
-              groups[bus,ident.upper(),int(dlc)].append((n,d,section))
-          print('CONTROLS',json.dumps(controls[:180]))
+              if len(d)!=int(dlc):
+                  rejected.append(n)
+                  continue
+              groups[bus,ident.upper(),int(dlc)].append((n,d,section,session))
+              sections[bus,section,session]+=1
+          print('ACCOUNTING',json.dumps({'frames':sum(map(len,groups.values())),'nonframe_nonblank':len(rejected),'empty':empty,'total':len(lines)}))
+          print('LABELS',json.dumps(labels))
+          print('SESSIONS',json.dumps([[*k,v] for k,v in sections.items()]))
           for (bus,ident,dlc),rows in sorted(groups.items()):
-              summary={'bus':bus,'id':ident,'dlc':dlc,'count':len(rows),'first_line':rows[0][0],'last_line':rows[-1][0],'unique':len({d for _,d,_ in rows}),'varying_mask':[],'ranges':[],'transitions':[]}
-              for i in range(dlc):
-                  values=[d[i] for _,d,_ in rows]
-                  mask=0
-                  for v in values: mask|=v^values[0]
-                  summary['varying_mask'].append(f'{mask:02X}')
-                  summary['ranges'].append([min(values),max(values),len(set(values))])
-              if bus=='MS' and ident in ('023','265','285','400','401','420','433','460','4FA','501','511'):
-                  seen=set()
-                  for a,b in zip(rows,rows[1:]):
-                      if a[1]==b[1]: continue
-                      mask=bytes(x^y for x,y in zip(a[1],b[1])).hex()
-                      k=(mask,b[2])
-                      if k not in seen and len(summary['transitions'])<40:
-                          seen.add(k)
-                          summary['transitions'].append([a[0],b[0],a[1].hex(),b[1].hex(),b[2]])
+              summary={'bus':bus,'id':ident,'dlc':dlc,'count':len(rows),'unique':len({d for _,d,_,_ in rows}),'varying_mask':[],'ranges':[]}
+              if ident not in ('4F3','4F4'):
+                  for i in range(dlc):
+                      values=[d[i] for _,d,_,_ in rows]
+                      mask=0
+                      for v in values: mask|=v^values[0]
+                      summary['varying_mask'].append(f'{mask:02X}')
+                      summary['ranges'].append([min(values),max(values),len(set(values))])
               print('ID',json.dumps(summary))
-          print('TOTAL',json.dumps(dict(collections.Counter({bus:sum(len(v) for k,v in groups.items() if k[0]==bus) for bus,_,_ in groups}))))
+              if bus!='MS': continue
+              if ident=='201':
+                  for name,lo,hi in [('rpm_raw',0,2),('torque_raw',2,4),('speed_raw',4,6),('pedal_raw',6,7)]:
+                      vals=[int.from_bytes(d[lo:hi],'big') for _,d,_,_ in rows]
+                      print('FIELD',name,min(vals),max(vals),len(set(vals)))
+              if ident in ('265','433','420'):
+                  for (label,sess) in sorted({(l,t) for _,_,l,t in rows},key=lambda x:x[1]):
+                      items=[(n,d) for n,d,l,t in rows if l==label and t==sess]
+                      if ident=='420':
+                          deltas=[(b[1][2]-a[1][2])%256 for a,b in zip(items,items[1:])]
+                          wraps=sum(b[1][2]<a[1][2] for a,b in zip(items,items[1:]))
+                          print('COUNTER',json.dumps([label,sess,len(items),dict(collections.Counter(deltas)),wraps]))
+                      else:
+                          changes=[(a[0],b[0],a[1].hex(),b[1].hex()) for a,b in zip(items,items[1:]) if a[1]!=b[1]]
+                          print('SECTION',json.dumps([ident,label,sess,len(items),len(changes),changes[:6]]))
           PY
