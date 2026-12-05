@@ -151,9 +151,11 @@
   {
     "offset": 1344,
     "prior": 65,
-    "anchorMasks": [],
-    "distinctAnchoredBytes": 0,
-    "status": "conflict"
+    "anchorMasks": [
+      65
+    ],
+    "distinctAnchoredBytes": 1,
+    "status": "unique-under-anchors"
   },
   {
     "offset": 1408,
