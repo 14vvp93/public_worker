@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      APK_URL: "https://uc560df6552aa9e0c1129d018c75.dl.dropboxusercontent.com/cd/0/get/DNN-sbwONgZ53014PTugay6bXoRgO7wPMEj-mc5Xr7yvYPmvmvEid8WgT5EDkIlOOoMg_3UFH_egBMRMg06vKQZD30RQFMeJq-huW2C-vs_rfHdu6YjAdC02JDlB1-eLFgBr4EJa2Z7ui24UTdp6ZwoDayVMoAyJzOlTnCCTnC7AiA/file?c_luid=cf561639"
+      APK_URL: "https://ucc540bd794d3e8bfff1366ca7ac.dl.dropboxusercontent.com/cd/0/get/DNNJSal8jSwJtW_rbohMQjcGld7OafBNcegVVWf6d8fJpzfvdNIp8SKzDRC_DrkK1d1JohFaozq9m4MafwbhskbvJYWhn11KU_-Uyic1adO6cfn4OEZyC8_AiP65ta7YpxSleHeWmL-R0o8A8kChFKvanaeXlDRYWShfPveouuXnpA/file?c_luid=cf561639"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,9 +41,57 @@ jobs:
               while chunk := f.read(4*1024*1024):
                   h.update(hashlib.sha256(chunk).digest())
           assert h.hexdigest() == '7930e41b695e6663a3f2a307ef7e0484b04744097b81057165a3372620c883da', 'Unexpected APK content hash'
-          with zipfile.ZipFile('/tmp/AutoCan.apk') as z:
-              assert 'AndroidManifest.xml' in z.namelist()
-              print('Verified AutoCan APK; DEX files:', sum(n.startswith('classes') and n.endswith('.dex') for n in z.namelist()))
+          try:
+              with zipfile.ZipFile(p) as z:
+                  dex = [n for n in z.namelist() if n.startswith('classes') and n.endswith('.dex')]
+                  assert dex, 'No DEX entries'
+                  print('Verified APK; DEX files:', len(dex))
+              Path('/tmp/jadx-input').write_text(str(p))
+          except zipfile.BadZipFile:
+              print('Invalid central directory; attempting local-entry recovery')
+              import re, struct, zlib
+              data = p.read_bytes()
+              print('Local headers:', data.count(b'PK\\x03\\x04'), 'Central directory headers:', data.count(b'PK\\x01\\x02'), 'EOCD:', data.rfind(b'PK\\x05\\x06'))
+              recovered = Path('/tmp/recovered-apk.zip')
+              seen = set()
+              with zipfile.ZipFile(recovered, 'w', compression=zipfile.ZIP_DEFLATED) as out:
+                  for m in re.finditer(rb'PK\\x03\\x04', data):
+                      i = m.start()
+                      if i + 30 > len(data):
+                          continue
+                      _, ver, flags, method, _, _, crc, csize, usize, nlen, xlen = struct.unpack_from('<I5H3I2H', data, i)
+                      start = i + 30 + nlen + xlen
+                      if start > len(data) or nlen > 100 or flags & 1:
+                          continue
+                      name = data[i+30:i+30+nlen].decode('ascii', errors='replace')
+                      if not re.fullmatch(r'classes(?:[0-9]+)?\\.dex', name) or name in seen:
+                          continue
+                      try:
+                          if method == 8:
+                              d = zlib.decompressobj(-15)
+                              raw = d.decompress(data[start:] if flags & 8 else data[start:start+csize], 150*1024*1024)
+                              if not d.eof:
+                                  raise ValueError('Incomplete DEFLATE stream')
+                          elif method == 0:
+                              size = struct.unpack_from('<I', data, start+32)[0] if flags & 8 else csize
+                              if size > 150*1024*1024:
+                                  continue
+                              raw = data[start:start+size]
+                          else:
+                              continue
+                          if len(raw) < 112 or not re.match(rb'dex\\n[0-9]{3}\\x00', raw):
+                              raise ValueError('Invalid DEX header')
+                          if struct.unpack_from('<I', raw, 32)[0] != len(raw):
+                              raise ValueError('Invalid DEX size')
+                          if hashlib.sha1(raw[32:]).digest() != raw[12:32] or zlib.adler32(raw[12:]) & 0xffffffff != struct.unpack_from('<I', raw, 8)[0]:
+                              raise ValueError('DEX checksum mismatch')
+                          out.writestr(name, raw)
+                          seen.add(name)
+                          print('Recovered and validated', name, len(raw))
+                      except (ValueError, struct.error, zlib.error) as e:
+                          print('Cannot recover', name, str(e))
+              assert seen, 'No intact DEX recovered'
+              Path('/tmp/jadx-input').write_text(str(recovered))
           PY
 
       - name: Install JADX
@@ -53,7 +101,7 @@ jobs:
 
       - name: Decompile and index
         run: |
-          /tmp/jadx/bin/jadx --no-res -j 2 -d /tmp/autocan /tmp/AutoCan.apk >/tmp/jadx.log 2>&1 || true
+          /tmp/jadx/bin/jadx --no-res -j 2 -d /tmp/autocan "$(cat /tmp/jadx-input)" >/tmp/jadx.log 2>&1 || true
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -102,4 +150,4 @@ jobs:
 
       - name: Clean temporary files
         if: always()
-        run: rm -rf /tmp/AutoCan.apk /tmp/autocan /tmp/jadx.log /tmp/jadx.zip /tmp/jadx
+        run: rm -rf /tmp/AutoCan.apk /tmp/recovered-apk.zip /tmp/jadx-input /tmp/autocan /tmp/jadx.log /tmp/jadx.zip /tmp/jadx
