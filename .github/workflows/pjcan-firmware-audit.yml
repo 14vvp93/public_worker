@@ -1,16 +1,20 @@
 name: PJCan firmware audit
 on:
   workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: [.github/workflows/pjcan-firmware-audit.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download public firmware and inspect
         run: |
           mkdir -p audit
-          curl -fsSL https://raw.githubusercontent.com/pj82ru/pjcan41-app/HEAD/docs/firmware/firmware.bin.a541ee07282d074533df90aa1bb31e7e -o audit/firmware.bin
+          curl -fsSL https://raw.githubusercontent.com/pj82ru/pjcan41-app/4e613b97fe8318c5be96f1d381da5013f6ddac2a/docs/firmware/firmware.bin.a541ee07282d074533df90aa1bb31e7e -o audit/firmware.bin
           python3 - <<'PY' | tee audit/report.txt
           import pathlib, hashlib, math, collections
           b = pathlib.Path('audit/firmware.bin').read_bytes()
@@ -29,3 +33,25 @@ jobs:
           path: |
             audit/report.txt
             audit/strings.txt
+      - name: Save research report
+        run: |
+          target=artifacts/AutoCan/research/RAISE_PJCAN_BINARY_AUDIT.md
+          {
+            echo '# PJCan firmware binary audit'
+            echo
+            echo 'Source: public PJCan 4.1.7.243 firmware, pinned Git tree.'
+            echo
+            echo '~~~text'
+            cat audit/report.txt
+            echo '~~~'
+            echo
+            echo 'Printable strings are available in the workflow artifact. Entropy alone does not identify the cipher.'
+          } > "$target"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$target"
+          if ! git diff --cached --quiet; then
+            git commit -m 'Document PJCan binary format audit'
+            git pull --rebase origin research/raise-mzd05
+            git push origin HEAD:research/raise-mzd05
+          fi
