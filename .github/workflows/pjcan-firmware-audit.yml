@@ -1,0 +1,31 @@
+name: PJCan firmware audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download public firmware and inspect
+        run: |
+          mkdir -p audit
+          curl -fsSL https://raw.githubusercontent.com/pj82ru/pjcan41-app/HEAD/docs/firmware/firmware.bin.a541ee07282d074533df90aa1bb31e7e -o audit/firmware.bin
+          python3 - <<'PY' | tee audit/report.txt
+          import pathlib, hashlib, math, collections
+          b = pathlib.Path('audit/firmware.bin').read_bytes()
+          print('size',len(b))
+          print('sha256',hashlib.sha256(b).hexdigest())
+          print('header',b[:128].hex(' '))
+          print('entropy',-sum((n/len(b))*math.log2(n/len(b)) for n in collections.Counter(b).values()))
+          print('ESP image magic at start',b[:1]==bytes([0xe9]))
+          for off in range(0,min(len(b),65536),4096):
+              print(hex(off),b[off:off+16].hex())
+          PY
+          strings -a -n 8 audit/firmware.bin > audit/strings.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pjcan-firmware-audit
+          path: |
+            audit/report.txt
+            audit/strings.txt
