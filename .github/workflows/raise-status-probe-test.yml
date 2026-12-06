@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/raise-status-probe-test.yml
       - artifacts/AutoCan/research/firmware/arm_probe/*status.c
+      - artifacts/AutoCan/research/firmware/arm_probe/*extended.c
 permissions:
   contents: write
 jobs:
@@ -18,17 +19,20 @@ jobs:
           cd artifacts/AutoCan/research/firmware/arm_probe
           cc -std=c11 -Wall -Wextra -Werror -O2 test_probe_status.c -o /tmp/test_probe_status
           /tmp/test_probe_status | tee /tmp/status-results
+          cc -std=c11 -Wall -Wextra -Werror -O2 test_probe_extended.c -o /tmp/test_probe_extended
+          /tmp/test_probe_extended | tee /tmp/extended-results
       - name: Document
         run: |
-          target=artifacts/AutoCan/research/RAISE_STATUS_PROBE_433.md
+          target=artifacts/AutoCan/research/RAISE_EXTENDED_PROBE.md
           {
             echo '# Offline status observer extension'
             echo
-            echo 'Separate prototype preserves all eight bytes of standard data frame 0x433, DLC 8, alongside 201/420/265. State grows from 27 to 36 bytes. Existing prototype unchanged. No lighting masks asserted, no cabin decoding, no UART or CAN transmission, no firmware patch. RAM placement unverified.'
+            echo 'Separate extended prototype captures 201/420/265/433/285/400/460 with exact DLC 8/8/2/8/3/8/8. State is 63 bytes. Raw samples only; restraint semantics and lighting masks unverified. No cabin decoding, UART or CAN transmission, or firmware patch. RAM placement unverified.'
             echo
             echo 'Host test result:'
             echo '~~~text'
             cat /tmp/status-results
+            cat /tmp/extended-results
             echo '~~~'
           } > "$target"
           git config user.name 'github-actions[bot]'
