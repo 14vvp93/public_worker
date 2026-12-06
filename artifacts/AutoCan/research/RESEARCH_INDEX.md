@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 122
+Total files: 129
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [RAISE_ANDROID_UPDATER.md](RAISE_ANDROID_UPDATER.md)
@@ -35,6 +35,7 @@ Total files: 122
 - [RAISE_CLOCK_CAN_TIMING_VERIFIED.md](RAISE_CLOCK_CAN_TIMING_VERIFIED.md)
 - [RAISE_DISPLAY_DIGITS.md](RAISE_DISPLAY_DIGITS.md)
 - [RAISE_DISPLAY_SPI.md](RAISE_DISPLAY_SPI.md)
+- [RAISE_EXTENDED_PROBE.md](RAISE_EXTENDED_PROBE.md)
 - [RAISE_EXTERNAL_BOOTLOADER_COMPARISON.md](RAISE_EXTERNAL_BOOTLOADER_COMPARISON.md)
 - [RAISE_FC_DEX_BRANCH_VERIFIED.md](RAISE_FC_DEX_BRANCH_VERIFIED.md)
 - [RAISE_FC_EXTENSION_HOST_BOUNDARY.md](RAISE_FC_EXTENSION_HOST_BOUNDARY.md)
@@ -71,6 +72,7 @@ Total files: 122
 - [RAISE_SERVICE_COMMANDS.md](RAISE_SERVICE_COMMANDS.md)
 - [RAISE_SPEED_RPM.md](RAISE_SPEED_RPM.md)
 - [RAISE_SPI_INITIALIZATION.md](RAISE_SPI_INITIALIZATION.md)
+- [RAISE_STATUS_PROBE_433.md](RAISE_STATUS_PROBE_433.md)
 - [RAISE_STOCK_HOST_DECODER.md](RAISE_STOCK_HOST_DECODER.md)
 - [RAISE_TELEMETRY_HOST_MODEL.md](RAISE_TELEMETRY_HOST_MODEL.md)
 - [RAISE_TELEMETRY_UART_FRAMING_AUDIT.md](RAISE_TELEMETRY_UART_FRAMING_AUDIT.md)
@@ -87,7 +89,12 @@ Total files: 122
 - [esp32/test_raise_stream.cpp](esp32/test_raise_stream.cpp)
 - [firmware/DISASSEMBLY.md](firmware/DISASSEMBLY.md)
 - [firmware/arm_probe/telemetry_probe.c](firmware/arm_probe/telemetry_probe.c)
+- [firmware/arm_probe/telemetry_probe_compact.c](firmware/arm_probe/telemetry_probe_compact.c)
+- [firmware/arm_probe/telemetry_probe_extended.c](firmware/arm_probe/telemetry_probe_extended.c)
+- [firmware/arm_probe/telemetry_probe_status.c](firmware/arm_probe/telemetry_probe_status.c)
 - [firmware/arm_probe/test_probe.c](firmware/arm_probe/test_probe.c)
+- [firmware/arm_probe/test_probe_extended.c](firmware/arm_probe/test_probe_extended.c)
+- [firmware/arm_probe/test_probe_status.c](firmware/arm_probe/test_probe_status.c)
 - [firmware/block_report.json](firmware/block_report.json)
 - [firmware/branch_analysis.mjs](firmware/branch_analysis.mjs)
 - [firmware/branch_report.json](firmware/branch_report.json)
