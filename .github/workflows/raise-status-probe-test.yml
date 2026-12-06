@@ -1,0 +1,41 @@
+name: Raise status probe test
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths:
+      - .github/workflows/raise-status-probe-test.yml
+      - artifacts/AutoCan/research/firmware/arm_probe/*status.c
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test
+        run: |
+          cd artifacts/AutoCan/research/firmware/arm_probe
+          cc -std=c11 -Wall -Wextra -Werror -O2 test_probe_status.c -o /tmp/test_probe_status
+          /tmp/test_probe_status | tee /tmp/status-results
+      - name: Document
+        run: |
+          target=artifacts/AutoCan/research/RAISE_STATUS_PROBE_433.md
+          {
+            echo '# Offline status observer extension'
+            echo
+            echo 'Separate prototype preserves all eight bytes of standard data frame 0x433, DLC 8, alongside 201/420/265. State grows from 27 to 36 bytes. Existing prototype unchanged. No lighting masks asserted, no cabin decoding, no UART or CAN transmission, no firmware patch. RAM placement unverified.'
+            echo
+            echo 'Host test result:'
+            echo '~~~text'
+            cat /tmp/status-results
+            echo '~~~'
+          } > "$target"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$target"
+          if ! git diff --cached --quiet; then
+            git commit -m 'Document status observer test'
+            git pull --rebase origin research/raise-mzd05
+            git push origin HEAD:research/raise-mzd05
+          fi
