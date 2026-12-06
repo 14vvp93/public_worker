@@ -7,6 +7,7 @@ on:
       - .github/workflows/raise-status-probe-test.yml
       - artifacts/AutoCan/research/firmware/arm_probe/*status.c
       - artifacts/AutoCan/research/firmware/arm_probe/*extended.c
+      - artifacts/AutoCan/research/firmware/arm_probe/*bk.c
 permissions:
   contents: write
 jobs:
@@ -21,18 +22,21 @@ jobs:
           /tmp/test_probe_status | tee /tmp/status-results
           cc -std=c11 -Wall -Wextra -Werror -O2 test_probe_extended.c -o /tmp/test_probe_extended
           /tmp/test_probe_extended | tee /tmp/extended-results
+          cc -std=c11 -Wall -Wextra -Werror -O2 test_probe_bk.c -o /tmp/test_probe_bk
+          /tmp/test_probe_bk | tee /tmp/bk-results
       - name: Document
         run: |
-          target=artifacts/AutoCan/research/RAISE_EXTENDED_PROBE.md
+          target=artifacts/AutoCan/research/RAISE_BK_COMPACT_PROBE.md
           {
             echo '# Offline status observer extension'
             echo
-            echo 'Separate extended prototype captures 201/420/265/433/285/400/460 with exact DLC 8/8/2/8/3/8/8. State is 63 bytes. Raw samples only; restraint semantics and lighting masks unverified. No cabin decoding, UART or CAN transmission, or firmware patch. RAM placement unverified.'
+            echo 'Nine-ID compact prototype: 201/420/265/433/285/400/460/2A0/295, DLC 8/8/2/8/3/8/8/4/7, 58 bytes. Candidate mappings from RAISE_BK_TRIP_COMPUTER_CROSSCHECK.md and RAISE_MS_CAN_TELEMETRY_CROSSCHECK.md. High beam candidate only; low beam, parking lights, wipers, restraint masks and fuel units unresolved. Climate and compressor raw only. Validity means received, not fresh. No cabin decoding or device I/O.'
             echo
             echo 'Host test result:'
             echo '~~~text'
             cat /tmp/status-results
             cat /tmp/extended-results
+            cat /tmp/bk-results
             echo '~~~'
           } > "$target"
           git config user.name 'github-actions[bot]'
