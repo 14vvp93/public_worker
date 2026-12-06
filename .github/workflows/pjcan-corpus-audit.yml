@@ -1,0 +1,38 @@
+name: PJCan corpus audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: [.github/workflows/pjcan-corpus-audit.yml]
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screen five public images
+        run: |
+          python3 - <<'PY'
+          import urllib.request, hashlib, math, collections, pathlib
+          ids = ['9f2374547b5c49095f4c9da5155d2ee4','a41e2c6dcb649dc943558ad6f3b9dbd1','a541ee07282d074533df90aa1bb31e7e','d89742641381262ce7364cff6a2a731d','f2e34ddb2b832aa89fd687f3368692c6']
+          base = 'https://raw.githubusercontent.com/pj82ru/pjcan41-app/4e613b97fe8318c5be96f1d381da5013f6ddac2a/docs/firmware/firmware.bin.'
+          lines = ['# PJCan firmware corpus screening','','Source: pinned public PJCan tree 4e613b97fe8318c5be96f1d381da5013f6ddac2a.','','| Image suffix | Bytes | Entropy | First 16 bytes | Repeated aligned 16-byte blocks | SHA256 |','|---|---:|---:|---|---:|---|']
+          for i in ids:
+              b = urllib.request.urlopen(base+i,timeout=60).read()
+              h = -sum((n/len(b))*math.log2(n/len(b)) for n in collections.Counter(b).values())
+              blocks = [b[j:j+16] for j in range(0,len(b)-15,16)]
+              lines.append(f'| {i} | {len(b)} | {h:.8f} | {b[:16].hex()} | {len(blocks)-len(set(blocks))} | {hashlib.sha256(b).hexdigest()} |')
+          lines += ['', 'High entropy and absence of repeated blocks are screening indicators only, not proof of a particular cipher. No CAN IDs inferred.']
+          pathlib.Path('artifacts/AutoCan/research/RAISE_PJCAN_CORPUS_AUDIT.md').write_text('\n'.join(lines)+'\n')
+          PY
+      - name: Persist report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts/AutoCan/research/RAISE_PJCAN_CORPUS_AUDIT.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Document PJCan corpus screening'
+            git pull --rebase origin research/raise-mzd05
+            git push origin HEAD:research/raise-mzd05
+          fi
