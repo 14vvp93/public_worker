@@ -1,0 +1,39 @@
+name: Raise research index
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths:
+      - 'artifacts/AutoCan/research/**'
+      - '.github/workflows/raise-research-index.yml'
+permissions:
+  contents: write
+concurrency:
+  group: raise-research-index
+  cancel-in-progress: false
+jobs:
+  index:
+    if: github.ref == 'refs/heads/research/raise-mzd05'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate index
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          from urllib.parse import quote
+          root = Path('artifacts/AutoCan/research')
+          index = root / 'RESEARCH_INDEX.md'
+          paths = subprocess.check_output(['git', 'ls-files', '-z', '--', str(root)]).decode().split('\0')
+          files = sorted(Path(p).relative_to(root).as_posix() for p in paths if p and Path(p) != index)
+          lines = ['# Raise research index', '', 'Generated from tracked repository files.', '', f'Total files: {len(files)}', '']
+          lines += [f'- [{p}]({quote(p)})' for p in files]
+          index.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+          PY
+          git add artifacts/AutoCan/research/RESEARCH_INDEX.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: refresh Raise research index'
+          git push origin HEAD:research/raise-mzd05
