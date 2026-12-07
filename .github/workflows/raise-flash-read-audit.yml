@@ -1,0 +1,62 @@
+name: Raise Flash read cross references
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-flash-read-audit.yml']
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire original and decode
+        run: |
+          python -m pip install --quiet gdown==5.2.0 capstone==5.0.6
+          mkdir -p analysis
+          gdown 'https://drive.google.com/uc?id=16xRcD3OjP1mrmcan23boq2Os2wzb3dMR' -O analysis/original.upg
+          echo '263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074  analysis/original.upg' | sha256sum -c
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {decodeImage, verifyImage} from './artifacts/AutoCan/research/firmware/whole_image_codec.mjs';
+          const raw=fs.readFileSync('analysis/original.upg');
+          console.log(verifyImage(raw));
+          fs.writeFileSync('analysis/decoded.bin',decodeImage(raw));
+          JS
+      - name: Audit read helpers
+        run: |
+          python - <<'PY'
+          from capstone import *
+          from capstone.arm import ARM_OP_IMM
+          from pathlib import Path
+          d=Path('analysis/decoded.bin').read_bytes()
+          base=0x08002780
+          md=Cs(CS_ARCH_ARM,CS_MODE_THUMB|CS_MODE_MCLASS)
+          md.detail=True
+          targets={0x45bc,0x3840}
+          lines=['# Flash read helper cross-reference audit','','Original image SHA256 checked by workflow. Halfword scan includes possible data false positives; indirect calls not covered.','', '~~~text']
+          for p in range(0x1c8,0x53c0,2):
+              ins=next(md.disasm(d[p:p+4],base+p,count=1),None)
+              if ins and ins.mnemonic in ('bl','b.w','blx') and ins.operands and ins.operands[0].type==ARM_OP_IMM and ins.operands[0].imm-base in targets:
+                  lines.append(f'CALL {p:04x} -> {ins.operands[0].imm-base:04x}')
+                  for i in md.disasm(d[p-24:p+12],base+p-24):
+                      lines.append(f'{i.address-base:04x} {i.mnemonic} {i.op_str}')
+          for p,n in [(0x45bc,32),(0x3840,22),(0x978,0xb2)]:
+              lines.append(f'HELPER {p:04x}')
+              for i in md.disasm(d[p:p+n],base+p):
+                  lines.append(f'{i.address-base:04x} {i.mnemonic} {i.op_str}')
+          lines+=['~~~','','No device commands or firmware modifications.']
+          Path('artifacts/AutoCan/research/RAISE_FLASH_READ_XREF.md').write_text('\n'.join(lines)+'\n')
+          PY
+          cat artifacts/AutoCan/research/RAISE_FLASH_READ_XREF.md
+      - name: Save report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts/AutoCan/research/RAISE_FLASH_READ_XREF.md
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record full image Flash read audit'
+          git pull --rebase origin research/raise-mzd05
+          git push origin HEAD:research/raise-mzd05
