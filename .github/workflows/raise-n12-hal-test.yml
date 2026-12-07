@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [research/raise-mzd05]
-    paths: ['.github/workflows/raise-n12-hal-test.yml','artifacts/AutoCan/research/firmware/arm_probe/n12_hal*','artifacts/AutoCan/research/firmware/arm_probe/test_n12_hal.c','artifacts/AutoCan/research/firmware/arm_probe/n12_runtime.h','artifacts/AutoCan/research/firmware/arm_probe/test_n12_runtime.c','artifacts/AutoCan/research/firmware/arm_probe/n12_init.h','artifacts/AutoCan/research/firmware/arm_probe/test_n12_init.c','artifacts/AutoCan/research/firmware/arm_probe/n12_registers.h','artifacts/AutoCan/research/firmware/arm_probe/test_n12_registers.c']
+    paths: ['.github/workflows/raise-n12-hal-test.yml','artifacts/AutoCan/research/firmware/arm_probe/n12_hal*','artifacts/AutoCan/research/firmware/arm_probe/test_n12_hal.c','artifacts/AutoCan/research/firmware/arm_probe/n12_runtime.h','artifacts/AutoCan/research/firmware/arm_probe/test_n12_runtime.c','artifacts/AutoCan/research/firmware/arm_probe/n12_init.h','artifacts/AutoCan/research/firmware/arm_probe/test_n12_init.c','artifacts/AutoCan/research/firmware/arm_probe/n12_registers.h','artifacts/AutoCan/research/firmware/arm_probe/test_n12_registers.c','artifacts/AutoCan/research/firmware/arm_probe/n12_core.h','artifacts/AutoCan/research/firmware/arm_probe/test_n12_core.c']
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -20,9 +20,11 @@ jobs:
           /tmp/n12_init_test
           cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_registers.c -o /tmp/n12_reg_test
           /tmp/n12_reg_test
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_core.c -o /tmp/n12_core_test
+          /tmp/n12_core_test
       - name: Compile Cortex-M4 runtime
         working-directory: artifacts/AutoCan/research/firmware/arm_probe
         run: |
-          printf '#include "n12_runtime.h"\nvoid step(N12Runtime *s,const N12Bus *b){n12_can_step(s,b);n12_uart_step(s,b);n12_timer_step(s,b);}\n' > /tmp/n12_arm.c
+          printf '#include "n12_core.h"\nN12InitResult prepare(N12Runtime *s,N12CoreOps *o){return n12_core_prepare(s,o,100);}\nvoid step(N12Runtime *s,const N12Bus *b){n12_can_step(s,b);n12_uart_step(s,b);n12_timer_step(s,b);}\n' > /tmp/n12_arm.c
           clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb -ffreestanding -std=c11 -Os -Wall -Wextra -Werror -I. -c /tmp/n12_arm.c -o /tmp/n12_arm.o
           size /tmp/n12_arm.o
