@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include "n12_runtime.h"
-typedef struct {uint32_t fifo,id,dlc,lo,hi,us,ud,ts,tx; unsigned releases,reads,writes;} Mock;
+typedef struct {uint32_t fifo,id,dlc,lo,hi,us,ud,ts,tx; unsigned releases,reads,writes; int tx_irq;} Mock;
 static uint32_t rd(void *p,uintptr_t a){
  Mock *m=p;
  switch(a){
@@ -25,6 +25,7 @@ static void wr(void *p,uintptr_t a,uint32_t v){
  default:assert(0);
  }
 }
+static void tx_irq(void *p,int enabled){((Mock*)p)->tx_irq=enabled;}
 int main(void){
  N12Runtime s; n12_runtime_init(&s);Mock m={0};
  N12Bus b={&m,rd,wr};N12Sample v;uint8_t c;
@@ -53,6 +54,13 @@ int main(void){
  for(unsigned i=0;i<128;i++)n12_uart_step(&s,&b);
  assert(s.uart_dropped==1);
  atomic_store(&s.tick,UINT32_MAX);m.ts=1;n12_timer_step(&s,&b);assert(atomic_load(&s.tick)==0);
+ m.us=0x80;assert(n12_uart_enqueue_locked(&s,42,&m,tx_irq));assert(m.tx_irq);
+ assert(n12_uart_enqueue_locked(&s,43,&m,tx_irq));
+ n12_uart_irq_step(&s,&b,tx_irq);assert(m.tx_irq&&m.tx==42);
+ n12_uart_irq_step(&s,&b,tx_irq);assert(!m.tx_irq&&m.tx==43);
+ assert(n12_uart_enqueue_locked(&s,44,&m,tx_irq));assert(m.tx_irq);
+ m.us=0;n12_uart_irq_step(&s,&b,tx_irq);assert(m.tx_irq);
+ m.us=0x80;n12_uart_irq_step(&s,&b,tx_irq);assert(!m.tx_irq&&m.tx==44);
  printf("1000 queue stress cycles passed; runtime RAM %zu bytes\n",sizeof s);
  return 0;
 }
