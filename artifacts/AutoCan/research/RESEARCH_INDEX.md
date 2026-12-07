@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 141
+Total files: 144
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [RAISE_ANDROID_UPDATER.md](RAISE_ANDROID_UPDATER.md)
@@ -43,6 +43,7 @@ Total files: 141
 - [RAISE_FC_EXTENSION_HOST_BOUNDARY.md](RAISE_FC_EXTENSION_HOST_BOUNDARY.md)
 - [RAISE_FLASH_LAYOUT_FULL_IMAGE.md](RAISE_FLASH_LAYOUT_FULL_IMAGE.md)
 - [RAISE_FLASH_PERSISTENCE.md](RAISE_FLASH_PERSISTENCE.md)
+- [RAISE_FLASH_READ_XREF.md](RAISE_FLASH_READ_XREF.md)
 - [RAISE_FULL_IMAGE_REVIEW.md](RAISE_FULL_IMAGE_REVIEW.md)
 - [RAISE_HEADER_FIELDS_RECOVERED.md](RAISE_HEADER_FIELDS_RECOVERED.md)
 - [RAISE_HEADER_MASK_VERIFIED.md](RAISE_HEADER_MASK_VERIFIED.md)
@@ -67,6 +68,7 @@ Total files: 141
 - [RAISE_PJCAN_CORPUS_AUDIT.md](RAISE_PJCAN_CORPUS_AUDIT.md)
 - [RAISE_PJCAN_SCANNER_AND_BK_DIAGNOSTIC_MAP.md](RAISE_PJCAN_SCANNER_AND_BK_DIAGNOSTIC_MAP.md)
 - [RAISE_PJCAN_TEMPERATURE_PROTOCOL.md](RAISE_PJCAN_TEMPERATURE_PROTOCOL.md)
+- [RAISE_PUBLIC_FLASH_DUMP_SEARCH.md](RAISE_PUBLIC_FLASH_DUMP_SEARCH.md)
 - [RAISE_SCHEDULER_AND_QUEUE_AUDIT.md](RAISE_SCHEDULER_AND_QUEUE_AUDIT.md)
 - [RAISE_SEGMENT_TRANSPORT.md](RAISE_SEGMENT_TRANSPORT.md)
 - [RAISE_SERVICE_97_CAN_RX_XREF.md](RAISE_SERVICE_97_CAN_RX_XREF.md)
@@ -102,6 +104,7 @@ Total files: 141
 - [firmware/arm_probe/telemetry_probe_status.c](firmware/arm_probe/telemetry_probe_status.c)
 - [firmware/arm_probe/test_bk_integrated.c](firmware/arm_probe/test_bk_integrated.c)
 - [firmware/arm_probe/test_bk_scheduler.c](firmware/arm_probe/test_bk_scheduler.c)
+- [firmware/arm_probe/test_bk_transport.c](firmware/arm_probe/test_bk_transport.c)
 - [firmware/arm_probe/test_bk_uart.c](firmware/arm_probe/test_bk_uart.c)
 - [firmware/arm_probe/test_probe.c](firmware/arm_probe/test_probe.c)
 - [firmware/arm_probe/test_probe_bk.c](firmware/arm_probe/test_probe_bk.c)
