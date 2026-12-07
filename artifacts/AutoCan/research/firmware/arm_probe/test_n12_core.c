@@ -16,6 +16,11 @@ static void wr(void*p,uintptr_t a,uint32_t v){
 static int board(void*p){return ((Mock*)p)->board;}
 static int isolate(void*p){return ((Mock*)p)->isolate;}
 static int clock_ready(void*p){return ((Mock*)p)->clock;}
+typedef struct {unsigned n,events[12];} IrqMock;
+static void mask(void*p,unsigned i){IrqMock*m=p;m->events[m->n++]=100+i;}
+static void clear(void*p,unsigned i){IrqMock*m=p;m->events[m->n++]=200+i;}
+static void priority(void*p,unsigned i,unsigned v){IrqMock*m=p;m->events[m->n++]=300+i*16+v;}
+static void unmask(void*p,unsigned i){IrqMock*m=p;m->events[m->n++]=2000+i;}
 int main(void){
  Mock m={0};N12Runtime s;N12CoreOps o={{&m,rd,wr},&m,board,isolate,clock_ready};
  assert(n12_core_prepare(&s,&o,0)==N12_INIT_INVALID);
@@ -36,5 +41,12 @@ int main(void){
  assert(m.uart[1]==0x55&&m.uart[3]==0x202c);
  n12_core_disable_sources(&o.bus);
  assert(m.can[5]==0&&m.uart[3]==0&&m.tim[3]==0&&m.tim[0]==0);
+ IrqMock q={0};N12IrqOps irq={&q,mask,clear,priority,unmask};
+ assert(!n12_core_irq_prepare(0));assert(n12_core_irq_prepare(&irq));
+ assert(q.n==9&&q.events[0]==154&&q.events[1]==137&&q.events[2]==130);
+ assert(q.events[3]==254&&q.events[4]==1166&&q.events[5]==237&&q.events[6]==895);
+ assert(q.events[7]==230&&q.events[8]==784);
+ assert(n12_core_irq_enable(&irq)&&q.n==12);
+ assert(q.events[9]==2054&&q.events[10]==2037&&q.events[11]==2030);
  puts("N12 core integration tests passed");
 }
