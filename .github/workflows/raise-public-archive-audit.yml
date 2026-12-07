@@ -1,0 +1,75 @@
+name: Pocket Link public firmware archive audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-public-archive-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect public archives without executing binaries
+        run: |
+          pip install --quiet gdown==5.2.0 beautifulsoup4 requests
+          python - <<'PY'
+          import requests, re, hashlib, io, zipfile, struct
+          from bs4 import BeautifulSoup
+          from urllib.parse import urljoin
+          from pathlib import Path
+          import gdown
+          page='https://jucetize.weebly.com/ossuret-vw-9-ac8227.html'
+          lines=['# Pocket Link public archive audit','','Public artifacts only. No firmware execution or device operations.','']
+          def inspect(name,d):
+              lines.append(f'- {name}: {len(d)} bytes, SHA256 {hashlib.sha256(d).hexdigest()}, first 32 bytes {d[:32].hex()}')
+              for off in (0,0x80,0x100,0x2000,0x2800):
+                  if len(d)<off+8: continue
+                  sp,pc=struct.unpack_from('<II',d,off)
+                  if 0x20000000<=sp<=0x20040000 and sp%4==0 and 0x08000000<=pc<0x08100000 and pc&1:
+                      lines.append(f'  - Candidate Cortex-M vector at file offset {off:#x}: SP={sp:#x}, reset={pc:#x}; not proof of full dump.')
+              if zipfile.is_zipfile(io.BytesIO(d)):
+                  with zipfile.ZipFile(io.BytesIO(d)) as z:
+                      for f in z.infolist():
+                          if not f.is_dir() and f.file_size<=2097152:
+                              b=z.read(f)
+                              lines.append(f'  - Member {f.filename}, {len(b)} bytes, SHA256 {hashlib.sha256(b).hexdigest()}, prefix {b[:32].hex()}')
+                              if len(b)>=8:
+                                  sp,pc=struct.unpack_from('<II',b)
+                                  lines.append(f'    - First two LE words: {sp:#010x}, {pc:#010x}')
+          try:
+              r=requests.get(page,timeout=25);r.raise_for_status()
+              soup=BeautifulSoup(r.text,'html.parser')
+              urls=set()
+              for a in soup.select('a[href]'):
+                  h=urljoin(page,a['href'])
+                  if 'iap_pv1' in h.lower() and '.zip' in h.lower(): urls.add(h)
+              lines.append(f'## JUCETIZE: {len(urls)} matching download URLs')
+              for u in sorted(urls):
+                  lines.append(f'- Source: {u}')
+                  try:
+                      r=requests.get(u,timeout=25);r.raise_for_status()
+                      if len(r.content)<=2097152: inspect(u.rsplit('/',1)[-1],r.content)
+                  except Exception as e: lines.append(f'- Download failed: {e}')
+          except Exception as e: lines.append(f'- Page failed: {e}')
+          lines.append('\n## Public VW folder')
+          try:
+              entries=gdown.download_folder(id='1U0ftGdTmfPug6knCsYMaBpKB7tnoMKyJ',skip_download=True,quiet=True)
+              for e in entries or []: lines.append(f'- {e}')
+          except Exception as e: lines.append(f'- Folder listing failed: {e}')
+          lines.append('\n## Conclusion boundary\nA filename or archive size does not establish a factory image or N12 compatibility. No foreign firmware should be flashed.')
+          p=Path('artifacts/AutoCan/research/RAISE_PUBLIC_ARCHIVE_AUDIT.md')
+          p.write_text('\n'.join(lines)+'\n')
+          print(p.read_text())
+          PY
+      - name: Save report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts/AutoCan/research/RAISE_PUBLIC_ARCHIVE_AUDIT.md
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record public firmware archive inspection'
+          git pull --rebase origin research/raise-mzd05
+          git push origin HEAD:research/raise-mzd05
