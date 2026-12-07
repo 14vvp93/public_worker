@@ -126,4 +126,16 @@ static inline unsigned n12_core_drain(N12Runtime *s,void *ctx,N12Observe observe
  }
  return count;
 }
+/* Caller masks UART IRQ; publish entire frame with one release store. */
+static inline int n12_core_enqueue_frame_locked(N12Runtime *s,const N12Bus *b,const uint8_t *data,unsigned n){
+ if(!data||!n||n>127)return 0;
+ N12ByteQueue *q=&s->tx;
+ unsigned h=atomic_load_explicit(&q->head,memory_order_relaxed);
+ unsigned t=atomic_load_explicit(&q->tail,memory_order_acquire);
+ if(n>((t-h-1u)&127u))return 0;
+ for(unsigned i=0;i<n;i++)q->data[(h+i)&127u]=data[i];
+ atomic_store_explicit(&q->head,(h+n)&127u,memory_order_release);
+ n12_reg_uart_txe(b,1);
+ return 1;
+}
 #endif
