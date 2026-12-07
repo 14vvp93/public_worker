@@ -32,3 +32,9 @@ int bk_transport_prepare(BkTransport *s,uint32_t now,const uint32_t limits[9],un
  return slot;
 }
 void bk_transport_commit(BkTransport *s,unsigned slot,uint32_t now){bk_tx_commit(&s->tx,slot,now);}
+
+/* Invoke on explicit new negotiated session, not every scheduler tick. */
+void bk_transport_resync(BkTransport *s){
+ s->tx.pending|=s->state.raw.valid;
+ s->tx.sequence=0;
+}
