@@ -127,5 +127,20 @@ int main(void){
  m.uart[0]=0x80;
  for(unsigned i=0;i<57;i++){n12_core_uart_isr(&s,&o.bus);assert(m.uart[1]==packet[i]);}
  assert(!(m.uart[3]&0x80));
+ N12Session session={0};N12Frame request={.type=N12_HELLO},reply={0};
+ assert(!session.ready);
+ request.len=1;assert(!n12_hello_prepare(&session,&request,0,&reply));
+ request.len=0;request.type=99;assert(!n12_hello_prepare(&session,&request,0,&reply));
+ request.type=N12_HELLO;
+ assert(n12_hello_prepare(&session,&request,0x12345678,&reply));
+ assert(!session.ready&&reply.type==N12_HELLO_REPLY&&reply.len==8&&reply.seq==0);
+ assert(reply.data[0]==3&&reply.data[1]==0&&reply.data[2]==0&&reply.data[3]==0);
+ assert(reply.data[4]==0x78&&reply.data[5]==0x56&&reply.data[6]==0x34&&reply.data[7]==0x12);
+ unsigned reply_n=n12_encode(&reply,wire);
+ assert(n12_core_enqueue_frame_locked(&s,&o.bus,wire,reply_n));
+ n12_hello_commit(&session);assert(session.ready&&session.next_seq==1);
+ assert(n12_hello_prepare(&session,&request,1,&reply)&&!session.ready&&reply.seq==1);
+ session.next_seq=65535;assert(n12_hello_prepare(&session,&request,2,&reply)&&reply.seq==65535);
+ n12_hello_commit(&session);assert(session.ready&&session.next_seq==0);
  puts("N12 core integration tests passed");
 }
