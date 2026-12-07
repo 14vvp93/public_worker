@@ -62,6 +62,22 @@ static inline void n12_uart_step(N12Runtime *s,const N12Bus *b){
  }
  if(n12_uart_tx_ready(st)&&N12ByteQueue_pop(&s->tx,&c))b->write(b->ctx,a+4,c);
 }
+/* TX IRQ ownership: foreground enqueue and IRQ enable must execute
+ * under the same platform critical section (UART IRQ masked).
+ * ISR disables TXE only after observing an empty queue.
+ * Callback changes only TXE enable, preserving other UART control bits. */
+typedef void (*N12TxIrq)(void *,int);
+static inline int n12_uart_enqueue_locked(N12Runtime *s,uint8_t c,
+ void *ctx,N12TxIrq irq){
+ if(!N12ByteQueue_push(&s->tx,c))return 0;
+ irq(ctx,1);
+ return 1;
+}
+static inline void n12_uart_irq_step(N12Runtime *s,const N12Bus *b,N12TxIrq irq){
+ n12_uart_step(s,b);
+ if(atomic_load_explicit(&s->tx.head,memory_order_acquire)==
+    atomic_load_explicit(&s->tx.tail,memory_order_relaxed))irq(b->ctx,0);
+}
 /* UIF is cleared using write-zero semantics; verify on actual silicon. */
 static inline void n12_timer_step(N12Runtime *s,const N12Bus *b){
  uintptr_t a=N12_TIM_BASE+0x10;
