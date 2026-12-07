@@ -1,6 +1,8 @@
 #include <assert.h>
 #include <stdio.h>
 #include "n12_core.h"
+#include "bk_integrated.c"
+static void observe_bk(void *p,const uint8_t *r,unsigned n,uint32_t tick){bk_observe(p,r,n,tick);}
 typedef struct {uint32_t can[146],uart[6],tim[12];unsigned writes;int board,isolate,clock,stuck;} Mock;
 static uint32_t *reg(Mock*m,uintptr_t a){
  if(a>=N12_CAN_BASE&&a<=N12_CAN_BASE+0x244)return &m->can[(a-N12_CAN_BASE)/4];
@@ -55,5 +57,15 @@ int main(void){
  q.n=0;n12_core_stop(&o.bus,&irq);
  assert(q.n==6&&q.events[0]==154&&q.events[3]==254);
  assert(m.can[5]==0&&m.uart[3]==0&&m.tim[0]==0);
+ BkState bk;bk_reset(&bk);
+ N12Sample sample={0};sample.bytes[0]=1;sample.bytes[1]=2;sample.bytes[10]=8;
+ sample.bytes[15]=0x13;sample.bytes[16]=0x88;sample.tick=123;
+ assert(N12CanQueue_push(&s.can,sample));
+ assert(n12_core_drain(&s,&bk,observe_bk,0)==0);
+ assert(n12_core_drain(&s,&bk,observe_bk,1)==1);
+ BkFields fields;compact_decode(&bk.raw,&fields);
+ assert(fields.speed_centi_kmh==5000&&bk_fresh(&bk.age,0,124,1));
+ assert(!bk_fresh(&bk.age,0,125,1));
+ assert(n12_core_drain(&s,&bk,observe_bk,1)==0);
  puts("N12 core integration tests passed");
 }
