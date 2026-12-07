@@ -1,0 +1,94 @@
+name: Raise N12 VW service comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-vw-service-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire verified images
+        run: |
+          pip install --quiet gdown==5.2.0 capstone==5.0.6
+          mkdir -p analysis
+          gdown 'https://drive.google.com/uc?id=16xRcD3OjP1mrmcan23boq2Os2wzb3dMR' -O analysis/mazda.upg
+          gdown 'https://drive.google.com/uc?id=1PFpT-MBJ_qKp0njk8s1PJ0JOvGqwyERA' -O analysis/vw.upg
+          echo '263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074  analysis/mazda.upg' | sha256sum -c
+          echo 'dd1622dc1cbaa2acb2b552d3b377ae5a1f88fdfad498b64e764661ba4c8d074d  analysis/vw.upg' | sha256sum -c
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {decodeImage} from './artifacts/AutoCan/research/firmware/whole_image_codec.mjs';
+          for(const n of ['mazda','vw']) fs.writeFileSync('analysis/'+n+'.bin',decodeImage(fs.readFileSync('analysis/'+n+'.upg')));
+          JS
+      - name: Compare service routines
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import struct,re
+          from capstone import *
+          from capstone.arm import ARM_OP_IMM,ARM_OP_MEM,ARM_REG_PC
+          base=0x08002780
+          m=Path('analysis/mazda.bin').read_bytes()
+          v=Path('analysis/vw.bin').read_bytes()
+          md=Cs(CS_ARCH_ARM,CS_MODE_THUMB|CS_MODE_MCLASS)
+          md.detail=True
+          lines=['# N12 VW service comparison','','Static analysis of SHA256-verified public Mazda and VW application images. File offsets below; flash mapping assumed identical based on vector table. Halfword scanning can produce data false positives.','']
+          def ins_at(d,o):
+              return next(md.disasm(d[o:o+4],base+o,count=1),None)
+          def listing(d,o,n):
+              for i in md.disasm(d[o:o+n],base+o):
+                  lines.append(f'{i.address-base:05x} {i.mnemonic:8} {i.op_str}')
+          lines+=['## Exact Mazda function signatures','~~~text']
+          for o,n in [(0x45bc,18),(0x3840,22),(0x09b4,20),(0x0978,16),(0x0f58,16),(0x35f0,16),(0x3580,16),(0x35ac,16)]:
+              sig=m[o:o+n]
+              hits=[x.start() for x in re.finditer(re.escape(sig),v)]
+              lines.append(f'Mazda {o:04x} length {n}: VW exact matches {hits}')
+              # Relocation-tolerant comparison of instruction mnemonics and register operand patterns.
+              seq=list(md.disasm(sig,base+o))
+              if len(seq)<4: continue
+              pattern=[(i.mnemonic,re.sub(r'#-?0x[0-9a-f]+|#-?[0-9]+','#IMM',i.op_str)) for i in seq]
+              matches=[]
+              for p in range(0x1c8,len(v)-n,2):
+                  if v[p:p+2]!=sig[:2]:continue
+                  q=list(md.disasm(v[p:p+n],base+p))
+                  if [(i.mnemonic,re.sub(r'#-?0x[0-9a-f]+|#-?[0-9]+','#IMM',i.op_str)) for i in q]==pattern:matches.append(p)
+              lines.append(f'  normalized candidates: {[hex(p) for p in matches[:30]]} (total {len(matches)})')
+          lines+=['~~~','','## Flash and reset literal references']
+          for name,d in [('Mazda',m),('VW',v)]:
+              lines+=['### '+name,'~~~text']
+              targets={}
+              for a in (0x08001000,0x0801f800,0x0801f000,0x08000000,0xe000ed08,0xe000ed0c,0x40022000):
+                  hits=[x.start() for x in re.finditer(re.escape(struct.pack('<I',a)),d)]
+                  lines.append(f'Literal {a:#010x}: {[hex(p) for p in hits]}')
+                  for p in hits:targets[p]=a
+              refs=[]
+              for p in range(0x1c8,len(d)-4,2):
+                  i=ins_at(d,p)
+                  if not i or i.mnemonic not in ('ldr','ldr.w'):continue
+                  for op in i.operands:
+                      if op.type==ARM_OP_MEM and op.mem.base==ARM_REG_PC:
+                          q=((i.address+4)&~3)+op.mem.disp-base
+                          if q in targets:refs.append((p,q,targets[q]))
+              for p,q,a in refs:
+                  lines.append(f'XREF {p:#06x} -> {q:#06x} value {a:#010x}')
+                  listing(d,p,40)
+              lines+=['~~~','']
+          lines+=['## Scope boundary','Exact and normalized matches are candidates, not proof of identical semantics. No claim of arbitrary readback or bootloader availability. No hardware operations.']
+          out=Path('artifacts/AutoCan/research/RAISE_VW_SERVICE_AUDIT.md')
+          out.write_text('\n'.join(lines)+'\n')
+          print(out.read_text())
+          PY
+      - name: Save report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts/AutoCan/research/RAISE_VW_SERVICE_AUDIT.md
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record N12 VW service comparison'
+          git pull --rebase origin research/raise-mzd05
+          git push origin HEAD:research/raise-mzd05
