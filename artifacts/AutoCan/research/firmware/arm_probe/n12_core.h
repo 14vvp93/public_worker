@@ -55,4 +55,35 @@ static inline void n12_core_uart_step(N12Runtime *s,const N12Bus *b){
  if(atomic_load_explicit(&s->tx.head,memory_order_acquire)==
     atomic_load_explicit(&s->tx.tail,memory_order_relaxed))n12_reg_uart_txe(b,0);
 }
+/* Candidate N32G43x IRQ mapping. No physical NVIC access.
+ * Platform must validate silicon and vector table before enabling. */
+enum {N12_IRQ_TIM4=30,N12_IRQ_USART1=37,N12_IRQ_CAN_RX0=54};
+typedef struct {
+ void *ctx;
+ void (*mask)(void *,unsigned);
+ void (*clear_pending)(void *,unsigned);
+ void (*priority)(void *,unsigned,unsigned);
+ void (*unmask)(void *,unsigned);
+} N12IrqOps;
+static inline int n12_irq_valid(const N12IrqOps *o){
+ return o&&o->mask&&o->clear_pending&&o->priority&&o->unmask;
+}
+/* Priority values are logical 4-bit levels; platform owns grouping. */
+static inline int n12_core_irq_prepare(const N12IrqOps *o){
+ if(!n12_irq_valid(o))return 0;
+ const unsigned irq[]={N12_IRQ_CAN_RX0,N12_IRQ_USART1,N12_IRQ_TIM4};
+ for(unsigned i=0;i<3;i++)o->mask(o->ctx,irq[i]);
+ for(unsigned i=0;i<3;i++){
+  o->clear_pending(o->ctx,irq[i]);
+  o->priority(o->ctx,irq[i],i+2);
+ }
+ return 1;
+}
+static inline int n12_core_irq_enable(const N12IrqOps *o){
+ if(!n12_irq_valid(o))return 0;
+ o->unmask(o->ctx,N12_IRQ_CAN_RX0);
+ o->unmask(o->ctx,N12_IRQ_USART1);
+ o->unmask(o->ctx,N12_IRQ_TIM4);
+ return 1;
+}
 #endif
