@@ -1,0 +1,25 @@
+name: Raise BK UART offline tests
+on:
+  push:
+    branches: [research/raise-mzd05]
+    paths:
+      - '.github/workflows/raise-bk-uart-test.yml'
+      - 'artifacts/AutoCan/research/firmware/arm_probe/bk_uart*.h'
+      - 'artifacts/AutoCan/research/firmware/arm_probe/test_bk_*.c'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: artifacts/AutoCan/research/firmware/arm_probe
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          for name in uart scheduler; do
+            cc -std=c11 -O2 -Wall -Wextra -Werror test_bk_$name.c -o /tmp/test_$name
+            /tmp/test_$name
+          done
