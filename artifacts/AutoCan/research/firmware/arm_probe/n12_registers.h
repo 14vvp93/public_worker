@@ -22,4 +22,23 @@ static inline void n12_reg_uart_txe(const N12Bus *b,int enable){
  uint32_t v=b->read(b->ctx,a);
  b->write(b->ctx,a,enable?v|128u:v&~128u);
 }
+/* Filter bank zero, standard data frames only (IDE/RTR mask).
+ * Requires reset-owned CAN peripheral and confirmed init state. */
+static inline void n12_reg_bits(const N12Bus *b,uintptr_t a,uint32_t clear,uint32_t set){
+ b->write(b->ctx,a,(b->read(b->ctx,a)&~clear)|set);
+}
+static inline int n12_reg_can_filter(const N12Bus *b){
+ uintptr_t a=N12_CAN_BASE;
+ if(n12_reg_can_ack(b)!=1)return 0;
+ n12_reg_bits(b,a+0x200,0,1);
+ b->write(b->ctx,a+0x21c,0);
+ n12_reg_bits(b,a+0x20c,0,1);
+ n12_reg_bits(b,a+0x204,1,0);
+ n12_reg_bits(b,a+0x214,1,0);
+ b->write(b->ctx,a+0x240,0);
+ b->write(b->ctx,a+0x244,6);
+ b->write(b->ctx,a+0x21c,1);
+ n12_reg_bits(b,a+0x200,1,0);
+ return 1;
+}
 #endif
