@@ -1,0 +1,16 @@
+name: Raise N12 HAL tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-n12-hal-test.yml','artifacts/AutoCan/research/firmware/arm_probe/n12_hal*','artifacts/AutoCan/research/firmware/arm_probe/test_n12_hal.c']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host tests
+        working-directory: artifacts/AutoCan/research/firmware/arm_probe
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined test_n12_hal.c -o /tmp/n12_test
+          /tmp/n12_test
