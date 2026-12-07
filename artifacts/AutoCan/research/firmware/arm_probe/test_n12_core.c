@@ -142,5 +142,25 @@ int main(void){
  assert(n12_hello_prepare(&session,&request,1,&reply)&&!session.ready&&reply.seq==1);
  session.next_seq=65535;assert(n12_hello_prepare(&session,&request,2,&reply)&&reply.seq==65535);
  n12_hello_commit(&session);assert(session.ready&&session.next_seq==0);
+ N12Link link={0};
+ N12ByteQueue_init(&s.rx);N12ByteQueue_init(&s.tx);
+ request=(N12Frame){.type=N12_HELLO};
+ unsigned hello_n=n12_encode(&request,wire);
+ for(unsigned i=0;i<hello_n;i++){
+  m.uart[0]=0x20;m.uart[1]=wire[i];n12_core_uart_isr(&s,&o.bus);
+ }
+ assert(n12_link_rx(&link,&s,2)==2&&!link.pending);
+ assert(n12_link_rx(&link,&s,128)==hello_n-2&&link.pending&&!link.session.ready);
+ for(unsigned i=0;i<127;i++)assert(N12ByteQueue_push(&s.tx,0x55));
+ assert(!n12_link_reply_locked(&link,&s,&o.bus)&&link.pending&&!link.session.ready);
+ assert(!n12_link_rx(&link,&s,128));
+ for(unsigned i=0;i<127;i++)assert(N12ByteQueue_pop(&s.tx,&byte)&&byte==0x55);
+ assert(n12_link_reply_locked(&link,&s,&o.bus)&&!link.pending&&link.session.ready);
+ parser=(N12Parser){0};unsigned received=0;
+ while(N12ByteQueue_pop(&s.tx,&byte)){
+  int result=n12_parse(&parser,byte,&decoded);assert(result>=0);received+=(unsigned)result;
+ }
+ assert(received==1&&decoded.type==N12_HELLO_REPLY&&decoded.len==8&&decoded.seq==0);
+ assert(!n12_link_reply_locked(&link,&s,&o.bus));
  puts("N12 core integration tests passed");
 }
