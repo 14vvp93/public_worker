@@ -5,14 +5,20 @@ static const uint8_t offsets[]={0,8,16,18,26,29,37,45,49};
 static const uint8_t lengths[]={8,8,2,8,3,8,8,4,7};
 void bk_transport_reset(BkTransport *s){bk_reset(&s->state);s->tx=(BkTx){0};s->fresh=0;}
 int bk_transport_rx(BkTransport *s,const uint8_t *r,size_t n,uint32_t now){
- CompactProbe before=s->state.raw;
- if(!bk_observe(&s->state,r,n,now))return 0;
- for(unsigned i=0;i<9;i++){
- unsigned bit=1u<<i;
- if(!(s->state.raw.valid&bit))continue;
- if(!(before.valid&bit)){bk_tx_dirty(&s->tx,i);continue;}
- for(unsigned j=0;j<lengths[i];j++)if(before.data[offsets[i]+j]!=s->state.raw.data[offsets[i]+j]){bk_tx_dirty(&s->tx,i);break;}
+ if(n!=20)return 0;
+ unsigned slot;
+ switch(r[0]|((unsigned)r[1]<<8)){
+ case 0x201:slot=0;break;case 0x420:slot=1;break;
+ case 0x265:slot=2;break;case 0x433:slot=3;break;
+ case 0x285:slot=4;break;case 0x400:slot=5;break;
+ case 0x460:slot=6;break;case 0x2a0:slot=7;break;
+ case 0x295:slot=8;break;default:return 0;
  }
+ int changed=!(s->state.raw.valid&(1u<<slot));
+ for(unsigned j=0;j<lengths[slot]&&!changed;j++)
+  changed=s->state.raw.data[offsets[slot]+j]!=r[11+j];
+ if(!bk_observe(&s->state,r,n,now))return 0;
+ if(changed)bk_tx_dirty(&s->tx,slot);
  return 1;
 }
 /* Called by sole queue owner. Limits are supplied by caller, not calibrated here. */
