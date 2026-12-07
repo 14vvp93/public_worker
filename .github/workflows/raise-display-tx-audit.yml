@@ -1,0 +1,73 @@
+name: Raise display TX audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-display-tx-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode original
+        run: |
+          pip install --quiet gdown==5.2.0 capstone==5.0.6
+          gdown 'https://drive.google.com/uc?id=16xRcD3OjP1mrmcan23boq2Os2wzb3dMR' -O /tmp/original.upg
+          echo '263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074  /tmp/original.upg' | sha256sum -c
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {decodeImage} from './artifacts/AutoCan/research/firmware/whole_image_codec.mjs';
+          fs.writeFileSync('/tmp/decoded.bin',decodeImage(fs.readFileSync('/tmp/original.upg')));
+          JS
+      - name: Audit display buffers
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from capstone import *
+          from capstone.arm import ARM_OP_IMM,ARM_OP_MEM,ARM_REG_PC
+          import struct
+          d=Path('/tmp/decoded.bin').read_bytes()
+          base=0x08002780
+          md=Cs(CS_ARCH_ARM,CS_MODE_THUMB|CS_MODE_MCLASS)
+          md.detail=True
+          lines=['# Raise display TX buffer audit','','Direct references and calls; candidate halfword alignment, not complete data flow.','']
+          def show(i):
+              s=f'{i.address-base:04x} {i.mnemonic:9} {i.op_str}'
+              for op in i.operands:
+                  if op.type==ARM_OP_MEM and op.mem.base==ARM_REG_PC:
+                      q=((i.address+4)&~3)+op.mem.disp-base
+                      if 0<=q<=len(d)-4:s+=f' ; literal {q:04x} = {struct.unpack_from("<I",d,q)[0]:08x}'
+              return s
+          for p in range(0x1c8,0x53c0,2):
+              i=next(md.disasm(d[p:p+4],base+p,count=1),None)
+              if not i:continue
+              hits=[]
+              for op in i.operands:
+                  if op.type==ARM_OP_MEM and op.mem.base==ARM_REG_PC:
+                      q=((i.address+4)&~3)+op.mem.disp-base
+                      if 0<=q<=len(d)-4:
+                          v=struct.unpack_from('<I',d,q)[0]
+                          if 0x200004a0<=v<0x200004f0:hits.append(hex(v))
+                  if op.type==ARM_OP_IMM and i.mnemonic in ('bl','b.w') and op.imm in [base+x for x in (0x4e90,0x245c)]:hits.append('TX call')
+              if hits:
+                  lines+=['## '+hex(p)+' '+', '.join(hits),'~~~text']
+                  for j in md.disasm(d[p:min(p+100,0x53c0)],base+p):lines.append(show(j))
+                  lines+=['~~~','']
+          for a,b in [(0x4e70,0x4fae),(0x2e60,0x2fa0)]:
+              lines+=['## Range '+hex(a),'~~~text']
+              for j in md.disasm(d[a:b],base+a):lines.append(show(j))
+              lines+=['~~~','']
+          Path('artifacts/AutoCan/research/RAISE_DISPLAY_TX_XREF.md').write_text('\n'.join(lines)+'\n')
+          PY
+      - name: Save report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts/AutoCan/research/RAISE_DISPLAY_TX_XREF.md
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record display TX cross references'
+          git pull --rebase origin research/raise-mzd05
+          git push origin HEAD:research/raise-mzd05
