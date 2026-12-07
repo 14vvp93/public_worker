@@ -106,4 +106,24 @@ static inline void n12_core_stop(const N12Bus *b,const N12IrqOps *irq){
  irq->clear_pending(irq->ctx,N12_IRQ_USART1);
  irq->clear_pending(irq->ctx,N12_IRQ_TIM4);
 }
+/* ISR dispatch targets; platform vector wrappers supply the bound context. */
+static inline int n12_core_can_isr(N12Runtime *s,const N12Bus *b){
+ return n12_can_step(s,b);
+}
+static inline void n12_core_uart_isr(N12Runtime *s,const N12Bus *b){
+ n12_core_uart_step(s,b);
+}
+static inline void n12_core_timer_isr(N12Runtime *s,const N12Bus *b){
+ n12_timer_step(s,b);
+}
+/* Foreground only: bounded drain, preserving receive timestamps. */
+typedef void (*N12Observe)(void *,const uint8_t *,unsigned,uint32_t);
+static inline unsigned n12_core_drain(N12Runtime *s,void *ctx,N12Observe observe,unsigned budget){
+ if(!observe)return 0;
+ N12Sample sample;unsigned count=0;
+ while(count<budget&&N12CanQueue_pop(&s->can,&sample)){
+  observe(ctx,sample.bytes,20,sample.tick);count++;
+ }
+ return count;
+}
 #endif
