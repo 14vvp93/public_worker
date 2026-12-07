@@ -82,7 +82,7 @@ static inline void n12_uart_irq_step(N12Runtime *s,const N12Bus *b,N12TxIrq irq)
 static inline void n12_timer_step(N12Runtime *s,const N12Bus *b){
  uintptr_t a=N12_TIM_BASE+0x10;
  if(b->read(b->ctx,a)&1u){
-  b->write(b->ctx,a,0xfffeu);
+  b->write(b->ctx,a,~UINT32_C(1));
   atomic_fetch_add_explicit(&s->tick,1,memory_order_relaxed);
  }
 }
