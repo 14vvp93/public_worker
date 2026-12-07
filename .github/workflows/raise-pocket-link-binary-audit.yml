@@ -1,0 +1,108 @@
+name: Pocket Link binary format and N12 comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-pocket-link-binary-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire and verify public sources
+        run: |
+          pip install --quiet gdown==5.2.0 requests
+          mkdir -p analysis
+          python - <<'PY'
+          import requests, zipfile, io, hashlib
+          from pathlib import Path
+          for ver,rev,sha in [('028','2.8','5cf876d842b8c274b6664886d14a1d80588b1ca64e59e662330aea456bfd2732'),('031','3.1','6de463a181c5fe821a3c3f560d079cb88b1860afbec7e244dfbe8be179ac55f4')]:
+              u=f'https://jucetize.weebly.com/uploads/3/7/2/0/37200949/iap_pv1_9218033_{ver}_{rev}.zip'
+              r=requests.get(u,timeout=40);r.raise_for_status()
+              b=zipfile.ZipFile(io.BytesIO(r.content)).read(f'iap_pv1_9218033_{ver}.bin')
+              assert hashlib.sha256(b).hexdigest()==sha
+              Path(f'analysis/{ver}.bin').write_bytes(b)
+          PY
+          gdown 'https://drive.google.com/uc?id=16xRcD3OjP1mrmcan23boq2Os2wzb3dMR' -O analysis/mazda.upg
+          echo '263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074  analysis/mazda.upg' | sha256sum -c
+          gdown 'https://drive.google.com/uc?id=1PFpT-MBJ_qKp0njk8s1PJ0JOvGqwyERA' -O analysis/vw.upg || rm -f analysis/vw.upg
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {decodeImage,verifyImage} from './artifacts/AutoCan/research/firmware/whole_image_codec.mjs';
+          for (const n of ['mazda','vw','028','031']) {
+            const p='analysis/'+n+(['028','031'].includes(n)?'.bin':'.upg');
+            if(!fs.existsSync(p)) continue;
+            const b=fs.readFileSync(p);
+            fs.writeFileSync('analysis/'+n+'.decoded',decodeImage(b));
+            try {console.log(n,verifyImage(b));} catch(e) {console.log(n,e.message);}
+          }
+          JS
+      - name: Inspect headers and vector candidates
+        run: |
+          python - <<'PY'
+          import collections, hashlib, math, re, struct
+          from pathlib import Path
+          p=Path('analysis')
+          lines=['# Pocket Link BIN and VW N12 comparison','','Known BIN hashes verified. VW is an additional public source; its hash is recorded below. No image executed or flashed.','']
+          def entropy(d):
+              return -sum((n/len(d))*math.log2(n/len(d)) for n in collections.Counter(d).values()) if d else 0
+          def vectors(d):
+              for o in range(len(d)-64):
+                  sp,pc=struct.unpack_from('<II',d,o)
+                  if not (0x20000000<sp<=0x20040000 and sp%4==0 and 0x08000000<=pc<0x08100000 and pc&1): continue
+                  w=struct.unpack_from('<16I',d,o)
+                  good=sum(0x08000000<=x<0x08100000 and x&1 for x in w[2:])
+                  zero=sum(x==0 for x in w[2:])
+                  if good>=5 and good+zero>=11: yield o,sp,pc,good,zero
+          def scan(name,d):
+              lines.append(f'### {name}')
+              lines.append(f'Bytes {len(d)}, SHA256 {hashlib.sha256(d).hexdigest()}, entropy {entropy(d):.5f}')
+              lines.append('Header (first 192 bytes):')
+              lines.append('~~~text')
+              for o in range(0,min(192,len(d)),16):
+                  b=d[o:o+16];lines.append(f'{o:04x} {b.hex(" ")}  '+''.join(chr(x) if 32<=x<127 else '.' for x in b))
+              lines.append('~~~')
+              vv=list(vectors(d))
+              lines.append(f'ARM vector candidates: {len(vv)}')
+              for o,sp,pc,g,z in vv[:20]: lines.append(f'- offset {o:#x}, SP {sp:#010x}, reset {pc:#010x}, valid handlers {g}, zero {z}')
+              for a in [0x40010800,0x40010400,0x40006400,0x40013000,0x40021000,0x08001000,0x0801f800]:
+                  b=struct.pack('<I',a); hits=[m.start() for m in re.finditer(re.escape(b),d)]
+                  if hits: lines.append(f'- literal {a:#010x}: {len(hits)} at '+', '.join(hex(x) for x in hits[:10]))
+              strings=[m.group().decode('ascii') for m in re.finditer(rb'[ -~]{12,}',d)]
+              lines.append('Printable strings (first 15): '+repr(strings[:15]))
+              lines.append('')
+          for n in ['028','031','mazda','vw']:
+              q=p/(n+('.bin' if n in ['028','031'] else '.upg'))
+              if not q.exists(): lines.append(f'{n}: unavailable');continue
+              d=q.read_bytes()
+              scan(n+' raw',d)
+              scan(n+' Raise block transform', (p/(n+'.decoded')).read_bytes())
+              if n in ['028','031']:
+                  for label,b in [('xor FF',bytes(x^255 for x in d)),('swap adjacent',b''.join(d[i:i+2][::-1] for i in range(0,len(d),2)))]:
+                      v=list(vectors(b))
+                      lines.append(f'{n} {label}: {v[:10]}')
+          lines.append('## Pair comparison')
+          for x,y in [('028.bin','031.bin'),('028.decoded','031.decoded'),('mazda.decoded','vw.decoded')]:
+              if not (p/x).exists() or not (p/y).exists(): continue
+              a,b=(p/x).read_bytes(),(p/y).read_bytes()
+              # Distinct shared windows, sampled every 16 bytes; no claim of homologous code.
+              s={a[i:i+16] for i in range(0,len(a)-15,16) if len(set(a[i:i+16]))>=6}
+              t={b[i:i+16] for i in range(len(b)-15) if len(set(b[i:i+16]))>=6}
+              lines.append(f'- {x} vs {y}: equal bytes at same offsets {sum(i==j for i,j in zip(a,b))}/{min(len(a),len(b))}; shared distinct high-variety 16-byte windows {len(s&t)}/{len(s)}.')
+          lines.append('\nA reversible transform is not proof of correct decoding. Vector and peripheral evidence must be corroborated; no compatible bootloader inferred solely from labels.')
+          out=Path('artifacts/AutoCan/research/RAISE_POCKET_LINK_BINARY_AUDIT.md')
+          out.write_text('\n'.join(lines)+'\n')
+          print(out.read_text())
+          PY
+      - name: Save report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts/AutoCan/research/RAISE_POCKET_LINK_BINARY_AUDIT.md
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record Pocket Link BIN and N12 comparison'
+          git pull --rebase origin research/raise-mzd05
+          git push origin HEAD:research/raise-mzd05
