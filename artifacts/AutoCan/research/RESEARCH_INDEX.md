@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 153
+Total files: 154
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [RAISE_ANDROID_UPDATER.md](RAISE_ANDROID_UPDATER.md)
@@ -106,6 +106,7 @@ Total files: 153
 - [firmware/arm_probe/bk_transport.c](firmware/arm_probe/bk_transport.c)
 - [firmware/arm_probe/bk_uart_candidate.h](firmware/arm_probe/bk_uart_candidate.h)
 - [firmware/arm_probe/bk_uart_scheduler.h](firmware/arm_probe/bk_uart_scheduler.h)
+- [firmware/arm_probe/n12_hal_plan.h](firmware/arm_probe/n12_hal_plan.h)
 - [firmware/arm_probe/telemetry_probe.c](firmware/arm_probe/telemetry_probe.c)
 - [firmware/arm_probe/telemetry_probe_bk.c](firmware/arm_probe/telemetry_probe_bk.c)
 - [firmware/arm_probe/telemetry_probe_compact.c](firmware/arm_probe/telemetry_probe_compact.c)
