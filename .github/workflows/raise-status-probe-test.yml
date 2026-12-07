@@ -8,6 +8,9 @@ on:
       - artifacts/AutoCan/research/firmware/arm_probe/*status.c
       - artifacts/AutoCan/research/firmware/arm_probe/*extended.c
       - artifacts/AutoCan/research/firmware/arm_probe/*bk.c
+      - artifacts/AutoCan/research/firmware/arm_probe/bk_*.c
+      - artifacts/AutoCan/research/firmware/arm_probe/bk_*.h
+      - artifacts/AutoCan/research/firmware/arm_probe/test_bk_*.c
 permissions:
   contents: write
 jobs:
@@ -24,9 +27,14 @@ jobs:
           /tmp/test_probe_extended | tee /tmp/extended-results
           cc -std=c11 -Wall -Wextra -Werror -O2 test_probe_bk.c -o /tmp/test_probe_bk
           /tmp/test_probe_bk | tee /tmp/bk-results
+          cc -std=c11 -Wall -Wextra -Werror -O2 test_bk_integrated.c -o /tmp/test_bk_integrated
+          /tmp/test_bk_integrated | tee /tmp/integrated-results
+          clang --target=armv7m-none-eabi -mcpu=cortex-m3 -mthumb -Os -ffreestanding -fstack-usage -c bk_integrated.c -o /tmp/bk.o
+          size /tmp/bk.o | tee /tmp/arm-results
+          cat /tmp/bk.su | tee -a /tmp/arm-results
       - name: Document
         run: |
-          target=artifacts/AutoCan/research/RAISE_BK_COMPACT_PROBE.md
+          target=artifacts/AutoCan/research/RAISE_BK_INTEGRATED_PROBE.md
           {
             echo '# Offline status observer extension'
             echo
@@ -37,6 +45,8 @@ jobs:
             cat /tmp/status-results
             cat /tmp/extended-results
             cat /tmp/bk-results
+            cat /tmp/integrated-results
+            cat /tmp/arm-results
             echo '~~~'
           } > "$target"
           git config user.name 'github-actions[bot]'
