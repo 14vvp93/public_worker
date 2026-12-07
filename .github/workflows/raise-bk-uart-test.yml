@@ -19,7 +19,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set -eu
-          for name in uart scheduler; do
+          for name in uart scheduler transport; do
             cc -std=c11 -O2 -Wall -Wextra -Werror test_bk_$name.c -o /tmp/test_$name
             /tmp/test_$name
           done
+          clang --target=armv7m-none-eabi -mcpu=cortex-m3 -mthumb -Os -ffreestanding -fstack-usage -c bk_transport.c -o /tmp/transport.o
+          size /tmp/transport.o
+          cat /tmp/transport.su
