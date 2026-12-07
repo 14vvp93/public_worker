@@ -1,24 +1,20 @@
-# Raise MZD05 research status
+# Mazda BK CANBOX — current research status
 
-**Current authoritative strategy:** [Raise Enhanced](RAISE_ENHANCED_STRATEGY.md), adopted 2026-12-07. This supersedes older architectural plans. Stock-first, minimal original firmware patches only when necessary, no standalone firmware development.
+2026-12-07. Owner approved independent application firmware on Pocket Link N12 and independent MT8163 Tools CAN service replacing AutoCan. [Authoritative strategy revision 2](RAISE_ENHANCED_STRATEGY.md). [Next chat handoff](NEXT_CHAT_HANDOFF.md). [Research index](RESEARCH_INDEX.md). Old stock-first/minimal-patch architecture superseded.
 
-## Current status
+## Evidence and progress
+- Original Raise application decoded; clock, UART, CAN RX/TX, scheduler, SPI and display paths recovered statically. Exact installed image, MCU and physical routing unknown.
+- Owner reports doors except trunk working; external temperature and climate missing on Android head unit. Factory LCD status not independently confirmed. INFO via MODE desired.
+- Stock text command 07 and host format verified statically, 12 ASCII bytes. CAN text buffers and separate INFO controls recovered; 292 and physical display limits unresolved.
+- Public CAN signal candidates and offline telemetry models exist. Instantaneous stock UART speed/RPM not established. No live signal calibration.
+- HAL register plan and pure adapter tests passed (262416 cases, run 47801290020); runtime mock queue/IRQ-facing step code and tests committed, latest test conclusion pending verification. No actual MMIO startup or full application.
+- Original bootloader and recovery remain unresolved; no flashing. Host native serial permissions, active model and system dependencies unverified. No production integration or AutoCan removal.
 
-- Factory display: stock UART 0x07, 12 ASCII bytes with space padding, FD standard checksum and host send boundary verified statically; active profile and actual display behavior untested. See RAISE_DISPLAY_UART_HOST_HOOK.md and RAISE_DISPLAY_TX_XREF.md.
-- INFO: recovered press/release state and CAN 0x28F gate; physical navigation/reset and native PREV unverified. See RAISE_INFO_CAN_RESET.md.
-- Telemetry: 0x201 absent from recovered stock dispatcher. No verified instantaneous speed/RPM or generic CAN forwarding. CAN 0x400 average speed is not instantaneous. See RAISE_SPEED_RPM.md and RAISE_CAN_RX_PIPELINE.md.
-- Offline probes, parsers, HAL experiments and associated tests remain in repository for reference; standalone HAL is not an active development direction.
-- Firmware recovery: exact MCU, actual installed image, full backup and verified recovery remain unresolved. No device flashing until recovery gate in strategy is satisfied.
+## Active work
+1. Close pending tests and verify register semantics, hardware abstraction and bounded initialization.
+2. Build vehicle-specific core and signal contracts; solve trunk/ambient/climate, display and INFO.
+3. Specify and test independent UART protocol and host model.
+4. Hardware identification and recovery gate before deployment.
+5. Bench and vehicle validation, then authorized MT8163 Tools migration and reversible AutoCan replacement.
 
-## Next actions
-
-1. Audit remaining stock telemetry paths, ignored UART messages and Android system services.
-2. Verify host transmit profile and offline display command replacement tests.
-3. Validate INFO model and stock feature preservation.
-4. Establish hardware recovery prerequisites when access becomes available.
-
-See historical research reports and RESEARCH_INDEX.md for detailed evidence. No hardware tests or production changes are implied by static findings. No modifications to MT8163 Tools or device firmware are authorized by this status document.
-
-## Owner-reported functional defects (2026-12-07)
-
-On the target car with Raise, door indication works except the trunk; outside temperature and climate information are not displayed. Owner clarified that missing outside temperature and climate information affect the Android head unit UI. Factory LCD behavior is not independently established by this clarification. These are defects to diagnose and fix, not working features to preserve. Existing firmware handlers or Android decoder fields do not establish actual functionality. Trace vehicle MS-CAN input, firmware decoding and UART output, Android decoding and display separately. Prioritize stock-only corrections where possible; minimal firmware patches if evidence requires them. Preserve currently working functions and regression-test restored functions. Do not infer physical HVAC control failure from missing display information.
+No automatic APK builds. No physical device or production app changes in this documentation revision. Historical documents remain evidence; their architectural recommendations are not current instructions.
