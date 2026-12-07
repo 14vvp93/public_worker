@@ -1,0 +1,71 @@
+name: Raise N12 GPIO call audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-gpio-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode original
+        run: |
+          pip install --quiet gdown==5.2.0 capstone==5.0.6
+          gdown 'https://drive.google.com/uc?id=16xRcD3OjP1mrmcan23boq2Os2wzb3dMR' -O /tmp/original.upg
+          echo '263067f88b0d664c29e0dad2bf800a490ae7a124b64681f91180122512e99074  /tmp/original.upg' | sha256sum -c
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {decodeImage} from './artifacts/AutoCan/research/firmware/whole_image_codec.mjs';
+          fs.writeFileSync('/tmp/decoded.bin',decodeImage(fs.readFileSync('/tmp/original.upg')));
+          JS
+      - name: Recover GPIO configuration call sites
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from capstone import *
+          from capstone.arm import ARM_OP_IMM,ARM_OP_MEM,ARM_REG_PC
+          import struct
+          d=Path('/tmp/decoded.bin').read_bytes()
+          base=0x08002780
+          md=Cs(CS_ARCH_ARM,CS_MODE_THUMB|CS_MODE_MCLASS)
+          md.detail=True
+          targets={0x3bac:'GPIO init',0x3d00:'GPIO defaults',0x3d16:'GPIO set',0x187c:'GPIO reset',0x4444:'APB2 clock',0x42ac:'NVIC init'}
+          lines=['# Raise N12 GPIO call-site audit','','Verified original image. Halfword-aligned direct branch candidates; literal pools may generate false positives. No hardware operations.','']
+          def show(i):
+              s=f'{i.address-base:04x} {i.mnemonic:9} {i.op_str}'
+              for op in i.operands:
+                  if op.type==ARM_OP_MEM and op.mem.base==ARM_REG_PC:
+                      q=((i.address+4)&~3)+op.mem.disp-base
+                      if 0<=q<=len(d)-4:s+=f' ; literal {q:04x} = {struct.unpack_from("<I",d,q)[0]:08x}'
+              return s
+          for target,label in targets.items():
+              hits=[]
+              for p in range(0x1c8,0x53c0,2):
+                  i=next(md.disasm(d[p:p+4],base+p,count=1),None)
+                  if i and i.mnemonic in ('bl','b.w','blx') and i.operands and i.operands[0].type==ARM_OP_IMM and i.operands[0].imm==base+target:hits.append(p)
+              lines+= [f'## {label} ({target:04x}) — {len(hits)} candidates','']
+              for p in hits:
+                  lines+=[f'### Call {p:04x}','~~~text']
+                  for i in md.disasm(d[max(0x1c8,p-48):p+8],base+max(0x1c8,p-48)):lines.append(show(i))
+                  lines+=['~~~','']
+          lines+=['## Startup initialization ranges','~~~text']
+          for a,b in [(0x64c,0x700),(0x7d8,0x850),(0xbd4,0xc90),(0x40a8,0x4168),(0x4fe4,0x5100),(0x3bac,0x3d18)]:
+              lines.append(f'--- {a:04x} ---')
+              for i in md.disasm(d[a:b],base+a):lines.append(show(i))
+          lines+=['~~~','','No pin assignment inferred from an unverified call site. Actual electrical routing requires continuity or capture.']
+          p=Path('artifacts/AutoCan/research/RAISE_GPIO_CALL_AUDIT.md')
+          p.write_text('\n'.join(lines)+'\n')
+          PY
+      - name: Save report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts/AutoCan/research/RAISE_GPIO_CALL_AUDIT.md
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record GPIO configuration call sites'
+          git pull --rebase origin research/raise-mzd05
+          git push origin HEAD:research/raise-mzd05
