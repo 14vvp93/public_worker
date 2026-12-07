@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include "n12_core.h"
+#include "n12_protocol.h"
 #include "bk_integrated.c"
 static void observe_bk(void *p,const uint8_t *r,unsigned n,uint32_t tick){bk_observe(p,r,n,tick);}
 typedef struct {uint32_t can[146],uart[6],tim[12];unsigned writes;int board,isolate,clock,stuck;} Mock;
@@ -87,5 +88,24 @@ int main(void){
  }
  assert(n12_core_drain(&s,&bk,observe_bk,9)==9);
  for(unsigned i=0;i<9;i++)assert(bk.age.last[i]==200+i);
+ assert(n12_crc((const uint8_t *)"123456789",9)==0x29b1);
+ N12Parser parser={0};N12Frame frame={0},decoded={0};uint8_t wire[N12_WIRE_MAX];
+ for(unsigned len=0;len<=48;len++)for(unsigned pattern=0;pattern<256;pattern++){
+  frame.len=(uint8_t)len;frame.type=(uint8_t)pattern;frame.seq=(uint16_t)(pattern*257u);
+  for(unsigned j=0;j<len;j++)frame.data[j]=(uint8_t)(pattern+j);
+  unsigned n=n12_encode(&frame,wire);
+  assert(n==len+9&&wire[n-1]==0);
+  for(unsigned j=0;j<n;j++)assert(n12_parse(&parser,wire[j],&decoded)==(j+1==n));
+  assert(decoded.len==len&&decoded.type==frame.type&&decoded.seq==frame.seq);
+  for(unsigned j=0;j<len;j++)assert(decoded.data[j]==frame.data[j]);
+ }
+ frame.len=49;assert(!n12_encode(&frame,wire));
+ for(unsigned j=0;j<100;j++)assert(!n12_parse(&parser,1,&decoded));
+ assert(n12_parse(&parser,0,&decoded)==-1);
+ frame.len=1;frame.data[0]=42;unsigned n=n12_encode(&frame,wire);
+ for(unsigned j=0;j<n;j++)assert(n12_parse(&parser,wire[j],&decoded)==(j+1==n));
+ wire[n-2]^=1;if(!wire[n-2])wire[n-2]=2;
+ for(unsigned j=0;j<n-1;j++)assert(!n12_parse(&parser,wire[j],&decoded));
+ assert(n12_parse(&parser,0,&decoded)==-1);
  puts("N12 core integration tests passed");
 }
