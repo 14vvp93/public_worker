@@ -7,11 +7,11 @@
 - Owner reports doors except trunk working; external temperature and climate missing on Android head unit. Factory LCD status not independently confirmed. INFO via MODE desired.
 - Stock text command 07 and host format verified statically, 12 ASCII bytes. CAN text buffers and separate INFO controls recovered; 292 and physical display limits unresolved.
 - Public CAN signal candidates and offline telemetry models exist. Instantaneous stock UART speed/RPM not established. No live signal calibration.
-- HAL register plan and pure adapter tests passed (262416 cases, run 47801290020); runtime mock queue/IRQ-facing step code and tests committed, latest test conclusion pending verification. No actual MMIO startup or full application.
+- HAL register plan and pure adapter tests passed (262416 cases, run 47801290020); runtime mock queue/IRQ-facing step code and tests committed, runtime tests verified successful in Actions run 47801600328 (1000 stress cycles, 660-byte host runtime structure, Cortex-M4 object compiled, UBSan host tests passed). No actual MMIO startup or full application.
 - Original bootloader and recovery remain unresolved; no flashing. Host native serial permissions, active model and system dependencies unverified. No production integration or AutoCan removal.
 
 ## Active work
-1. Close pending tests and verify register semantics, hardware abstraction and bounded initialization.
+1. Verify remaining transport tests and register semantics, hardware abstraction and bounded initialization.
 2. Build vehicle-specific core and signal contracts; solve trunk/ambient/climate, display and INFO.
 3. Specify and test independent UART protocol and host model.
 4. Hardware identification and recovery gate before deployment.
