@@ -86,4 +86,24 @@ static inline int n12_core_irq_enable(const N12IrqOps *o){
  o->unmask(o->ctx,N12_IRQ_TIM4);
  return 1;
 }
+/* Single startup entry; caller guarantees IRQs globally masked and
+ * board callbacks validate vector routing before any NVIC operation. */
+static inline N12InitResult n12_core_start(N12Runtime *s,N12CoreOps *o,const N12IrqOps *irq,unsigned budget){
+ if(!n12_irq_valid(irq))return N12_INIT_INVALID;
+ N12InitResult result=n12_core_prepare(s,o,budget);
+ if(result!=N12_INIT_OK)return result;
+ n12_core_irq_prepare(irq);
+ n12_core_enable_sources(&o->bus);
+ n12_core_irq_enable(irq);
+ return N12_INIT_OK;
+}
+static inline void n12_core_stop(const N12Bus *b,const N12IrqOps *irq){
+ irq->mask(irq->ctx,N12_IRQ_CAN_RX0);
+ irq->mask(irq->ctx,N12_IRQ_USART1);
+ irq->mask(irq->ctx,N12_IRQ_TIM4);
+ n12_core_disable_sources(b);
+ irq->clear_pending(irq->ctx,N12_IRQ_CAN_RX0);
+ irq->clear_pending(irq->ctx,N12_IRQ_USART1);
+ irq->clear_pending(irq->ctx,N12_IRQ_TIM4);
+}
 #endif
