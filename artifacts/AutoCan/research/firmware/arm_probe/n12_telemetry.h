@@ -3,7 +3,7 @@
 #include "n12_core.h"
 enum {N12_TELEMETRY_SLOTS=9,N12_SEND_INTERVAL=20,N12_REFRESH_INTERVAL=500,N12_SAMPLE_MAX_AGE=2000};
 typedef struct {uint8_t data[8],dirty,seen,sent;uint32_t tick,last_sent;} N12TelemetrySlot;
-typedef struct {N12TelemetrySlot slot[9];uint32_t last_send;uint8_t cursor,started;} N12Telemetry;
+typedef struct {N12TelemetrySlot slot[9];uint32_t last_send,coalesced;uint8_t cursor,started;} N12Telemetry;
 static const uint16_t n12_ids[9]={0x201,0x420,0x265,0x433,0x285,0x400,0x460,0x2a0,0x295};
 static const uint8_t n12_dlcs[9]={8,8,2,8,3,8,8,4,7};
 static inline void n12_telemetry_observe(void *ctx,const uint8_t *r,unsigned n,uint32_t tick){
@@ -12,6 +12,7 @@ static inline void n12_telemetry_observe(void *ctx,const uint8_t *r,unsigned n,u
  unsigned id=r[0]|((unsigned)r[1]<<8);
  for(unsigned i=0;i<9;i++)if(id==n12_ids[i]&&r[10]==n12_dlcs[i]){
   N12TelemetrySlot *s=&t->slot[i];
+  if(s->seen&&(!s->sent||s->dirty))t->coalesced++;
   if(!s->seen)s->dirty=1;
   for(unsigned j=0;j<r[10];j++){if(s->data[j]!=r[11+j])s->dirty=1;s->data[j]=r[11+j];}
   s->seen=1;s->tick=tick;return;
@@ -37,5 +38,18 @@ static inline int n12_telemetry_send_locked(N12Telemetry *t,N12Link *l,N12Runtim
   t->cursor=(uint8_t)((i+1)%9);t->last_send=now;t->started=1;return 1;
  }
  return 0;
+}
+typedef struct {uint32_t last_sent;uint8_t sent;} N12Diagnostics;
+/* Last counter is coalesced pending samples, not physical CAN loss. */
+static inline int n12_diagnostics_send_locked(N12Diagnostics *d,const N12Telemetry *t,N12Link *l,N12Runtime *r,const N12Bus *b,uint32_t now){
+ if(!l->session.ready||l->pending||(d->sent&&(uint32_t)(now-d->last_sent)<1000))return 0;
+ N12Frame f={.type=N12_DIAGNOSTICS,.len=16,.seq=l->session.next_seq};
+ n12_put32(f.data,now);
+ n12_put32(f.data+4,atomic_load_explicit(&r->can_dropped,memory_order_relaxed));
+ n12_put32(f.data+8,atomic_load_explicit(&r->uart_dropped,memory_order_relaxed));
+ n12_put32(f.data+12,t->coalesced);
+ uint8_t wire[N12_WIRE_MAX];unsigned n=n12_encode(&f,wire);
+ if(!n12_core_enqueue_frame_locked(r,b,wire,n))return 0;
+ l->session.next_seq++;d->sent=1;d->last_sent=now;return 1;
 }
 #endif
