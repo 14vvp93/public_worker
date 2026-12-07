@@ -1,6 +1,7 @@
 #ifndef N12_CORE_H
 #define N12_CORE_H
 #include "n12_init.h"
+#include "n12_protocol.h"
 #include "n12_registers.h"
 /* Board callbacks qualify hardware, isolate CAN TX and prepare clocks/reset.
  * Caller masks all peripheral IRQs throughout startup. No NVIC or GPIO writes. */
@@ -137,5 +138,30 @@ static inline int n12_core_enqueue_frame_locked(N12Runtime *s,const N12Bus *b,co
  atomic_store_explicit(&q->head,(h+n)&127u,memory_order_release);
  n12_reg_uart_txe(b,1);
  return 1;
+}
+typedef struct {
+ N12Parser parser;
+ N12Session session;
+ N12Frame reply;
+ uint8_t pending;
+} N12Link;
+/* Foreground only. Caller masks UART IRQ for the enqueue operation. */
+static inline int n12_link_reply_locked(N12Link *l,N12Runtime *s,const N12Bus *b){
+ if(!l->pending)return 0;
+ uint8_t wire[N12_WIRE_MAX];
+ unsigned n=n12_encode(&l->reply,wire);
+ if(!n12_core_enqueue_frame_locked(s,b,wire,n))return 0;
+ l->pending=0;n12_hello_commit(&l->session);return 1;
+}
+/* Bounded RX drain; retry pending reply before consuming another request. */
+static inline unsigned n12_link_rx(N12Link *l,N12Runtime *s,unsigned budget){
+ unsigned count=0;uint8_t c;N12Frame f;
+ while(!l->pending&&count<budget&&N12ByteQueue_pop(&s->rx,&c)){
+  count++;
+  if(n12_parse(&l->parser,c,&f)==1&&
+     n12_hello_prepare(&l->session,&f,atomic_load_explicit(&s->tick,memory_order_relaxed),&l->reply))
+   l->pending=1;
+ }
+ return count;
 }
 #endif
