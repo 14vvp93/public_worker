@@ -21,7 +21,7 @@ static void wr(void *p,uintptr_t a,uint32_t v){
  switch(a){
  case N12_CAN_BASE+0xc:assert(v==32);m->releases++;m->fifo--;break;
  case N12_UART_BASE+4:m->tx=v;m->writes++;break;
- case N12_TIM_BASE+0x10:assert(v==0xfffe);m->ts&=v;break;
+ case N12_TIM_BASE+0x10:assert(v==0xfffffffeu);m->ts&=v;break;
  default:assert(0);
  }
 }
