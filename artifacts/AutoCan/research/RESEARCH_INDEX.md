@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 139
+Total files: 141
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [RAISE_ANDROID_UPDATER.md](RAISE_ANDROID_UPDATER.md)
@@ -92,6 +92,7 @@ Total files: 139
 - [firmware/DISASSEMBLY.md](firmware/DISASSEMBLY.md)
 - [firmware/arm_probe/bk_fields.h](firmware/arm_probe/bk_fields.h)
 - [firmware/arm_probe/bk_integrated.c](firmware/arm_probe/bk_integrated.c)
+- [firmware/arm_probe/bk_transport.c](firmware/arm_probe/bk_transport.c)
 - [firmware/arm_probe/bk_uart_candidate.h](firmware/arm_probe/bk_uart_candidate.h)
 - [firmware/arm_probe/bk_uart_scheduler.h](firmware/arm_probe/bk_uart_scheduler.h)
 - [firmware/arm_probe/telemetry_probe.c](firmware/arm_probe/telemetry_probe.c)
@@ -100,6 +101,7 @@ Total files: 139
 - [firmware/arm_probe/telemetry_probe_extended.c](firmware/arm_probe/telemetry_probe_extended.c)
 - [firmware/arm_probe/telemetry_probe_status.c](firmware/arm_probe/telemetry_probe_status.c)
 - [firmware/arm_probe/test_bk_integrated.c](firmware/arm_probe/test_bk_integrated.c)
+- [firmware/arm_probe/test_bk_scheduler.c](firmware/arm_probe/test_bk_scheduler.c)
 - [firmware/arm_probe/test_bk_uart.c](firmware/arm_probe/test_bk_uart.c)
 - [firmware/arm_probe/test_probe.c](firmware/arm_probe/test_probe.c)
 - [firmware/arm_probe/test_probe_bk.c](firmware/arm_probe/test_probe_bk.c)
