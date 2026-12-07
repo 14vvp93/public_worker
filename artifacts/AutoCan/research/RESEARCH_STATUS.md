@@ -18,3 +18,7 @@
 4. Establish hardware recovery prerequisites when access becomes available.
 
 See historical research reports and RESEARCH_INDEX.md for detailed evidence. No hardware tests or production changes are implied by static findings. No modifications to MT8163 Tools or device firmware are authorized by this status document.
+
+## Owner-reported functional defects (2026-12-07)
+
+On the target car with Raise, door indication works except the trunk; outside temperature and climate information are not displayed. The exact affected display surface (factory LCD versus Android UI) is not yet specified for temperature/climate. These are defects to diagnose and fix, not working features to preserve. Existing firmware handlers or Android decoder fields do not establish actual functionality. Trace vehicle MS-CAN input, firmware decoding and UART output, Android decoding and display separately. Prioritize stock-only corrections where possible; minimal firmware patches if evidence requires them. Preserve currently working functions and regression-test restored functions. Do not infer physical HVAC control failure from missing display information.
