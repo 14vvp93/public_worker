@@ -67,5 +67,25 @@ int main(void){
  assert(fields.speed_centi_kmh==5000&&bk_fresh(&bk.age,0,124,1));
  assert(!bk_fresh(&bk.age,0,125,1));
  assert(n12_core_drain(&s,&bk,observe_bk,1)==0);
+ static const unsigned ids[]={0x201,0x420,0x265,0x433,0x285,0x400,0x460,0x2a0,0x295};
+ static const unsigned dlcs[]={8,8,2,8,3,8,8,4,7};
+ bk_reset(&bk);
+ for(unsigned i=0;i<9;i++){
+  N12Sample v={0};v.bytes[0]=(uint8_t)ids[i];v.bytes[1]=(uint8_t)(ids[i]>>8);
+  v.bytes[10]=(uint8_t)dlcs[i];v.tick=200+i;
+  assert(N12CanQueue_push(&s.can,v));
+ }
+ assert(n12_core_drain(&s,&bk,observe_bk,4)==4);
+ assert(bk.raw.valid==15&&bk.age.seen==15);
+ assert(n12_core_drain(&s,&bk,observe_bk,9)==5);
+ assert(bk.raw.valid==511&&bk.age.seen==511);
+ for(unsigned i=0;i<9;i++)assert(bk.age.last[i]==200+i);
+ for(unsigned i=0;i<9;i++){
+  N12Sample v={0};v.bytes[0]=(uint8_t)ids[i];v.bytes[1]=(uint8_t)(ids[i]>>8);
+  v.bytes[10]=(uint8_t)(dlcs[i]-1);v.tick=999;
+  assert(N12CanQueue_push(&s.can,v));
+ }
+ assert(n12_core_drain(&s,&bk,observe_bk,9)==9);
+ for(unsigned i=0;i<9;i++)assert(bk.age.last[i]==200+i);
  puts("N12 core integration tests passed");
 }
