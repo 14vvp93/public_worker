@@ -1,0 +1,74 @@
+name: N32 device pack audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths: ['.github/workflows/raise-n32-dfp-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect device packs
+        run: |
+          python - <<'PY'
+          import urllib.request,zipfile,io,hashlib,xml.etree.ElementTree as E
+          from pathlib import Path
+          root='https://raw.githubusercontent.com/RT-Thread-Studio/sdk-debugger-pyocd/master/packs/'
+          names=['Nationstech.N32G43x_DFP.0.9.3.pack','Nationstech.N32L40x_DFP.0.9.0.pack','Nationstech.N32L43x_DFP.0.1.0.pack']
+          lines=['# N32 device pack comparison','','Static offline inspection; no hardware access or programming.','']
+          for name in names:
+              lines+=['## '+name,'']
+              try:
+                  b=urllib.request.urlopen(root+name,timeout=45).read()
+                  lines.append(f'SHA256: {hashlib.sha256(b).hexdigest()}, {len(b)} bytes')
+                  z=zipfile.ZipFile(io.BytesIO(b))
+                  pdsc=next(x for x in z.namelist() if x.endswith('.pdsc'))
+                  t=E.fromstring(z.read(pdsc))
+                  for e in t.iter(): e.tag=e.tag.split('}')[-1]
+                  def walk(e,mem,proc,alg,debug):
+                      mem=mem.copy();proc=proc.copy();alg=alg.copy();debug=debug.copy()
+                      for c in e:
+                          if c.tag=='memory':mem[c.get('id',c.get('name','?'))]=dict(c.attrib)
+                          if c.tag=='processor':proc.update(c.attrib)
+                          if c.tag=='algorithm':alg[c.get('name','?')]=dict(c.attrib)
+                          if c.tag=='debug':debug.update(c.attrib)
+                      if e.tag in ('device','variant'):
+                          lines.append(f'- {e.get("Dname",e.get("Dvariant","?"))}: core {proc.get("Dcore","?")}; memory {mem}; algorithms {alg}; debug {debug}')
+                      for c in e:
+                          if c.tag in ('family','subFamily','device','variant'):walk(c,mem,proc,alg,debug)
+                  for e in t.findall('./devices/family'):walk(e,{},{},{},{})
+                  for n in z.namelist():
+                      if n.lower().endswith('.flm'):
+                          lines.append(f'- FLM {n}: {len(z.read(n))} bytes; SHA256 {hashlib.sha256(z.read(n)).hexdigest()}')
+                      if n.lower().endswith('.svd'):
+                          s=E.fromstring(z.read(n))
+                          for e in s.iter():e.tag=e.tag.split('}')[-1]
+                          lines.append(f'### SVD {n}')
+                          for p in s.findall('./peripherals/peripheral'):
+                              pn=p.findtext('name','')
+                              if not any(k in pn.upper() for k in ['GPIO','CAN','USART','UART','RCC','FLASH','DBG','EXTI','SPI','TIM4','AFIO']):continue
+                              lines.append(f'- {pn} base {p.findtext("baseAddress","?")} derivedFrom {p.get("derivedFrom","")}')
+                              for r in p.findall('./registers/register'):
+                                  rn=r.findtext('name','')
+                                  if 'GPIO' in pn.upper() or any(k in rn.upper() for k in ['ID','CTRL','CFG','BTR','STS','OPT','KEY','BS','BR']):
+                                      lines.append(f'  - {rn}: {r.findtext("addressOffset","?")}, access {r.findtext("access","inherited")}, reset {r.findtext("resetValue","inherited")}')
+                  lines.append('')
+              except Exception as e:lines.append(f'Inspection failed: {e}')
+          lines+=['## Raise constraints','Known application base 0x08002800; observed stack pointer 0x200026A8; persistent region 0x0801F000–0x0801FFFF; GPIOA 0x40010800, EXTI 0x40010400, CAN 0x40006400, SPI1 0x40013000, RCC 0x40021000, FLASH 0x40022000; GPIO PBSC +0x18, PBC +0x28.','Compare device memory ranges and register offsets before selecting a target. No exact MCU identification from matching addresses alone. Do not run FLM algorithms or change protection during backup.']
+          p=Path('artifacts/AutoCan/research/RAISE_N32_DFP_AUDIT.md')
+          p.write_text('\n'.join(lines)+'\n')
+          print(p.read_text())
+          PY
+      - name: Save report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add artifacts/AutoCan/research/RAISE_N32_DFP_AUDIT.md
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record N32 device pack audit'
+          git pull --rebase origin research/raise-mzd05
+          git push origin HEAD:research/raise-mzd05
