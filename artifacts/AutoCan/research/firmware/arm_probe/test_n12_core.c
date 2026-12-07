@@ -29,5 +29,12 @@ int main(void){
  assert(m.can[7]==0x803c0007u&&m.can[135]==1&&m.can[145]==6);
  assert(m.uart[2]==1875&&m.uart[3]==0&&m.tim[10]==359&&m.tim[11]==99&&m.tim[0]==0);
  assert(atomic_load(&s.tick)==0&&atomic_load(&s.can.head)==0);
+ n12_core_enable_sources(&o.bus);
+ assert(m.can[5]==2&&m.uart[3]==0x202c&&m.tim[3]==1&&m.tim[0]==1);
+ assert(n12_core_enqueue_locked(&s,&o.bus,0x55));assert(m.uart[3]==0x20ac);
+ m.uart[0]=0x80;n12_core_uart_step(&s,&o.bus);
+ assert(m.uart[1]==0x55&&m.uart[3]==0x202c);
+ n12_core_disable_sources(&o.bus);
+ assert(m.can[5]==0&&m.uart[3]==0&&m.tim[3]==0&&m.tim[0]==0);
  puts("N12 core integration tests passed");
 }
