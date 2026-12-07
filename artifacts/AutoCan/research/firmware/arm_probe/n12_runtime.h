@@ -34,12 +34,12 @@ typedef struct {
  N12CanQueue can;
  N12ByteQueue rx,tx;
  atomic_uint tick;
- uint32_t can_dropped,uart_dropped;
+ atomic_uint can_dropped,uart_dropped;
 } N12Runtime;
 _Static_assert(ATOMIC_INT_LOCK_FREE==2,"tick must be lock-free");
 static inline void n12_runtime_init(N12Runtime *s){
  N12CanQueue_init(&s->can);N12ByteQueue_init(&s->rx);N12ByteQueue_init(&s->tx);
- atomic_init(&s->tick,0);s->can_dropped=0;s->uart_dropped=0;
+ atomic_init(&s->tick,0);atomic_init(&s->can_dropped,0);atomic_init(&s->uart_dropped,0);
 }
 /* One FIFO0 entry per call; no unbounded ISR loops. */
 static inline int n12_can_step(N12Runtime *s,const N12Bus *b){
@@ -48,7 +48,7 @@ static inline int n12_can_step(N12Runtime *s,const N12Bus *b){
  uint32_t id=b->read(b->ctx,a+0x1b0),dlc=b->read(b->ctx,a+0x1b4);
  uint32_t lo=b->read(b->ctx,a+0x1b8),hi=b->read(b->ctx,a+0x1bc);
  N12Sample v={0};v.tick=atomic_load_explicit(&s->tick,memory_order_relaxed);
- if(n12_can_record(id,dlc,lo,hi,v.bytes)&&!N12CanQueue_push(&s->can,v))s->can_dropped++;
+ if(n12_can_record(id,dlc,lo,hi,v.bytes)&&!N12CanQueue_push(&s->can,v))atomic_fetch_add_explicit(&s->can_dropped,1,memory_order_relaxed);
  b->write(b->ctx,a+0x0c,1u<<5); /* release FIFO0; no read-modify-write */
  return 1;
 }
@@ -58,7 +58,7 @@ static inline void n12_uart_step(N12Runtime *s,const N12Bus *b){
  uint8_t c;
  if(st&0x2fu){
   uint32_t d=b->read(b->ctx,a+4);
-  if(n12_uart_rx(st,d,&c)&&!N12ByteQueue_push(&s->rx,c))s->uart_dropped++;
+  if(n12_uart_rx(st,d,&c)&&!N12ByteQueue_push(&s->rx,c))atomic_fetch_add_explicit(&s->uart_dropped,1,memory_order_relaxed);
  }
  if(n12_uart_tx_ready(st)&&N12ByteQueue_pop(&s->tx,&c))b->write(b->ctx,a+4,c);
 }
