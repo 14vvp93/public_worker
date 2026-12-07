@@ -107,5 +107,25 @@ int main(void){
  wire[n-2]^=1;if(!wire[n-2])wire[n-2]=2;
  for(unsigned j=0;j<n-1;j++)assert(!n12_parse(&parser,wire[j],&decoded));
  assert(n12_parse(&parser,0,&decoded)==-1);
+ N12ByteQueue_init(&s.tx);
+ n12_core_enable_sources(&o.bus);
+ for(unsigned i=0;i<120;i++)assert(N12ByteQueue_push(&s.tx,(uint8_t)i));
+ uint8_t byte;
+ for(unsigned i=0;i<110;i++)assert(N12ByteQueue_pop(&s.tx,&byte)&&byte==i);
+ uint8_t packet[57];for(unsigned i=0;i<57;i++)packet[i]=(uint8_t)(200+i);
+ assert(n12_core_enqueue_frame_locked(&s,&o.bus,packet,57));
+ assert(atomic_load(&s.tx.head)==49);
+ unsigned writes=m.writes;
+ assert(!n12_core_enqueue_frame_locked(&s,&o.bus,packet,127));
+ assert(!n12_core_enqueue_frame_locked(&s,&o.bus,packet,0));
+ assert(!n12_core_enqueue_frame_locked(&s,&o.bus,0,1));
+ assert(atomic_load(&s.tx.head)==49&&m.writes==writes);
+ for(unsigned i=110;i<120;i++)assert(N12ByteQueue_pop(&s.tx,&byte)&&byte==i);
+ for(unsigned i=0;i<57;i++)assert(N12ByteQueue_pop(&s.tx,&byte)&&byte==packet[i]);
+ assert(!N12ByteQueue_pop(&s.tx,&byte));
+ assert(n12_core_enqueue_frame_locked(&s,&o.bus,packet,57));
+ m.uart[0]=0x80;
+ for(unsigned i=0;i<57;i++){n12_core_uart_isr(&s,&o.bus);assert(m.uart[1]==packet[i]);}
+ assert(!(m.uart[3]&0x80));
  puts("N12 core integration tests passed");
 }
