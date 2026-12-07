@@ -197,5 +197,28 @@ int main(void){
  N12ByteQueue_init(&s.tx);
  assert(n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,620));
  assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,2101));
+ N12Diagnostics diag={0};
+ N12ByteQueue_init(&s.tx);
+ atomic_store(&s.can_dropped,0x12345678u);
+ atomic_store(&s.uart_dropped,0xabcdef01u);
+ telemetry.coalesced=7;
+ link.session.ready=0;
+ assert(!n12_diagnostics_send_locked(&diag,&telemetry,&link,&s,&o.bus,3000));
+ link.session.ready=1;
+ for(unsigned i=0;i<127;i++)assert(N12ByteQueue_push(&s.tx,0));
+ seq=link.session.next_seq;
+ assert(!n12_diagnostics_send_locked(&diag,&telemetry,&link,&s,&o.bus,3000));
+ assert(!diag.sent&&link.session.next_seq==seq);
+ N12ByteQueue_init(&s.tx);
+ assert(n12_diagnostics_send_locked(&diag,&telemetry,&link,&s,&o.bus,3000));
+ parser=(N12Parser){0};received=0;
+ while(N12ByteQueue_pop(&s.tx,&byte)){
+  int result=n12_parse(&parser,byte,&decoded);assert(result>=0);received+=(unsigned)result;
+ }
+ assert(received==1&&decoded.type==N12_DIAGNOSTICS&&decoded.len==16&&decoded.seq==seq);
+ const uint8_t expected_diag[]={0xb8,0x0b,0,0,0x78,0x56,0x34,0x12,1,0xef,0xcd,0xab,7,0,0,0};
+ for(unsigned i=0;i<16;i++)assert(decoded.data[i]==expected_diag[i]);
+ assert(!n12_diagnostics_send_locked(&diag,&telemetry,&link,&s,&o.bus,3999));
+ assert(n12_diagnostics_send_locked(&diag,&telemetry,&link,&s,&o.bus,4000));
  puts("N12 core integration tests passed");
 }
