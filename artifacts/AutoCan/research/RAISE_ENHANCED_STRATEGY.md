@@ -35,3 +35,7 @@ Document each substantive finding and source in this branch. Mark verified stati
 
 ## Immediate next work
 Audit remaining stock speed/RPM possibilities and actual host TX profile; prepare offline display command/hook tests and INFO integration model. Verify previous pending runtime tests only to close historical work, not to expand standalone HAL. Keep hardware-dependent checks queued until device access.
+
+## Owner-reported functional defects (2026-12-07)
+
+On the target car with Raise, door indication works except the trunk; outside temperature and climate information are not displayed. The exact affected display surface (factory LCD versus Android UI) is not yet specified for temperature/climate. These are defects to diagnose and fix, not working features to preserve. Existing firmware handlers or Android decoder fields do not establish actual functionality. Trace vehicle MS-CAN input, firmware decoding and UART output, Android decoding and display separately. Prioritize stock-only corrections where possible; minimal firmware patches if evidence requires them. Preserve currently working functions and regression-test restored functions. Do not infer physical HVAC control failure from missing display information.
