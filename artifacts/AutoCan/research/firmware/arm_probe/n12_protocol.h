@@ -45,4 +45,23 @@ static inline int n12_parse(N12Parser *p,uint8_t c,N12Frame *f){
  for(unsigned i=0;i<f->len;i++)f->data[i]=raw[5+i];
  return 1;
 }
+enum {N12_HELLO=1,N12_HELLO_REPLY=2,N12_TELEMETRY=0x10,N12_DIAGNOSTICS=0x11};
+enum {N12_CAP_PASSIVE_CAN=1,N12_CAP_DIAGNOSTICS=2};
+typedef struct {uint16_t next_seq;uint8_t ready;} N12Session;
+static inline void n12_put32(uint8_t *p,uint32_t v){
+ for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(v>>(8*i));
+}
+/* Foreground session. A new valid HELLO suspends telemetry until reply queued. */
+static inline int n12_hello_prepare(N12Session *s,const N12Frame *request,uint32_t tick,N12Frame *reply){
+ if(request->type!=N12_HELLO||request->len)return 0;
+ s->ready=0;
+ *reply=(N12Frame){.type=N12_HELLO_REPLY,.len=8,.seq=s->next_seq};
+ n12_put32(reply->data,N12_CAP_PASSIVE_CAN|N12_CAP_DIAGNOSTICS);
+ n12_put32(reply->data+4,tick);
+ return 1;
+}
+/* Call only after successful atomic reply enqueue. */
+static inline void n12_hello_commit(N12Session *s){
+ s->next_seq++;s->ready=1;
+}
 #endif
