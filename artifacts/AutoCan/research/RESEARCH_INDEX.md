@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 133
+Total files: 137
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [RAISE_ANDROID_UPDATER.md](RAISE_ANDROID_UPDATER.md)
@@ -14,6 +14,7 @@ Total files: 133
 - [RAISE_BK_EATC_DIAGNOSTIC_COVERAGE.md](RAISE_BK_EATC_DIAGNOSTIC_COVERAGE.md)
 - [RAISE_BK_FULL_PUBLIC_CAPTURE_AUDIT.md](RAISE_BK_FULL_PUBLIC_CAPTURE_AUDIT.md)
 - [RAISE_BK_HVAC_SOURCE_FOLLOWUP.md](RAISE_BK_HVAC_SOURCE_FOLLOWUP.md)
+- [RAISE_BK_INTEGRATED_PROBE.md](RAISE_BK_INTEGRATED_PROBE.md)
 - [RAISE_BK_PUBLIC_CAPTURE_EVIDENCE.md](RAISE_BK_PUBLIC_CAPTURE_EVIDENCE.md)
 - [RAISE_BK_SOURCE_BOUNDARY_REVIEW.md](RAISE_BK_SOURCE_BOUNDARY_REVIEW.md)
 - [RAISE_BK_TRIP_COMPUTER_CROSSCHECK.md](RAISE_BK_TRIP_COMPUTER_CROSSCHECK.md)
@@ -90,11 +91,14 @@ Total files: 133
 - [esp32/test_raise_stream.cpp](esp32/test_raise_stream.cpp)
 - [firmware/DISASSEMBLY.md](firmware/DISASSEMBLY.md)
 - [firmware/arm_probe/bk_fields.h](firmware/arm_probe/bk_fields.h)
+- [firmware/arm_probe/bk_integrated.c](firmware/arm_probe/bk_integrated.c)
+- [firmware/arm_probe/bk_uart_candidate.h](firmware/arm_probe/bk_uart_candidate.h)
 - [firmware/arm_probe/telemetry_probe.c](firmware/arm_probe/telemetry_probe.c)
 - [firmware/arm_probe/telemetry_probe_bk.c](firmware/arm_probe/telemetry_probe_bk.c)
 - [firmware/arm_probe/telemetry_probe_compact.c](firmware/arm_probe/telemetry_probe_compact.c)
 - [firmware/arm_probe/telemetry_probe_extended.c](firmware/arm_probe/telemetry_probe_extended.c)
 - [firmware/arm_probe/telemetry_probe_status.c](firmware/arm_probe/telemetry_probe_status.c)
+- [firmware/arm_probe/test_bk_integrated.c](firmware/arm_probe/test_bk_integrated.c)
 - [firmware/arm_probe/test_probe.c](firmware/arm_probe/test_probe.c)
 - [firmware/arm_probe/test_probe_bk.c](firmware/arm_probe/test_probe_bk.c)
 - [firmware/arm_probe/test_probe_extended.c](firmware/arm_probe/test_probe_extended.c)
