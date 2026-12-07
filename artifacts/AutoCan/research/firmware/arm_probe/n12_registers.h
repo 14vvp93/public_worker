@@ -41,4 +41,22 @@ static inline int n12_reg_can_filter(const N12Bus *b){
  n12_reg_bits(b,a+0x200,1,0);
  return 1;
 }
+/* Reset-owned peripherals; clocks qualified, NVIC masked.
+ * Configure only; activation is a separate step. */
+static inline void n12_reg_uart_prepare(const N12Bus *b){
+ uintptr_t a=N12_UART_BASE;
+ b->write(b->ctx,a+0xc,0);
+ b->write(b->ctx,a+0x10,0);
+ b->write(b->ctx,a+0x14,0);
+ b->write(b->ctx,a+8,1875);
+}
+static inline void n12_reg_timer_prepare(const N12Bus *b){
+ uintptr_t a=N12_TIM_BASE;
+ b->write(b->ctx,a,0);
+ b->write(b->ctx,a+0xc,0);
+ b->write(b->ctx,a+0x28,359);
+ b->write(b->ctx,a+0x2c,99);
+ b->write(b->ctx,a+0x14,1);
+ b->write(b->ctx,a+0x10,~UINT32_C(1));
+}
 #endif
