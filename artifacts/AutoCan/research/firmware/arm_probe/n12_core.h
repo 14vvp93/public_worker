@@ -30,4 +30,29 @@ static inline N12InitResult n12_core_prepare(N12Runtime *s,N12CoreOps *o,unsigne
  n12_reg_timer_prepare(&o->bus);
  return N12_INIT_OK;
 }
+/* Only after successful preparation, with platform IRQs masked.
+ * Physical CAN TX remains isolated; UART TXE starts disabled. */
+static inline void n12_core_enable_sources(const N12Bus *b){
+ n12_reg_bits(b,N12_CAN_BASE+0x14,0,1u<<1);
+ b->write(b->ctx,N12_UART_BASE+0xc,0x202cu);
+ b->write(b->ctx,N12_TIM_BASE+0x10,~UINT32_C(1));
+ b->write(b->ctx,N12_TIM_BASE+0xc,1);
+ b->write(b->ctx,N12_TIM_BASE,1);
+}
+static inline void n12_core_disable_sources(const N12Bus *b){
+ n12_reg_bits(b,N12_CAN_BASE+0x14,1u<<1,0);
+ b->write(b->ctx,N12_UART_BASE+0xc,0);
+ b->write(b->ctx,N12_TIM_BASE+0xc,0);
+ b->write(b->ctx,N12_TIM_BASE,0);
+}
+static inline int n12_core_enqueue_locked(N12Runtime *s,const N12Bus *b,uint8_t c){
+ if(!N12ByteQueue_push(&s->tx,c))return 0;
+ n12_reg_uart_txe(b,1);
+ return 1;
+}
+static inline void n12_core_uart_step(N12Runtime *s,const N12Bus *b){
+ n12_uart_step(s,b);
+ if(atomic_load_explicit(&s->tx.head,memory_order_acquire)==
+    atomic_load_explicit(&s->tx.tail,memory_order_relaxed))n12_reg_uart_txe(b,0);
+}
 #endif
