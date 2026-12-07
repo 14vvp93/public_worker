@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "n12_core.h"
 #include "n12_protocol.h"
+#include "n12_telemetry.h"
 #include "bk_integrated.c"
 static void observe_bk(void *p,const uint8_t *r,unsigned n,uint32_t tick){bk_observe(p,r,n,tick);}
 typedef struct {uint32_t can[146],uart[6],tim[12];unsigned writes;int board,isolate,clock,stuck;} Mock;
@@ -162,5 +163,39 @@ int main(void){
  }
  assert(received==1&&decoded.type==N12_HELLO_REPLY&&decoded.len==8&&decoded.seq==0);
  assert(!n12_link_reply_locked(&link,&s,&o.bus));
+ N12Telemetry telemetry={0};
+ N12ByteQueue_init(&s.tx);
+ for(unsigned i=0;i<9;i++){
+  N12Sample v={0};v.bytes[0]=(uint8_t)ids[i];v.bytes[1]=(uint8_t)(ids[i]>>8);
+  v.bytes[10]=(uint8_t)dlcs[i];v.tick=100;
+  assert(N12CanQueue_push(&s.can,v));
+ }
+ assert(n12_core_drain(&s,&telemetry,n12_telemetry_observe,9)==9);
+ link.session.ready=0;
+ assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,100));
+ link.session.ready=1;
+ for(unsigned i=0;i<9;i++){
+  unsigned now=100+i*20;
+  assert(n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,now));
+  assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,now));
+  parser=(N12Parser){0};received=0;
+  while(N12ByteQueue_pop(&s.tx,&byte)){
+   int result=n12_parse(&parser,byte,&decoded);assert(result>=0);received+=(unsigned)result;
+  }
+  assert(received==1&&decoded.type==N12_TELEMETRY&&decoded.len==7+dlcs[i]);
+  assert((unsigned)(decoded.data[4]|(decoded.data[5]<<8))==ids[i]);
+  assert(decoded.data[0]==100&&decoded.data[6]==dlcs[i]);
+ }
+ assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,280));
+ assert(n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,600));
+ N12ByteQueue_init(&s.tx);
+ n12_telemetry_resync(&telemetry);
+ for(unsigned i=0;i<127;i++)assert(N12ByteQueue_push(&s.tx,0));
+ uint16_t seq=link.session.next_seq;
+ assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,620));
+ assert(link.session.next_seq==seq);
+ N12ByteQueue_init(&s.tx);
+ assert(n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,620));
+ assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,2101));
  puts("N12 core integration tests passed");
 }
