@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 154
+Total files: 160
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [RAISE_ANDROID_UPDATER.md](RAISE_ANDROID_UPDATER.md)
@@ -37,6 +37,8 @@ Total files: 154
 - [RAISE_CLOCK_CAN_TIMING_VERIFIED.md](RAISE_CLOCK_CAN_TIMING_VERIFIED.md)
 - [RAISE_DISPLAY_DIGITS.md](RAISE_DISPLAY_DIGITS.md)
 - [RAISE_DISPLAY_SPI.md](RAISE_DISPLAY_SPI.md)
+- [RAISE_DISPLAY_TX_XREF.md](RAISE_DISPLAY_TX_XREF.md)
+- [RAISE_DISPLAY_UART_HOST_HOOK.md](RAISE_DISPLAY_UART_HOST_HOOK.md)
 - [RAISE_EXTENDED_PROBE.md](RAISE_EXTENDED_PROBE.md)
 - [RAISE_EXTERNAL_BOOTLOADER_COMPARISON.md](RAISE_EXTERNAL_BOOTLOADER_COMPARISON.md)
 - [RAISE_FC_DEX_BRANCH_VERIFIED.md](RAISE_FC_DEX_BRANCH_VERIFIED.md)
@@ -106,7 +108,9 @@ Total files: 154
 - [firmware/arm_probe/bk_transport.c](firmware/arm_probe/bk_transport.c)
 - [firmware/arm_probe/bk_uart_candidate.h](firmware/arm_probe/bk_uart_candidate.h)
 - [firmware/arm_probe/bk_uart_scheduler.h](firmware/arm_probe/bk_uart_scheduler.h)
+- [firmware/arm_probe/n12_hal_io.h](firmware/arm_probe/n12_hal_io.h)
 - [firmware/arm_probe/n12_hal_plan.h](firmware/arm_probe/n12_hal_plan.h)
+- [firmware/arm_probe/n12_runtime.h](firmware/arm_probe/n12_runtime.h)
 - [firmware/arm_probe/telemetry_probe.c](firmware/arm_probe/telemetry_probe.c)
 - [firmware/arm_probe/telemetry_probe_bk.c](firmware/arm_probe/telemetry_probe_bk.c)
 - [firmware/arm_probe/telemetry_probe_compact.c](firmware/arm_probe/telemetry_probe_compact.c)
@@ -116,6 +120,8 @@ Total files: 154
 - [firmware/arm_probe/test_bk_scheduler.c](firmware/arm_probe/test_bk_scheduler.c)
 - [firmware/arm_probe/test_bk_transport.c](firmware/arm_probe/test_bk_transport.c)
 - [firmware/arm_probe/test_bk_uart.c](firmware/arm_probe/test_bk_uart.c)
+- [firmware/arm_probe/test_n12_hal.c](firmware/arm_probe/test_n12_hal.c)
+- [firmware/arm_probe/test_n12_runtime.c](firmware/arm_probe/test_n12_runtime.c)
 - [firmware/arm_probe/test_probe.c](firmware/arm_probe/test_probe.c)
 - [firmware/arm_probe/test_probe_bk.c](firmware/arm_probe/test_probe_bk.c)
 - [firmware/arm_probe/test_probe_extended.c](firmware/arm_probe/test_probe_extended.c)
