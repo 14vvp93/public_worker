@@ -48,5 +48,12 @@ int main(void){
  assert(q.events[7]==230&&q.events[8]==784);
  assert(n12_core_irq_enable(&irq)&&q.n==12);
  assert(q.events[9]==2054&&q.events[10]==2037&&q.events[11]==2030);
+ q.n=0;m.board=0;
+ assert(n12_core_start(&s,&o,&irq,4)==N12_INIT_BOARD&&q.n==0);
+ m.board=1;assert(n12_core_start(&s,&o,&irq,4)==N12_INIT_OK&&q.n==12);
+ assert(m.can[5]==2&&m.uart[3]==0x202c&&m.tim[0]==1);
+ q.n=0;n12_core_stop(&o.bus,&irq);
+ assert(q.n==6&&q.events[0]==154&&q.events[3]==254);
+ assert(m.can[5]==0&&m.uart[3]==0&&m.tim[0]==0);
  puts("N12 core integration tests passed");
 }
