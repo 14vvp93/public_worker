@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 176
+Total files: 177
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [NEXT_CHAT_HANDOFF.md](NEXT_CHAT_HANDOFF.md)
@@ -142,6 +142,7 @@ Total files: 176
 - [firmware/arm_probe/test_probe_bk.c](firmware/arm_probe/test_probe_bk.c)
 - [firmware/arm_probe/test_probe_extended.c](firmware/arm_probe/test_probe_extended.c)
 - [firmware/arm_probe/test_probe_status.c](firmware/arm_probe/test_probe_status.c)
+- [firmware/audit_upg.mjs](firmware/audit_upg.mjs)
 - [firmware/block_report.json](firmware/block_report.json)
 - [firmware/branch_analysis.mjs](firmware/branch_analysis.mjs)
 - [firmware/branch_report.json](firmware/branch_report.json)
