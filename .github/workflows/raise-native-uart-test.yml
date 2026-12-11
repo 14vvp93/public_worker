@@ -47,3 +47,4 @@ jobs:
       - run: node artifacts/AutoCan/research/firmware/test_display_model.mjs
       - run: node artifacts/AutoCan/research/firmware/native_info_model.mjs
       - run: node artifacts/AutoCan/research/firmware/native_buttons_model.mjs
+      - run: node artifacts/AutoCan/research/firmware/native_bc_model.mjs
