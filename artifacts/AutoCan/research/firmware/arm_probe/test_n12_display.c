@@ -58,5 +58,26 @@ int main(void){
  n12_lcd_clear(&lcd);
  out=n12_lcd_snapshot(&lcd,&base,102,0);
  assert(!memcmp(&out,&base,sizeof base));
+ for(unsigned flags=0;flags<256;flags++){
+  n12_lcd_control(&lcd,(uint8_t)flags,1);
+  N12LcdFrames expected=base;
+  n12_display_control(expected.control,(uint8_t)flags);
+  out=n12_lcd_snapshot(&lcd,&base,200,0);
+  assert(!memcmp(&out,&expected,sizeof out));
+  assert(n12_info_start(&lcd.info,200,0,1));
+  out=n12_lcd_snapshot(&lcd,&base,200,1);
+  expected.control[4]|=8;
+  assert(!memcmp(&out,&expected,sizeof out));
+  out=n12_lcd_snapshot(&lcd,&base,400,1);
+  expected.control[4]&=(uint8_t)~8u;
+  assert(!memcmp(&out,&expected,sizeof out));
+  n12_lcd_control(&lcd,255,0);
+  out=n12_lcd_snapshot(&lcd,&base,401,0);
+  assert(!memcmp(&out,&base,sizeof out));
+  n12_lcd_control(&lcd,255,1);
+  n12_lcd_clear(&lcd);
+  out=n12_lcd_snapshot(&lcd,&base,402,0);
+  assert(!memcmp(&out,&base,sizeof out));
+ }
  puts("LCD, 65536 control and 262144 status combinations passed");
 }
