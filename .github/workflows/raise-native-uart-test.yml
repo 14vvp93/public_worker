@@ -45,3 +45,4 @@ jobs:
           console.log('C/JS interoperability: 12544 identical frames and 3 session frames');
           JS
       - run: node artifacts/AutoCan/research/firmware/test_display_model.mjs
+      - run: node artifacts/AutoCan/research/firmware/native_info_model.mjs
