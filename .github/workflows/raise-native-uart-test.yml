@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/raise-native-uart-test.yml'
       - 'artifacts/AutoCan/research/firmware/*native*.mjs'
+      - 'artifacts/AutoCan/research/firmware/*display*.mjs'
       - 'artifacts/AutoCan/research/firmware/arm_probe/native_vectors.c'
       - 'artifacts/AutoCan/research/firmware/arm_probe/n12_protocol.h'
 jobs:
@@ -43,3 +44,4 @@ jobs:
           assert.equal(n,lines.length);
           console.log('C/JS interoperability: 12544 identical frames and 3 session frames');
           JS
+      - run: node artifacts/AutoCan/research/firmware/test_display_model.mjs
