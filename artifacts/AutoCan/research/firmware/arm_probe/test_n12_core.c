@@ -167,16 +167,16 @@ int main(void){
  assert(!n12_link_reply_locked(&link,&s,&o.bus));
  N12Telemetry telemetry={0};
  N12ByteQueue_init(&s.tx);
- for(unsigned i=0;i<9;i++){
-  N12Sample v={0};v.bytes[0]=(uint8_t)ids[i];v.bytes[1]=(uint8_t)(ids[i]>>8);
-  v.bytes[10]=(uint8_t)dlcs[i];v.tick=100;
+ for(unsigned i=0;i<N12_TELEMETRY_SLOTS;i++){
+  N12Sample v={0};v.bytes[0]=(uint8_t)n12_ids[i];v.bytes[1]=(uint8_t)(n12_ids[i]>>8);
+  v.bytes[10]=(uint8_t)n12_dlcs[i];v.tick=100;
   assert(N12CanQueue_push(&s.can,v));
  }
- assert(n12_core_drain(&s,&telemetry,n12_telemetry_observe,9)==9);
+ assert(n12_core_drain(&s,&telemetry,n12_telemetry_observe,N12_TELEMETRY_SLOTS)==N12_TELEMETRY_SLOTS);
  link.session.ready=0;
  assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,100));
  link.session.ready=1;
- for(unsigned i=0;i<9;i++){
+ for(unsigned i=0;i<N12_TELEMETRY_SLOTS;i++){
   unsigned now=100+i*20;
   assert(n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,now));
   assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,now));
@@ -184,11 +184,11 @@ int main(void){
   while(N12ByteQueue_pop(&s.tx,&byte)){
    int result=n12_parse(&parser,byte,&decoded);assert(result>=0);received+=(unsigned)result;
   }
-  assert(received==1&&decoded.type==N12_TELEMETRY&&decoded.len==7+dlcs[i]);
-  assert((unsigned)(decoded.data[4]|(decoded.data[5]<<8))==ids[i]);
-  assert(decoded.data[0]==100&&decoded.data[6]==dlcs[i]);
+  assert(received==1&&decoded.type==N12_TELEMETRY&&decoded.len==7+n12_dlcs[i]);
+  assert((unsigned)(decoded.data[4]|(decoded.data[5]<<8))==n12_ids[i]);
+  assert(decoded.data[0]==100&&decoded.data[6]==n12_dlcs[i]);
  }
- assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,280));
+ assert(!n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,300));
  assert(n12_telemetry_send_locked(&telemetry,&link,&s,&o.bus,600));
  N12ByteQueue_init(&s.tx);
  n12_telemetry_resync(&telemetry);
