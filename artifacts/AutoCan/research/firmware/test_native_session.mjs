@@ -46,13 +46,13 @@ function can(id,data){
 can(0x201,[0x0b,0xb8,0,0,0x27,0x10,42,0]);
 can(0x420,[130,0,255,0,0,0,0,0]);
 can(0x265,[0x60,0]);
-can(0x433,[0,0,0,0x43,0,0,0,0]);
+can(0x433,[0x80,0,0,0x43,0,1,72,0]);
 can(0x285,[32,0,0]);
 can(0x400,[1,50,255,254,0,100,1,44]);
 can(0x2a0,[0,0x22,5,0x28]);
 assert.deepEqual(decodeBk(bk,100),{
  rpmRaw:3000,speedKmh:100,pedalRaw:42,coolantCandidateC:90,fuelCounter:255,
- left:true,right:true,handbrake:true,reverse:true,highBeamCandidate:true,ignition:true,
+ left:true,right:true,handbrake:true,reverse:true,highBeamCandidate:true,ambientCandidateC:22,doorStatusRaw:128,ignition:true,
  trip:{unit:1,speedRaw:50,currentRaw:null,averageRaw:100,rangeRaw:300},
  climateCandidate:{flags:0,fanRaw:4,airflowCode:80,ambientSelected:false,setpointBcd:22}
 });
