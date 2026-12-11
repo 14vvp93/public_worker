@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 184
+Total files: 185
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [NEXT_CHAT_HANDOFF.md](NEXT_CHAT_HANDOFF.md)
@@ -171,6 +171,7 @@ Total files: 184
 - [firmware/sparse_image.json](firmware/sparse_image.json)
 - [firmware/telemetry_host_model.mjs](firmware/telemetry_host_model.mjs)
 - [firmware/test_branch_analysis.mjs](firmware/test_branch_analysis.mjs)
+- [firmware/test_display_model.mjs](firmware/test_display_model.mjs)
 - [firmware/test_mask_schedule.mjs](firmware/test_mask_schedule.mjs)
 - [firmware/test_merge_recovery.mjs](firmware/test_merge_recovery.mjs)
 - [firmware/test_native_session.mjs](firmware/test_native_session.mjs)
