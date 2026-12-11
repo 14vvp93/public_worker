@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/raise-native-uart-test.yml'
       - 'artifacts/AutoCan/research/firmware/*native*.mjs'
+      - 'artifacts/AutoCan/research/firmware/arm_probe/native_vectors.c'
+      - 'artifacts/AutoCan/research/firmware/arm_probe/n12_protocol.h'
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,3 +17,29 @@ jobs:
         with:
           node-version: '22'
       - run: node artifacts/AutoCan/research/firmware/test_native_session.mjs
+      - name: C to JS interoperability
+        working-directory: artifacts/AutoCan/research/firmware
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror arm_probe/native_vectors.c -o /tmp/native_vectors
+          /tmp/native_vectors > /tmp/native_vectors.txt
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {encode} from './native_uart.mjs';
+          import {NativeSession} from './native_session.mjs';
+          const lines=readFileSync('/tmp/native_vectors.txt','utf8').trim().split('\n');
+          const s=new NativeSession();
+          for(const line of lines.slice(0,3))s.feed(Buffer.from(line,'hex'),100);
+          assert.equal(s.ready,true);
+          assert.equal(s.read(0x201,100).data[4],0x13);
+          assert.equal(s.read(0x201,100).data[5],0x88);
+          assert.equal(s.diagnostics.coalesced,3);
+          assert.equal(s.gaps,0);
+          let n=3;
+          for(let len=0;len<=48;len++)for(let k=0;k<256;k++){
+            const p=Uint8Array.from({length:len},(_,i)=>(k+i)&255);
+            assert.equal(lines[n++],Buffer.from(encode(k,k*257,p)).toString('hex'));
+          }
+          assert.equal(n,lines.length);
+          console.log('C/JS interoperability: 12544 identical frames and 3 session frames');
+          JS
