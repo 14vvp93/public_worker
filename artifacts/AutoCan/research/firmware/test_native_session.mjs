@@ -35,3 +35,30 @@ s.begin();
 assert.equal(s.ready,false);
 assert.equal(s.diagnostics,null);
 console.log("Native UART: 12544 codec cases and session regressions passed");
+
+import {decodeBk} from "./native_bk.mjs";
+const bk=new NativeSession();
+bk.feed(encode(2,0,[3,0,0,0,0,0,0,0]),0);
+let seq=1;
+function can(id,data){
+ bk.feed(encode(16,seq++,[0,0,0,0,id&255,id>>8,data.length,...data]),100);
+}
+can(0x201,[0x0b,0xb8,0,0,0x27,0x10,42,0]);
+can(0x420,[130,0,255,0,0,0,0,0]);
+can(0x265,[0x60,0]);
+can(0x433,[0,0,0,0x43,0,0,0,0]);
+can(0x285,[32,0,0]);
+can(0x400,[1,50,255,254,0,100,1,44]);
+can(0x2a0,[0,0x22,5,0x28]);
+assert.deepEqual(decodeBk(bk,100),{
+ rpmRaw:3000,speedKmh:100,pedalRaw:42,coolantCandidateC:90,fuelCounter:255,
+ left:true,right:true,handbrake:true,reverse:true,highBeamCandidate:true,ignition:true,
+ trip:{unit:1,speedRaw:50,currentRaw:null,averageRaw:100,rangeRaw:300},
+ climateCandidate:{flags:0,fanRaw:4,airflowCode:80,ambientSelected:false,setpointBcd:22}
+});
+can(0x2a0,[2,0x22,0,0x28]);
+assert.equal(decodeBk(bk,100).climateCandidate.setpointBcd,null);
+can(0x2a0,[0,0x2f,0,0x28]);
+assert.equal(decodeBk(bk,100).climateCandidate.setpointBcd,null);
+assert.deepEqual(decodeBk(bk,2101),{});
+console.log("BK decoder regressions passed");
