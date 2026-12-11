@@ -1,4 +1,4 @@
-#include "n12_display.h"
+#include "n12_lcd.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,5 +25,23 @@ int main(void){
   assert(!n12_display_text(a,b,s,(const uint8_t*)"A\n",2));
   assert(!memcmp(a,old,8));
  }
+ N12Lcd lcd={0};N12LcdFrames base={0};
+ memset(&base,0x55,sizeof base);
+ N12LcdFrames out=n12_lcd_snapshot(&lcd,&base,0,0);
+ assert(!memcmp(&out,&base,sizeof base));
+ assert(n12_lcd_text(&lcd,text,12));
+ assert(n12_info_start(&lcd.info,100,0,1));
+ out=n12_lcd_snapshot(&lcd,&base,100,1);
+ assert(out.control[4]==(base.control[4]|8));
+ assert(!memcmp(out.extra,base.extra,8));
+ assert(out.first[0]==base.first[0]&&out.second[0]==base.second[0]);
+ assert(out.spi[12]==base.spi[12]&&out.spi[13]==base.spi[13]);
+ assert(!memcmp(out.first+1,text,7));
+ assert(!n12_lcd_text(&lcd,text,13));
+ out=n12_lcd_snapshot(&lcd,&base,101,0);
+ assert(!lcd.info.duration&&out.control[4]==base.control[4]);
+ n12_lcd_clear(&lcd);
+ out=n12_lcd_snapshot(&lcd,&base,102,0);
+ assert(!memcmp(&out,&base,sizeof base));
  puts("LCD and 262144 status combinations passed");
 }
