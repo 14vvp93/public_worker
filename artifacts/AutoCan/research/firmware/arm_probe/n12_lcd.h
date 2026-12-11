@@ -3,7 +3,10 @@
 #include "n12_display.h"
 #include "n12_info.h"
 /* Foreground-only snapshot model. No transmission or assumed scheduler period. */
-typedef struct {uint8_t control[8],first[8],second[8],extra[8],spi[14];} N12LcdFrames;
+/* SPI RAM order: 2000113a, 20001148, 20001156.
+ * Segment and indicator buffers are opaque until exact bit mapping is recovered.
+ */
+typedef struct {uint8_t control[8],first[8],second[8],extra[8],spi[14],segments[14],indicators[14];} N12LcdFrames;
 typedef struct {N12Info info;uint8_t text[12],length,enabled,flags,flags_valid;} N12Lcd;
 static inline int n12_lcd_text(N12Lcd *s,const uint8_t *text,unsigned n){
  if(n>12||(!text&&n))return 0;
