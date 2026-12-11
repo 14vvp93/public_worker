@@ -1,0 +1,17 @@
+name: Raise native UART tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/raise-mzd05]
+    paths:
+      - '.github/workflows/raise-native-uart-test.yml'
+      - 'artifacts/AutoCan/research/firmware/*native*.mjs'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node artifacts/AutoCan/research/firmware/test_native_session.mjs
