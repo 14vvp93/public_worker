@@ -50,3 +50,4 @@ jobs:
       - run: node artifacts/AutoCan/research/firmware/native_bc_model.mjs
       - run: node artifacts/AutoCan/research/firmware/native_status43e.mjs
       - run: node artifacts/AutoCan/research/firmware/native_key_edges.mjs
+      - run: node artifacts/AutoCan/research/firmware/native_key_pipeline.mjs
