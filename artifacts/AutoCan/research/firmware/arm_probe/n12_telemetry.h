@@ -8,7 +8,7 @@ static const uint16_t n12_ids[N12_TELEMETRY_SLOTS]={0x201,0x420,0x265,0x433,0x28
 static const uint8_t n12_dlcs[N12_TELEMETRY_SLOTS]={8,8,2,8,3,8,8,4,7,8};
 static inline void n12_telemetry_observe(void *ctx,const uint8_t *r,unsigned n,uint32_t tick){
  N12Telemetry *t=ctx;
- if(n!=20||r[2]||r[3]||r[8]||r[N12_TELEMETRY_SLOTS])return;
+ if(n!=20||r[2]||r[3]||r[8]||r[9])return;
  unsigned id=r[0]|((unsigned)r[1]<<8);
  for(unsigned i=0;i<N12_TELEMETRY_SLOTS;i++)if(id==n12_ids[i]&&r[10]==n12_dlcs[i]){
   N12TelemetrySlot *s=&t->slot[i];
