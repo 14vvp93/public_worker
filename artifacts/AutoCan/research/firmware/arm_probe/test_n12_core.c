@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "n12_core.h"
 #include "n12_protocol.h"
-#include "n12_telemetry.h"
+#include "n12_app.h"
 #include "bk_integrated.c"
 static void observe_bk(void *p,const uint8_t *r,unsigned n,uint32_t tick){bk_observe(p,r,n,tick);}
 typedef struct {uint32_t can[146],uart[6],tim[12];unsigned writes;int board,isolate,clock,stuck;} Mock;
@@ -25,6 +25,8 @@ static void mask(void*p,unsigned i){IrqMock*m=p;m->events[m->n++]=100+i;}
 static void clear(void*p,unsigned i){IrqMock*m=p;m->events[m->n++]=200+i;}
 static void priority(void*p,unsigned i,unsigned v){IrqMock*m=p;m->events[m->n++]=300+i*16+v;}
 static void unmask(void*p,unsigned i){IrqMock*m=p;m->events[m->n++]=2000+i;}
+static unsigned save_irq(void *p){unsigned *v=p,old=*v;*v=0;return old;}
+static void restore_irq(void *p,unsigned old){assert(*(unsigned*)p==0);*(unsigned*)p=old;}
 int main(void){
  Mock m={0};N12Runtime s;N12CoreOps o={{&m,rd,wr},&m,board,isolate,clock_ready};
  assert(n12_core_prepare(&s,&o,0)==N12_INIT_INVALID);
@@ -220,5 +222,30 @@ int main(void){
  for(unsigned i=0;i<16;i++)assert(decoded.data[i]==expected_diag[i]);
  assert(!n12_diagnostics_send_locked(&diag,&telemetry,&link,&s,&o.bus,3999));
  assert(n12_diagnostics_send_locked(&diag,&telemetry,&link,&s,&o.bus,4000));
+ N12App app;n12_app_init(&app);n12_runtime_init(&s);
+ unsigned irq_state=1;N12Critical critical={&irq_state,save_irq,restore_irq};
+ atomic_store(&s.tick,100);
+ sample.tick=100;assert(N12CanQueue_push(&s.can,sample));
+ assert(n12_app_step(&app,&s,&o.bus,&critical)==1&&irq_state==1);
+ assert(!N12ByteQueue_pop(&s.tx,&byte));
+ request=(N12Frame){.type=N12_HELLO};
+ hello_n=n12_encode(&request,wire);
+ for(unsigned i=0;i<hello_n;i++)assert(N12ByteQueue_push(&s.rx,wire[i]));
+ for(unsigned i=0;i<127;i++)assert(N12ByteQueue_push(&s.tx,0));
+ assert(n12_app_step(&app,&s,&o.bus,&critical)==hello_n);
+ assert(app.link.pending&&!app.link.session.ready);
+ N12ByteQueue_init(&s.tx);irq_state=0;
+ assert(n12_app_step(&app,&s,&o.bus,&critical)==3&&irq_state==0);
+ parser=(N12Parser){0};received=0;
+ const unsigned types[]={N12_HELLO_REPLY,N12_TELEMETRY,N12_DIAGNOSTICS};
+ while(N12ByteQueue_pop(&s.tx,&byte)){
+  int result=n12_parse(&parser,byte,&decoded);assert(result>=0);
+  if(result){assert(received<3&&decoded.type==types[received]&&decoded.seq==received);received++;}
+ }
+ assert(received==3);
+ atomic_store(&s.tick,120);
+ for(unsigned i=0;i<hello_n;i++)assert(N12ByteQueue_push(&s.rx,wire[i]));
+ assert(n12_app_step(&app,&s,&o.bus,&critical)==hello_n+3);
+ assert(app.link.session.next_seq==6&&irq_state==0);
  puts("N12 core integration tests passed");
 }
