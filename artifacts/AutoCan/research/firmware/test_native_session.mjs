@@ -62,3 +62,12 @@ can(0x2a0,[0,0x2f,0,0x28]);
 assert.equal(decodeBk(bk,100).climateCandidate.setpointBcd,null);
 assert.deepEqual(decodeBk(bk,2101),{});
 console.log("BK decoder regressions passed");
+
+can(0x43e,[0,0,0,0,0x3e,0x80,0,0]);
+assert.equal(decodeBk(bk,100).bodyStatus43eRaw,252);
+can(0x43e,[0,0,0,0,0,0,0,0]);
+assert.equal(decodeBk(bk,100).bodyStatus43eRaw,0);
+can(0x43e,[0,0,0,0,0x3f,0x80]);
+assert.equal(decodeBk(bk,100).bodyStatus43eRaw,0);
+assert.equal(decodeBk(bk,2101).bodyStatus43eRaw,undefined);
+console.log("43E native session regression passed");
