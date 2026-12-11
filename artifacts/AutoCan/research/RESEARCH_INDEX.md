@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 189
+Total files: 190
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [NEXT_CHAT_HANDOFF.md](NEXT_CHAT_HANDOFF.md)
@@ -161,6 +161,7 @@ Total files: 189
 - [firmware/native_bk.mjs](firmware/native_bk.mjs)
 - [firmware/native_buttons_model.mjs](firmware/native_buttons_model.mjs)
 - [firmware/native_info_model.mjs](firmware/native_info_model.mjs)
+- [firmware/native_key_edges.mjs](firmware/native_key_edges.mjs)
 - [firmware/native_session.mjs](firmware/native_session.mjs)
 - [firmware/native_status43e.mjs](firmware/native_status43e.mjs)
 - [firmware/native_uart.mjs](firmware/native_uart.mjs)
