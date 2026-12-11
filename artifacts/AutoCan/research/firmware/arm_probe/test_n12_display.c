@@ -28,7 +28,7 @@ int main(void){
  /* Independent mapping from stock 2e60..2f22, 2ff4..30b8. */
  const unsigned source[]={0,1,2,3,4,5,5,6,6,7};
  const unsigned byte[]={0,0,0,0,0,4,7,4,7,7};
- const unsigned bit[]={6,5,4,2,1,4,2,3,4,3};
+ const unsigned bit[]={6,5,4,2,1,3,4,4,2,3};
  for(unsigned flags=0;flags<256;flags++)for(unsigned initial=0;initial<256;initial++){
   uint8_t actual[8],expected[8];
   memset(actual,initial,8);memset(expected,initial,8);
