@@ -20,9 +20,15 @@ firmware/arm_probe/: n12_hal_plan.h (pure register plan), n12_hal_io.h (CAN reco
 telemetry_probe_bk.c, bk_fields.h, bk_integrated.c, bk_transport.c, bk_uart_candidate.h, bk_uart_scheduler.h and tests: reusable decoders, freshness, provisional FC reporting/queue scheduling; no production command ID/handshake. Review design for independent protocol, not legacy constraints. Existing host JS parsers in firmware/ and uart/ are stock reference tests.
  
 ## Latest checkpoint (supersedes older work items)
-- Recovery-first gate: RAISE_RECOVERY_GATE.md. No installation until exact hardware, loader compatibility and rollback are established. ESP32-C6 remains an alternative full replacement; final platform decision deferred.
+- Recovery-first gate: RAISE_RECOVERY_GATE.md. No installation until exact hardware, loader compatibility and rollback are established. Raise N12 is the sole active research target per owner direction.
 - Three original UPG headers reconstructed exactly; unknown tag semantics remain. audit_upg.mjs is read-only, not yet covered by dedicated tests. Index #91 succeeded for commit 103a29e4.
 - Native UART HELLO, telemetry scheduler (9 CAN IDs), diagnostics and bounded queues implemented; HAL #31 and Index #89 passed. Next integrate bounded application loop, test resync and IRQ critical sections, extend CI path coverage. No actual MMIO or deployable image.
+
+## Current host checkpoint
+- Native application loop and IRQ preservation tested; HAL #34 passed.
+- native_uart.mjs, native_session.mjs, native_bk.mjs are offline JS references, not Android production code. C/JS comparison covers 12544 codec frames plus three session frames. Native UART #6 and Index #103 passed at 079cbfa5. Native UART #5 failed because expected decoder object lacked two new fields; logs inspected and #6 confirms correction.
+- 433 ambient candidate exposed, raw door byte retained. Public BK log confirms bit 0x80 transition but not physical side. Conflicting front-door assignments remain unresolved. Do not infer trunk from unused bits.
+- Next: inspect stock 43E handler and display control paths, then add offline fixtures. Keep source and corresponding tests atomic when possible.
 
 ## Immediate work package (older baseline)
 1. HAL/runtime run 47801600328 verified successful; fetch previous transport test runs and fix any failing tests.
