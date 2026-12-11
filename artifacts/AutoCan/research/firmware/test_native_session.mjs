@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import {crc16,encode,NativeParser} from "./native_uart.mjs";
+import {NativeSession} from "./native_session.mjs";
+assert.equal(crc16(Buffer.from("123456789")),0x29b1);
+const parser=new NativeParser();
+for(let len=0;len<=48;len++)for(let k=0;k<256;k++){
+ const payload=Uint8Array.from({length:len},(_,i)=>(k+i)&255);
+ const wire=encode(k,k*257,payload);
+ let frame;
+ for(const b of wire)frame=parser.push(b);
+ assert.deepEqual(frame,{type:k,seq:k*257,payload});
+}
+for(let i=0;i<100;i++)parser.push(1);
+assert.equal(parser.push(0),null);
+assert.equal(parser.rejected,1);
+const damaged=encode(1,0);damaged[damaged.length-2]^=1;
+for(const b of damaged)assert.equal(parser.push(b),null);
+const s=new NativeSession();
+const hello=encode(2,65535,[3,0,0,0,100,0,0,0]);
+const sample=[100,0,0,0,1,2,8,0,0,0,0,0x13,0x88,0,0];
+s.feed(encode(16,0,sample),100);
+assert.equal(s.read(0x201,100),null);
+for(const b of hello)s.feed([b],100);
+assert.equal(s.ready,true);
+s.feed(encode(16,0,sample),101);
+assert.equal(s.gaps,0);
+assert.equal(s.read(0x201,101).data[4],0x13);
+assert.equal(s.read(0x201,2102),null);
+s.feed(encode(17,2,[100,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0]),200);
+assert.equal(s.gaps,1);
+assert.equal(s.read(0x201,200),null);
+assert.equal(s.diagnostics.coalesced,3);
+assert.equal(s.expired(3201),true);
+s.begin();
+assert.equal(s.ready,false);
+assert.equal(s.diagnostics,null);
+console.log("Native UART: 12544 codec cases and session regressions passed");
