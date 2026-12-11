@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 183
+Total files: 184
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [NEXT_CHAT_HANDOFF.md](NEXT_CHAT_HANDOFF.md)
@@ -150,6 +150,7 @@ Total files: 183
 - [firmware/branch_report.json](firmware/branch_report.json)
 - [firmware/disassemble_sparse.py](firmware/disassemble_sparse.py)
 - [firmware/disassembly_ranges.json](firmware/disassembly_ranges.json)
+- [firmware/display_model.mjs](firmware/display_model.mjs)
 - [firmware/encode_blocks.mjs](firmware/encode_blocks.mjs)
 - [firmware/export_recovery.mjs](firmware/export_recovery.mjs)
 - [firmware/inspect_header.mjs](firmware/inspect_header.mjs)
