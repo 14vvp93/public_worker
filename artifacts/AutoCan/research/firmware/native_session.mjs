@@ -1,5 +1,5 @@
 import {NativeParser, encode} from "./native_uart.mjs";
-const dlcs = new Map([[0x201,8],[0x420,8],[0x265,2],[0x433,8],[0x285,3],[0x400,8],[0x460,8],[0x2a0,4],[0x295,7]]);
+const dlcs = new Map([[0x201,8],[0x420,8],[0x265,2],[0x433,8],[0x285,3],[0x400,8],[0x460,8],[0x2a0,4],[0x295,7],[0x43e,8]]);
 const u32 = (p,i) => (p[i] | p[i+1]<<8 | p[i+2]<<16 | p[i+3]<<24) >>> 0;
 export class NativeSession {
   constructor() { this.requestSeq=0; this.begin(); }
