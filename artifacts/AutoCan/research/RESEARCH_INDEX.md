@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 192
+Total files: 194
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [NEXT_CHAT_HANDOFF.md](NEXT_CHAT_HANDOFF.md)
@@ -120,6 +120,7 @@ Total files: 192
 - [firmware/arm_probe/n12_core.h](firmware/arm_probe/n12_core.h)
 - [firmware/arm_probe/n12_hal_io.h](firmware/arm_probe/n12_hal_io.h)
 - [firmware/arm_probe/n12_hal_plan.h](firmware/arm_probe/n12_hal_plan.h)
+- [firmware/arm_probe/n12_info.h](firmware/arm_probe/n12_info.h)
 - [firmware/arm_probe/n12_init.h](firmware/arm_probe/n12_init.h)
 - [firmware/arm_probe/n12_protocol.h](firmware/arm_probe/n12_protocol.h)
 - [firmware/arm_probe/n12_registers.h](firmware/arm_probe/n12_registers.h)
@@ -137,6 +138,7 @@ Total files: 192
 - [firmware/arm_probe/test_bk_uart.c](firmware/arm_probe/test_bk_uart.c)
 - [firmware/arm_probe/test_n12_core.c](firmware/arm_probe/test_n12_core.c)
 - [firmware/arm_probe/test_n12_hal.c](firmware/arm_probe/test_n12_hal.c)
+- [firmware/arm_probe/test_n12_info.c](firmware/arm_probe/test_n12_info.c)
 - [firmware/arm_probe/test_n12_init.c](firmware/arm_probe/test_n12_init.c)
 - [firmware/arm_probe/test_n12_registers.c](firmware/arm_probe/test_n12_registers.c)
 - [firmware/arm_probe/test_n12_runtime.c](firmware/arm_probe/test_n12_runtime.c)
