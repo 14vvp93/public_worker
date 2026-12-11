@@ -11,6 +11,8 @@ export function decodeBk(session,now){
  if(d)Object.assign(out,{left:!!(d[0]&32),right:!!(d[0]&64)});
  d=read(0x433);
  if(d)Object.assign(out,{handbrake:!!(d[3]&1),reverse:!!(d[3]&2),highBeamCandidate:!!(d[3]&64),ambientCandidateC:(((d[5]&3)*64+(d[6]>>2)+40)&255)-100,doorStatusRaw:d[0]});
+ d=read(0x43e);
+ if(d)out.bodyStatus43eRaw=((d[4]&16)<<3)|((d[4]&32)<<1)|((d[4]&4)<<3)|((d[4]&8)<<1)|(((d[4]&1)||(d[5]&128))?8:0)|((d[4]&2)<<1);
  d=read(0x285);
  if(d)out.ignition=!!(d[0]&32);
  d=read(0x400);
