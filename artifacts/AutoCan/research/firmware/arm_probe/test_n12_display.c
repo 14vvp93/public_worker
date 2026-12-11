@@ -49,6 +49,9 @@ int main(void){
  out=n12_lcd_snapshot(&lcd,&base,100,1);
  assert(out.control[4]==(base.control[4]|8));
  assert(!memcmp(out.extra,base.extra,8));
+ assert(!memcmp(out.segments,base.segments,14));
+ assert(!memcmp(out.indicators,base.indicators,14));
+ assert(sizeof out==74);
  assert(out.first[0]==base.first[0]&&out.second[0]==base.second[0]);
  assert(out.spi[12]==base.spi[12]&&out.spi[13]==base.spi[13]);
  assert(!memcmp(out.first+1,text,7));
