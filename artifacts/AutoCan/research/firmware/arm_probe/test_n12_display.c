@@ -102,5 +102,23 @@ int main(void){
   assert(!schedule.phase);
   assert(!n12_lcd_schedule(&schedule,&base,1,0));
  }
+ /* Verify every input pair, including ignored bits and byte wrap. */
+ for(unsigned a=0;a<256;a++)for(unsigned b=0;b<256;b++){
+  unsigned c=((a%4)*64+b/4+40)%256;
+  assert(n12_ambient_renderer_arg(a,b)==(uint8_t)(2*(int)c-200));
+ }
+ const uint8_t glyphs[]={63,24,118,124,89,109,111,56,127,125};
+ for(unsigned raw=0;raw<256;raw++){
+  uint8_t g[3]={0xa5,0xa5,0xa5};
+  int valid=raw>=1&&raw<=99;
+  assert(n12_temperature_digits(raw,g)==valid);
+  if(valid){
+   unsigned whole=raw/2;
+   assert(g[0]==glyphs[whole/10]);
+   assert(g[1]==glyphs[whole%10]);
+   assert(g[2]==glyphs[raw%2?5:0]);
+  }else assert(g[0]==0xa5&&g[1]==0xa5&&g[2]==0xa5);
+ }
+ assert(!n12_temperature_digits(44,0));
  puts("LCD, 65536 control and 262144 status combinations passed");
 }
