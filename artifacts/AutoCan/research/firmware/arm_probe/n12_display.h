@@ -26,4 +26,20 @@ static inline void n12_display_control(uint8_t d[8],uint8_t flags){
  d[4]=(uint8_t)((d[4]&~0x18u)|((flags&32u)>>1)|((flags&64u)>>3));
  d[7]=(uint8_t)((d[7]&~0x1cu)|((flags&32u)>>3)|((flags&64u)>>2)|((flags&128u)>>4));
 }
+/* Stock 149e..14b0: raw renderer argument, not signed Celsius. */
+static inline uint8_t n12_ambient_renderer_arg(uint8_t b5,uint8_t b6){
+ uint8_t c2=(uint8_t)(((b5&3u)<<6)+(b6>>2)+40u);
+ return (uint8_t)(2*(int)c2-200);
+}
+/* Stock 1570 ordinary path only. Sentinel and segment placement unresolved.
+ * Restrict to positive plausible values until signed handling is recovered.
+ */
+static inline int n12_temperature_digits(uint8_t raw,uint8_t glyph[3]){
+ static const uint8_t table[]={0x3f,0x18,0x76,0x7c,0x59,0x6d,0x6f,0x38,0x7f,0x7d};
+ if(!glyph||raw==0||raw>99)return 0;
+ glyph[0]=table[raw/20];
+ glyph[1]=table[(raw/2)%10];
+ glyph[2]=table[(5*(raw%2))%10];
+ return 1;
+}
 #endif
