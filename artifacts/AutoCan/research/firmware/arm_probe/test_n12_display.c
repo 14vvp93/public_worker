@@ -79,5 +79,28 @@ int main(void){
   out=n12_lcd_snapshot(&lcd,&base,402,0);
   assert(!memcmp(&out,&base,sizeof out));
  }
+ N12LcdSchedule schedule={0};
+ memset(base.first,0x90,8);memset(base.second,0x91,8);
+ memset(base.extra,0x92,8);memset(base.control,0x8f,8);
+ const uint16_t ids[]={0,0x290,0,0x291,0,0x292,0,0x28f,0,0};
+ uint8_t data[8];
+ for(unsigned i=0;i<10000;i++){
+  memset(data,0xa5,8);
+  uint16_t id=n12_lcd_schedule(&schedule,&base,1,data);
+  assert(id==ids[i%10]);
+  for(unsigned j=0;j<8;j++)assert(data[j]==(id?(id&255):0xa5));
+ }
+ for(unsigned phase=0;phase<10;phase++){
+  for(unsigned i=0;i<phase;i++)n12_lcd_schedule(&schedule,&base,1,data);
+  memset(data,0xa5,8);
+  assert(!n12_lcd_schedule(&schedule,&base,0,data));
+  assert(!schedule.phase);
+  for(unsigned j=0;j<8;j++)assert(data[j]==0xa5);
+  assert(!n12_lcd_schedule(&schedule,&base,1,data));
+  assert(n12_lcd_schedule(&schedule,&base,1,data)==0x290);
+  assert(!n12_lcd_schedule(&schedule,0,1,data));
+  assert(!schedule.phase);
+  assert(!n12_lcd_schedule(&schedule,&base,1,0));
+ }
  puts("LCD, 65536 control and 262144 status combinations passed");
 }
