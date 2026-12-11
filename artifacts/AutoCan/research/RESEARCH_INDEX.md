@@ -2,7 +2,7 @@
 
 Generated from tracked repository files.
 
-Total files: 196
+Total files: 197
 
 - [MAZDA_PROTOCOL_COMPARISON.md](MAZDA_PROTOCOL_COMPARISON.md)
 - [NEXT_CHAT_HANDOFF.md](NEXT_CHAT_HANDOFF.md)
@@ -123,6 +123,7 @@ Total files: 196
 - [firmware/arm_probe/n12_hal_plan.h](firmware/arm_probe/n12_hal_plan.h)
 - [firmware/arm_probe/n12_info.h](firmware/arm_probe/n12_info.h)
 - [firmware/arm_probe/n12_init.h](firmware/arm_probe/n12_init.h)
+- [firmware/arm_probe/n12_lcd.h](firmware/arm_probe/n12_lcd.h)
 - [firmware/arm_probe/n12_protocol.h](firmware/arm_probe/n12_protocol.h)
 - [firmware/arm_probe/n12_registers.h](firmware/arm_probe/n12_registers.h)
 - [firmware/arm_probe/n12_runtime.h](firmware/arm_probe/n12_runtime.h)
