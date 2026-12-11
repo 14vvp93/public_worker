@@ -23,4 +23,24 @@ static inline N12LcdFrames n12_lcd_snapshot(N12Lcd *s,const N12LcdFrames *base,u
  out.control[4]=n12_info_byte(&s->info,out.control[4],now,gate);
  return out;
 }
+/* Stock scheduler 4e90: invocation counts, not milliseconds.
+ * Caller must qualify base templates and their freshness.
+ * No hardware access; output is a candidate frame only.
+ */
+typedef struct {uint8_t phase;} N12LcdSchedule;
+static inline uint16_t n12_lcd_schedule(N12LcdSchedule *s,const N12LcdFrames *f,int qualified,uint8_t data[8]){
+ if(!qualified||!f||!data){s->phase=0;return 0;}
+ const uint8_t *src;
+ uint16_t id;
+ switch(++s->phase){
+ case 2:src=f->first;id=0x290;break;
+ case 4:src=f->second;id=0x291;break;
+ case 6:src=f->extra;id=0x292;break;
+ case 8:src=f->control;id=0x28f;break;
+ case 10:s->phase=0;return 0;
+ default:return 0;
+ }
+ for(unsigned i=0;i<8;i++)data[i]=src[i];
+ return id;
+}
 #endif
