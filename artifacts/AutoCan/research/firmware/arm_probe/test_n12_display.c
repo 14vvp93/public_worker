@@ -25,6 +25,21 @@ int main(void){
   assert(!n12_display_text(a,b,s,(const uint8_t*)"A\n",2));
   assert(!memcmp(a,old,8));
  }
+ /* Independent mapping from stock 2e60..2f22, 2ff4..30b8. */
+ const unsigned source[]={0,1,2,3,4,5,5,6,6,7};
+ const unsigned byte[]={0,0,0,0,0,4,7,4,7,7};
+ const unsigned bit[]={6,5,4,2,1,4,2,3,4,3};
+ for(unsigned flags=0;flags<256;flags++)for(unsigned initial=0;initial<256;initial++){
+  uint8_t actual[8],expected[8];
+  memset(actual,initial,8);memset(expected,initial,8);
+  for(unsigned i=0;i<10;i++){
+   unsigned mask=1u<<bit[i];
+   if(flags&(1u<<source[i]))expected[byte[i]]|=mask;
+   else expected[byte[i]]&=(uint8_t)~mask;
+  }
+  n12_display_control(actual,(uint8_t)flags);
+  assert(!memcmp(actual,expected,8));
+ }
  N12Lcd lcd={0};N12LcdFrames base={0};
  memset(&base,0x55,sizeof base);
  N12LcdFrames out=n12_lcd_snapshot(&lcd,&base,0,0);
@@ -43,5 +58,5 @@ int main(void){
  n12_lcd_clear(&lcd);
  out=n12_lcd_snapshot(&lcd,&base,102,0);
  assert(!memcmp(&out,&base,sizeof base));
- puts("LCD and 262144 status combinations passed");
+ puts("LCD, 65536 control and 262144 status combinations passed");
 }
