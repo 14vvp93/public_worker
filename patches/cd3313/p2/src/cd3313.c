@@ -57,6 +57,8 @@ static int bus_send(void *ctx, unsigned char byte)
 
 static int bus_mute(void *ctx, bool on)
 {
+	struct cd3313 *d = ctx;
+
 	/* Never suppress an explicit safety assertion. Repeated releases
 	 * need not touch the GPIO after successful register verification. */
 	if (!CD3313_HIFI || on || d->gpio_muted)
