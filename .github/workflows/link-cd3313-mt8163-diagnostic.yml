@@ -3,7 +3,7 @@ name: CD3313 P2 MT8163 diagnostic module link
 on:
   workflow_dispatch:
   push:
-    branches: ['cd3313/kernel-handler-audit', 'cd3313/p3-jni-usercopy', 'cd3313/p3-datasheet-neutral', 'cd3313/p3-rc2']
+    branches: ['cd3313/kernel-handler-audit', 'cd3313/p3-jni-usercopy', 'cd3313/p3-datasheet-neutral', 'cd3313/p3-rc2', 'cd3313/p3-rc3']
     paths:
       - '.github/workflows/link-cd3313-mt8163-diagnostic.yml'
       - 'patches/cd3313/p2/src/**'
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           sparse-checkout: |
             analysis/cd3313/kernel
             patches/cd3313/p2
@@ -35,6 +35,14 @@ jobs:
           git merge-base --is-ancestor "$tested" HEAD
           git diff --exit-code "$tested" HEAD -- patches/cd3313/p2/src patches/cd3313/p2/qemu patches/cd3313/p2/tests .github/workflows/test-cd3313-qemu.yml
           echo "RC2 source verified against passing QEMU run 46473147782"
+      - name: Verify RC3 sources against passing QEMU revision
+        if: github.ref == 'refs/heads/cd3313/p3-rc3'
+        run: |
+          set -euo pipefail
+          tested=e333a956da42a048e117cc1e903af856315b8f57
+          git merge-base --is-ancestor "$tested" HEAD
+          git diff --exit-code "$tested" HEAD -- patches/cd3313/p2/src patches/cd3313/p2/qemu patches/cd3313/p2/tests .github/workflows/test-cd3313-qemu.yml
+          echo "RC3 source verified against passing QEMU run 49581978939"
       - name: Check out pinned MT8163 Android 9 source candidate
         uses: actions/checkout@v6
         with:
@@ -300,27 +308,31 @@ jobs:
           /usr/bin/python3 patches/cd3313/p2/tools/link_diagnostic_symvers.py "$k" "$m/cd3313.o" "$h"
           make -C "$k" ARCH=arm CROSS_COMPILE="$CROSS49" CC="$CC49" LOCALVERSION=+ M="$m" KBUILD_MODPOST_FAIL_ON_WARNINGS=1 KCFLAGS="$flags" modules 2>&1 | tee "$h/link.log"
           /usr/bin/python3 patches/cd3313/p2/tools/check_linked_module.py rom/system/vendor/lib/cd3313.ko "$m/cd3313.ko" analysis/cd3313/kernel/loader-exports.tsv --report "$h/elf-preflight.json"
-          # RC2 only: an explicitly experimental device-test archive, not a release.
+          # RC2/RC3: explicitly experimental device-test archives, not releases.
           # Retain diagnostic provenance and never substitute target CRCs.
-          if [ "$GITHUB_REF" = refs/heads/cd3313/p3-rc2 ]; then
+          if [ "$GITHUB_REF" = refs/heads/cd3313/p3-rc2 ] || [ "$GITHUB_REF" = refs/heads/cd3313/p3-rc3 ]; then
+            rc="${GITHUB_REF##*-}"
+            case "$rc" in rc2) label=RC2 ;; rc3) label=RC3 ;; *) exit 1 ;; esac
+            archive="CD3313-P3-HiFi-$label-EXPERIMENTAL.zip"
             p="$GITHUB_WORKSPACE/patches/cd3313/p2"
-            pkg="$RUNNER_TEMP/rc2-package"
-            dest="$RUNNER_TEMP/rc2-experimental"
+            pkg="$RUNNER_TEMP/$rc-package"
+            dest="$RUNNER_TEMP/$rc-experimental"
             mkdir -p "$pkg/system/vendor/lib/modules" "$dest"
             # Preserve every allocated section; strip only debug info.
             cp "$m/cd3313.ko" "$pkg/system/vendor/lib/modules/cd3313.ko"
             arm-linux-androideabi-strip --strip-debug "$pkg/system/vendor/lib/modules/cd3313.ko"
             /usr/bin/python3 "$p/tools/check_linked_module.py" rom/system/vendor/lib/cd3313.ko "$pkg/system/vendor/lib/modules/cd3313.ko" analysis/cd3313/kernel/loader-exports.tsv --report "$dest/elf-preflight.json"
             cp "$p/magisk/module.prop" "$p/magisk/customize.sh" "$pkg/"
-            sed -i 's/^name=.*/name=CD3313 P3 Hi-Fi RC2 EXPERIMENTAL/' "$pkg/module.prop"
+            sed -i "s/^name=.*/name=CD3313 P3 Hi-Fi $label EXPERIMENTAL/" "$pkg/module.prop"
             sed -i 's/^description=.*/description=Experimental device-test build from reconstructed headers; not a verified vendor build./' "$pkg/module.prop"
+            grep -Fx "version=3.0-$rc" "$pkg/module.prop"
             sh -n "$pkg/customize.sh"
             (cd "$pkg" && sha256sum system/vendor/lib/modules/cd3313.ko | awk '{print $1}' > payload.sha256)
-            (cd "$pkg" && zip -q -X -r "$dest/CD3313-P3-HiFi-RC2-EXPERIMENTAL.zip" module.prop customize.sh payload.sha256 system)
-            unzip -t "$dest/CD3313-P3-HiFi-RC2-EXPERIMENTAL.zip"
-            (cd "$dest" && sha256sum CD3313-P3-HiFi-RC2-EXPERIMENTAL.zip > SHA256SUMS)
+            (cd "$pkg" && zip -q -X -r "$dest/$archive" module.prop customize.sh payload.sha256 system)
+            unzip -t "$dest/$archive"
+            (cd "$dest" && sha256sum "$archive" > SHA256SUMS)
             cp "$h/target-abi-summary.json" "$h/full-layout-summary.json" "$h/diagnostic-link-evidence.json" "$out/diagnostic-header.diff" "$out/config.diff" "$out/compiler.txt" "$out/source-commit.txt" "$dest/"
-            printf '%s\n' "Driver revision: $GITHUB_SHA" "Workflow run: $GITHUB_RUN_ID" "release_ready=false" "Reconstructed kernel headers and partial independently generated symvers; exact vendor semantics unverified." "RC1 loaded on target; RC2 has not yet been tested on device. Kernel panic, bootloop, or loss of audio possible. Require independent recovery access." > "$dest/EXPERIMENTAL.txt"
+            printf '%s\n' "Driver revision: $GITHUB_SHA" "Workflow run: $GITHUB_RUN_ID" "release_ready=false" "Reconstructed kernel headers and partial independently generated symvers; exact vendor semantics unverified." "$label device-test archive: hardware sound and HAL behavior are not certified. Kernel panic, bootloop, or loss of audio possible. Require independent recovery access." > "$dest/EXPERIMENTAL.txt"
           fi
       - name: Upload RC2 experimental Magisk archive and provenance
         if: ${{ success() && github.ref == 'refs/heads/cd3313/p3-rc2' }}
@@ -328,6 +340,13 @@ jobs:
         with:
           name: CD3313-P3-HiFi-RC2-EXPERIMENTAL
           path: ${{ runner.temp }}/rc2-experimental/
+          if-no-files-found: error
+      - name: Upload RC3 experimental Magisk archive and provenance
+        if: ${{ success() && github.ref == 'refs/heads/cd3313/p3-rc3' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: CD3313-P3-HiFi-RC3-EXPERIMENTAL
+          path: ${{ runner.temp }}/rc3-experimental/
           if-no-files-found: error
       - name: Upload configuration and object audit (not a deployable module)
         if: always()
@@ -352,7 +371,7 @@ jobs:
   publish-status:
     name: Publish diagnostic ABI result
     needs: compile
-    if: ${{ always() && (github.ref == 'refs/heads/cd3313/p3-jni-usercopy' || github.ref == 'refs/heads/cd3313/p3-datasheet-neutral' || github.ref == 'refs/heads/cd3313/p3-rc2') }}
+    if: ${{ always() && (github.ref == 'refs/heads/cd3313/p3-jni-usercopy' || github.ref == 'refs/heads/cd3313/p3-datasheet-neutral' || github.ref == 'refs/heads/cd3313/p3-rc2' || github.ref == 'refs/heads/cd3313/p3-rc3') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
