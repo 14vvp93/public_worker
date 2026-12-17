@@ -1,0 +1,59 @@
+name: GEM static research
+on:
+  push:
+    branches: [gem-research]
+    paths: ['.github/workflows/gem-research.yml']
+  workflow_dispatch:
+    inputs:
+      source_url:
+        description: Authorized HTTPS installer or archive URL (optional)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install extraction tools
+        run: sudo apt-get update && sudo apt-get install -y p7zip-full cabextract msitools
+      - name: Acquire and inspect
+        env:
+          SOURCE_URL: ${{ inputs.source_url }}
+        run: |
+          mkdir -p gem-output gem-input
+          if [ -n "$SOURCE_URL" ]; then
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 2000000000 "$SOURCE_URL" -o gem-input/package
+            sha256sum gem-input/package > gem-output/sha256.txt
+            mkdir -p gem-input/extracted
+            7z x -y gem-input/package -ogem-input/extracted > gem-output/extraction.txt || true
+          fi
+          git ls-files > gem-output/inventory.txt
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          pattern = re.compile(rb'\b(?:GEM|PJB|DRL|TNS|Autolamp|Daytime Running|726-01-01)\b', re.I)
+          with open('gem-output/matches.txt','w') as out:
+              for p in pathlib.Path('.').rglob('*'):
+                  if not p.is_file() or '.git' in p.parts or 'gem-output' in p.parts or p.stat().st_size > 100_000_000:
+                      continue
+                  if p.suffix.lower() in {'.png','.jpg','.jpeg','.mp4'}:
+                      continue
+                  try:
+                      data = p.read_bytes()
+                      for encoding in ('ascii','utf-16le'):
+                          if encoding == 'ascii':
+                              scan = data
+                          else:
+                              scan = data.decode('utf-16le',errors='ignore').encode('ascii',errors='replace')
+                          for i,m in enumerate(pattern.finditer(scan)):
+                              if i >= 100: break
+                              out.write(f'{p} {encoding} offset={m.start()}: {scan[max(0,m.start()-60):m.end()+60]!r}\n')
+                  except OSError as e:
+                      out.write(f'{p}: {e}\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gem-research-report
+          path: gem-output/
