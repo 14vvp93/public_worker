@@ -1,0 +1,7 @@
+# RC4 experimental audio profile
+
+Base RC3: 42e0e3e10264db3a9088e423393ea075644e75b4. Owner reports cleaner audio but insufficient loudness and inaudible 3D. No measured frequency response or HAL runtime trace.
+
+- Keep RC3 OFF, volume curve, input gain cap, manual tone ranges, hardware loudness OFF, mute/fade/routing and ABI. Only change software-managed analog EQ compensation: bass +6 dB at 1..9, +4 dB at 10..24, +2 dB at 25..32; treble +4 dB at 1..12, +2 dB at 13..30; zero at volume 0 or above valid range. The existing combined manual/automatic caps remain +6/+8 dB. Thresholds are experimental, not calibrated acoustic targets; each boundary is staggered and per-band steps 2 dB. No clipping guarantee.
+- Java AudioEffect.setSurround sends decimal 87 (0x57) with flag and value. Both stock decompiled event handlers and RC3 accept unsupported opcodes without register action. Wuxi I-CORE CD3313-AX-YX-A014 (2024-01-C1), pp. 6, 14–16 has no spatial processing command. Do not emulate 3D with balance or undocumented registers. Need live effect-chain and HAL observations; BesLoudness support/default state not proof of activation. See analysis/cd3313/new-firmware/android/NATIVE_AUDIO_FINDINGS.md.
+- QEMU checks each new threshold and neutral OFF restoration, existing guard-page and mute tests. Hardware validation pending. MT8163 packaging intentionally not enabled for RC4 until QEMU passes. Keep RC3 and main untouched. Back up and ensure recovery before any hardware test.

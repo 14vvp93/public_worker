@@ -68,7 +68,7 @@ int main(void)
 				unsigned int manual=cd3313_hifi_tone_index(i,j);
 				unsigned int on=cd3313_hifi_effective_tone(i,manual,true,v);
 				unsigned int expected = !v ? 0 :
-					i ? (v<=20) : (v<=6 ? 2 : v<=16);
+					i ? (v<=12 ? 2 : v<=30) : (v<=9 ? 3 : v<=24 ? 2 : v<=32);
 				unsigned int limit=i?11:10;
 				assert(cd3313_hifi_effective_tone(i,manual,false,v)==manual);
 				assert(on==(manual+expected>limit ? limit : manual+expected));
@@ -78,7 +78,11 @@ int main(void)
 				}
 				count++;
 			}
-	puts("PASS: RC3 stock volume and bounded manual/automatic EQ matrix");
+	assert(cd3313_hifi_compensation(false,true,24)==2);
+	assert(cd3313_hifi_compensation(true,true,24)==1);
+	assert(cd3313_hifi_compensation(false,true,41)==0);
+	assert(cd3313_hifi_compensation(true,true,UINT_MAX)==0);
+	puts("PASS: RC4 stock volume and bounded manual/automatic EQ matrix");
 	/* Every start/target combination: monotonic, bounded, exact target.
 	 * Near-target changes retain the original one-code steps. */
 	for (i=0;i<64;i++) {

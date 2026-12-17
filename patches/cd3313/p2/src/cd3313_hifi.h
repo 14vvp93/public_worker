@@ -58,11 +58,11 @@ static inline unsigned int cd3313_hifi_gain(unsigned int value)
 static inline unsigned int cd3313_hifi_compensation(bool treble,
 		bool requested, unsigned int volume)
 {
-	if (!requested || !volume)
+	if (!requested || !volume || volume > 40)
 		return 0;
 	if (treble)
-		return volume <= 20 ? 1 : 0;
-	return volume <= 6 ? 2 : volume <= 16 ? 1 : 0;
+		return volume <= 12 ? 2 : volume <= 30 ? 1 : 0;
+	return volume <= 9 ? 3 : volume <= 24 ? 2 : volume <= 32 ? 1 : 0;
 }
 
 static inline unsigned int cd3313_hifi_effective_tone(bool treble,
