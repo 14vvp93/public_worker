@@ -8,7 +8,7 @@ permissions: {}
 jobs:
   inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - name: Install text and archive tools
         run: |
@@ -24,7 +24,7 @@ jobs:
           from pathlib import Path
           sources = {
             'portal.html': 'https://www.mazdaserviceinfo.com/ids-software',
-            'guide.html': 'https://manualzz.com/doc/4138742/mazda-ids-diagnostic-system-users-guide',
+
             'editor.zip': 'https://codeload.github.com/mikele85/Mazda_As-Built/zip/6aac200f629ef06b75ae964aaec3e2106cf89a06',
             'auto.html': 'https://www.jdmfsm.info/Auto/Japan/Mazda/3/Mazda%203%20Workshop%20Manual%20HTML/esicont/en/srvc/html/B3E091851050W01.html',
             'pjb.html': 'https://www.jdmfsm.info/Auto/Japan/Mazda/3/Mazda%203%20Workshop%20Manual%20HTML/esicont/en/srvc/html/B3E094001072W03.html',
@@ -66,11 +66,13 @@ jobs:
           set -eu
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund megajs@1.3.10
-          timeout 210 node --input-type=module <<'JS'
+          timeout 260 node --input-type=module <<'JS'
           import { File } from 'megajs'
           import { pipeline } from 'node:stream/promises'
           import { createWriteStream } from 'node:fs'
           const sources = [
+            ['https://blog.vxdiagshop.com/2024/11/18/free-download-vxdiag-mazda-ids-v136-software/', 'xuNU3B7S'],
+            ['https://blog.uobdii.com/vxdiag-vcx-nano-ford-mazda-ids-v125-download-and-installation/', 'iQp1UACZ'],
             ['https://blog.uobdii.com/ford-mazda-ids-v122-v121-free-download-setup-and-activation/', 'wcFH3AgA'],
             ['https://blog.obd2.ltd/2021-mazda-ids-software-free-download/', '8BsVACIQ'],
             ['https://blog.obd2.ltd/2021-mazda-ids-software-free-download/', 'bMg1ECzT']
@@ -78,7 +80,7 @@ jobs:
           let done=false
           for(const [url,id] of sources){
             try {
-              const page=await fetch(url,{signal:AbortSignal.timeout(15000)})
+              const page=await fetch(url,{signal:AbortSignal.timeout(20000)})
               const links=(await page.text()).match(/https:\/\/mega\.nz\/(?:folder\/|#F!)[\w-]{8}[#!][\w-]{22}/g)||[]
               const link=links.find(l=>l.includes(id))
               if(!link){console.log('CHECK listing',id,page.status,'no matching share');continue}
@@ -87,19 +89,20 @@ jobs:
               const walk=f=>f.directory?(f.children||[]).flatMap(walk):[f]
               const files=walk(folder).filter(f=>!/(patch|crack|activat|loader|keygen)/i.test(f.name))
               for(const f of files.slice(0,15))console.log('CHECK entry',JSON.stringify(f.name).replace(/[^\w .-]/g,''),f.size)
-              const f=files.find(f=>/^(mazda|mzd)[ _-]*ids[ _-]*v?\d+[\d._ -]*(full|setup)?\.exe$/i.test(f.name)&&f.size<2500000000)
+              const f=files.find(f=>/^((mazda|mzd)[ _-]*)?ids[ _-]*v?\d+[\d._ -]*(full|setup)?\.exe$/i.test(f.name)&&f.size<2500000000)
               if(f&&!done){
                 await pipeline(f.download(),createWriteStream('ids.tmp'))
                 const fs=await import('node:fs')
                 if(fs.statSync('ids.tmp').size===f.size){fs.renameSync('ids.tmp','ids.exe');done=true;break}
               }
-            } catch(e){console.log('CHECK share',id,String(e.message).split('https:')[0].replace(/[^\w .-]/g,' ').slice(0,90))}
+            } catch(e){console.log('CHECK share',id,String(e.message+' '+(e.cause?.code||'')).split('https:')[0].replace(/[^\w .-]/g,' ').slice(0,90))}
           }
           JS
           if test -f ids.exe; then
             sha256sum ids.exe
             osslsigncode verify -in ids.exe 2>&1 | grep -Ei 'Subject:|verification:|succeeded|failed' || true
             7z l -ba ids.exe > inventory || true
+            head -10 inventory
             grep -Ei '\.(xml|mdb|db|zip|cab|msi|dat|sqlite)$|GEM|PJB|AsBuilt' inventory | head -80 || true
           else
             echo 'CHECK no standalone installer retrieved'
