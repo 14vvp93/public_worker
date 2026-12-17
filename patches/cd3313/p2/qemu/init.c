@@ -565,7 +565,7 @@ static void hifi_jni(int fd)
 	wait_reg(7,0x77);
 	CHECK(reg_value(5)==0x5d);
 	command(fd,1,1,2,0,0);
-	wait_reg(5,0x54);
+	wait_reg(5,0x4c); /* AUX retains its earlier requested gain cap. */
 	mute_expected(0);
 	command(fd,1,1,1,0,0);
 	wait_reg(5,0x5d);
