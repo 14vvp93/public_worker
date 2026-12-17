@@ -1,0 +1,58 @@
+name: Mazda BK GEM public data check
+on:
+  push:
+    branches: [research/mazda-bk-gem-ids]
+    paths: [.github/workflows/mazda-bk-gem.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Fetch public references and check for GEM definitions
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          python3 - <<'PY'
+          import hashlib, io, re, shutil, subprocess, urllib.request, zipfile
+          from pathlib import Path
+          sources = {
+            'portal.html': 'https://www.mazdaserviceinfo.com/ids-software',
+            'guide.pdf': 'https://www.obd2mart.jp/images/upload/File/v88-ids-mazda-vcm-ii-mazda-diagnostic-system-user-manual-sp177-d.pdf',
+            'editor.zip': 'https://codeload.github.com/mikele85/Mazda_As-Built/zip/6aac200f629ef06b75ae964aaec3e2106cf89a06',
+            'auto.html': 'https://www.jdmfsm.info/Auto/Japan/Mazda/3/Mazda%203%20Workshop%20Manual%20HTML/esicont/en/srvc/html/B3E091851050W01.html',
+            'pjb.html': 'https://www.jdmfsm.info/Auto/Japan/Mazda/3/Mazda%203%20Workshop%20Manual%20HTML/esicont/en/srvc/html/B3E094001072W03.html',
+            'software.pdf': 'https://s3.amazonaws.com/tsd.mazdausa.com/MazdaServiceInfo/Mazda_Software_Explained_Before_Purchase.pdf',
+          }
+          terms = ['726-01-01','7260101','GEM','PJB','DRL','daytime running','autolamp','exterior lighting','auto light illumination','module reset','standard','B3E091851050W01','B3E094001072W03','Mazda3 BK','SkyActiv']
+          count = 0
+          for name,url in sources.items():
+              try:
+                  with urllib.request.urlopen(url,timeout=20) as f:
+                      data=f.read(32000001)
+                  if len(data)>32000000: raise ValueError('size limit')
+                  print('CHECK',name,len(data),hashlib.sha256(data).hexdigest())
+                  if name.endswith('.zip'):
+                      with zipfile.ZipFile(io.BytesIO(data)) as z:
+                          files=[i for i in z.infolist() if i.filename.endswith(('.cs','.xml','.json','.resx','.txt','.csv'))]
+                          if sum(i.file_size for i in files)>32000000: raise ValueError('zip limit')
+                          text='\n'.join(z.read(i).decode('utf8','ignore') for i in files)
+                          print('CHECK editor source files',len(files))
+                  elif name.endswith('.pdf'):
+                      if not data.startswith(b'%PDF'): raise ValueError('not PDF')
+                      text=subprocess.run(['pdftotext','-','-'],input=data,capture_output=True,timeout=20,check=True).stdout.decode('utf8','ignore')
+                  else:
+                      html=data.decode('utf8','ignore')
+                      if name=='portal.html':
+                          print('CHECK direct installer anchors',len(re.findall(r'href=["\x27][^"\x27]+\.(?:exe|msi|zip)',html,re.I)))
+                      text=re.sub('<[^>]+>', ' ', html)
+                  text=' '.join(text.lower().split())
+                  print('CHECK',name,'chars',len(text),'terms',{t:text.count(t.lower()) for t in terms if t.lower() in text})
+                  count+=1
+              except Exception as e:
+                  print('CHECK',name,'unavailable',type(e).__name__,str(e)[:80])
+          print('CHECK sources parsed',count)
+          if not count: raise SystemExit(1)
+          PY
