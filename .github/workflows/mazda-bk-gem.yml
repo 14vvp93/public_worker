@@ -70,20 +70,20 @@ jobs:
           import { File } from 'megajs'
           import { pipeline } from 'node:stream/promises'
           import { createWriteStream } from 'node:fs'
+          import { execFileSync } from 'node:child_process'
           const sources = [
-            ['https://blog.vxdiagshop.com/2024/11/18/free-download-vxdiag-mazda-ids-v136-software/', 'xuNU3B7S'],
-            ['https://blog.uobdii.com/vxdiag-vcx-nano-ford-mazda-ids-v125-download-and-installation/', 'iQp1UACZ'],
-            ['https://blog.uobdii.com/ford-mazda-ids-v122-v121-free-download-setup-and-activation/', 'wcFH3AgA'],
-            ['https://blog.obd2.ltd/2021-mazda-ids-software-free-download/', '8BsVACIQ'],
-            ['https://blog.obd2.ltd/2021-mazda-ids-software-free-download/', 'bMg1ECzT']
+            ['https://m.media-amazon.com/images/I/B1nEaxuyE6L.pdf', 'xuNU3B7S']
           ]
           let done=false
           for(const [url,id] of sources){
             try {
               const page=await fetch(url,{signal:AbortSignal.timeout(20000)})
-              const links=(await page.text()).match(/https:\/\/mega\.nz\/(?:folder\/|#F!)[\w-]{8}[#!][\w-]{22}/g)||[]
+              const doc=Buffer.from(await page.arrayBuffer())
+              const listing=execFileSync('pdftotext',['-','-'],{input:doc,timeout:12000}).toString()+doc.toString('latin1')
+              const links=listing.match(/https:\/\/mega\.nz\/(?:folder\/|#F!)[\w-]{8}[#!][\w-]{22}/g)||[]
               const link=links.find(l=>l.includes(id))
               if(!link){console.log('CHECK listing',id,page.status,'no matching share');continue}
+              console.log('CHECK public listing found',id)
               const folder=File.fromURL(link)
               await folder.loadAttributes()
               const walk=f=>f.directory?(f.children||[]).flatMap(walk):[f]
@@ -106,4 +106,5 @@ jobs:
             grep -Ei '\.(xml|mdb|db|zip|cab|msi|dat|sqlite)$|GEM|PJB|AsBuilt' inventory | head -80 || true
           else
             echo 'CHECK no standalone installer retrieved'
+            exit 1
           fi
