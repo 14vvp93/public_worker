@@ -1,6 +1,6 @@
 id=cd3313_p3_hifi
-name=CD3313 P3 Hi-Fi RC4
-version=3.0-rc4
-versionCode=304
+name=CD3313 P3 Hi-Fi RC5
+version=3.0-rc5
+versionCode=305
 author=CD3313 Project
 description=Experimental systemless CD3313 audio driver replacement for verified MT8163 Android 9 targets.

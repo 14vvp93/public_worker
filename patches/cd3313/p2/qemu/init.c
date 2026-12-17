@@ -323,7 +323,7 @@ static void hifi(int fd)
 	command(fd,0x55,2,0,8,0);
 	command(fd,0x5c,2,0,8,0);
 	command(fd,3,3,1,0,0);
-	wait_reg(5,0x55);
+	wait_reg(5,0x4d);
 	CHECK(param("transfers")==before+1);
 	command(fd,3,3,1,3,0);
 	wait_reg(5,0x5d);
@@ -387,7 +387,7 @@ static void hifi(int fd)
 	for (unsigned int i=0;i<32;i++)
 		command(fd,1,1,1,0,0);
 	command(fd,3,3,1,0,0);
-	wait_reg(5,0x55);
+	wait_reg(5,0x4d);
 	CHECK(param("transfers")==before+1);
 	command(fd,3,3,1,3,0);
 	wait_reg(5,0x5d);
@@ -409,7 +409,7 @@ static void hifi(int fd)
 	wait_reg(7,0x7d);
 	CHECK(reg_value(5)==0x5d);
 	command(fd,3,3,1,0,0);
-	wait_reg(5,0x55);
+	wait_reg(5,0x4d);
 	/* RC4: separate Bass/Treble thresholds, with useful mid-volume EQ. */
 	command(fd,0x10,1,9,0,0);
 	wait_reg(0,31);
@@ -453,14 +453,14 @@ static void hifi(int fd)
 	command(fd,0x56,1,0,0,0);
 	wait_reg(6,0x64);
 	wait_reg(7,0x77);
-	CHECK(reg_value(5)==0x55);
+	CHECK(reg_value(5)==0x4d);
 	puts("PASS: RC4 compensation rolloff, hardware filter OFF and manual EQ restored");
 	command(fd,1,1,2,0,0);
-	wait_reg(5,0x54);
+	wait_reg(5,0x4c);
 	wait_reg(0,27);
 	mute_expected(0);
 	command(fd,1,1,1,0,0);
-	wait_reg(5,0x55);
+	wait_reg(5,0x4d);
 	wait_reg(0,27);
 	mute_expected(0);
 	command(fd,0x55,2,0,8,0);
@@ -474,6 +474,16 @@ static void hifi(int fd)
 	wait_reg(2,0xff);
 	command(fd,0x10,1,40,0,0);
 	wait_reg(0,0);
+	/* RC5: only requested gain changes; no forced boost. */
+	command(fd,3,3,1,2,0);
+	wait_reg(5,0x55);
+	command(fd,3,3,1,1,0);
+	wait_reg(5,0x4d);
+	command(fd,3,3,1,3,0);
+	wait_reg(5,0x5d);
+	command(fd,3,3,1,0,0);
+	wait_reg(5,0x4d);
+	puts("PASS: RC5 gain cap and all requested gain codes");
 	puts("PASS: P3 Hi-Fi gain isolation, volume, EQ, loudness and speaker encoding");
 
 	command(fd,0xf1,1,0,0,0);
@@ -486,7 +496,7 @@ static void hifi(int fd)
 	mute_expected(0);
 	wait_reg(0,0);
 	wait_reg(6,0x6a);
-	wait_reg(5,0x55);
+	wait_reg(5,0x4d);
 	CHECK(param("transfers")==before+16);
 	set_param("fail_count","3");
 	CHECK(write(fd,"69",2)==-1 && errno==EREMOTEIO);

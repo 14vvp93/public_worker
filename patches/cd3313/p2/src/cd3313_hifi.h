@@ -40,7 +40,7 @@ static inline unsigned int cd3313_hifi_tone_index(bool treble, int value)
 	return 7 - range + ((unsigned int)(value - 1) * 2 * range + 7) / 14;
 }
 
-/* Preserve raw HAL encoding direction, but cap positive input gain.
+/* Preserve raw HAL encoding direction, cap at +7.5 dB (code 1).
  * Preserve the sentinel before masking; gain_command ignores it.
  */
 static inline unsigned int cd3313_hifi_gain(unsigned int value)
@@ -48,7 +48,7 @@ static inline unsigned int cd3313_hifi_gain(unsigned int value)
 	if (value == 0x7fffffff)
 		return value;
 	value &= 3;
-	return value < 2 ? 2 : value;
+	return value < 1 ? 1 : value;
 }
 
 /* Software-managed analog EQ compensation, not the hardware loudness

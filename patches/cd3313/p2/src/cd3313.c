@@ -44,7 +44,7 @@ struct cd3313 {
 	bool loudness_requested, route_known, gpio_muted;
 	unsigned int manual_tone[2];
 	unsigned int source, active_source, percentage, volume, reasons;
-	unsigned int channel_mute[7], gain[7];
+	unsigned int channel_mute[7], gain[7], requested_gain[7];
 	unsigned int recovery_attempts;
 	int last_error;
 };
@@ -410,6 +410,8 @@ static void execute(void *ctx, u32 cmd, const u32 *a)
 			select_source(d, d->source);
 		break;
 	case 0x03:
+		if (CD3313_HIFI && a[0] < 6 && a[1] != 0x7fffffff)
+			d->requested_gain[a[0]] = a[1] & 3;
 		if (cd3313_gain_command(d->gain, d->active_source,
 				       d->radio_via_arm, CD3313_ISOLATED_GAIN || CD3313_HIFI,
 				       a[0], CD3313_HIFI ? cd3313_hifi_gain(a[1]) : a[1],
@@ -609,7 +611,7 @@ static ssize_t cmd_read(struct file *file, char __user *buf,
 		"0111 xxxx: 0x%02x (treble gain)\n"
 	};
 	char *text;
-	const size_t capacity = 1024;
+	const size_t capacity = 1536;
 	ssize_t ret;
 	unsigned int i;
 	size_t n;
@@ -644,6 +646,14 @@ static ssize_t cmd_read(struct file *file, char __user *buf,
 			"hardware loudness: %u; manual tone indices: %u,%u; GPIO mute: %u\n",
 			!(d->regs.desired[5]&4), d->manual_tone[0], d->manual_tone[1],
 			d->gpio_muted);
+	if (CD3313_HIFI) {
+		unsigned int ch = cd3313_effective_source(d->active_source,
+							 d->radio_via_arm);
+		n += scnprintf(text+n, capacity-n,
+			"active source: %u; volume percent: %u; gain requested: %u; gain cached: %u; gain desired: %u; gain applied: %u\n",
+			ch, d->percentage, d->requested_gain[ch], d->gain[ch],
+			(d->regs.desired[5] >> 3) & 3, (d->regs.applied[5] >> 3) & 3);
+	}
 	mutex_unlock(&d->state);
 	ret = simple_read_from_buffer(buf, count, pos, text, n);
 	kfree(text);
@@ -716,7 +726,7 @@ static int probe(struct i2c_client *client, const struct i2c_device_id *id)
 	if (CD3313_HIFI) {
 		unsigned int i;
 		for (i = 0; i < 7; i++)
-			d->gain[i] = 3;
+			d->requested_gain[i] = d->gain[i] = 3;
 		d->regs.desired[5] = 0x5f;
 		d->manual_tone[0] = d->manual_tone[1] = 7;
 		/* Both 0x7 and 0xf encode 0 dB (datasheet 4.3.7).

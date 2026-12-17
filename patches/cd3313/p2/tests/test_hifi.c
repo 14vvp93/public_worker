@@ -57,10 +57,13 @@ int main(void)
 			count++;
 		}
 	for(g=0;g<256;g++) {
-		assert(cd3313_hifi_gain(g)>=2 && cd3313_hifi_gain(g)<=3);
+		assert(cd3313_hifi_gain(g)==((g&3)<1 ? 1 : (g&3)));
 		count++;
 	}
 	assert(cd3313_hifi_gain(0x7fffffff)==0x7fffffff);
+	assert(cd3313_hifi_gain(0)==1 && cd3313_hifi_gain(1)==1);
+	assert(cd3313_hifi_gain(2)==2 && cd3313_hifi_gain(3)==3);
+	puts("PASS: RC5 requested input gain, +7.5 dB cap and sentinel");
 	/* Exhaustive manual EQ, requested state and volume combinations. */
 	for(i=0;i<2;i++)
 		for(j=1;j<=15;j++)
