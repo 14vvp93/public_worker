@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="btn_function_style_layout_width">600.0dip</dimen>
+    <dimen name="btn_function_style_textSize">45.0sp</dimen>
+    <dimen name="upgrade_info_textSize">50.0sp</dimen>
+</resources>

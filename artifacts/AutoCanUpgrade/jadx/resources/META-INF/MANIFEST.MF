@@ -1,0 +1,53 @@
+Manifest-Version: 1.0
+
+Name: AndroidManifest.xml
+SHA-256-Digest: RcXj373sb+r+Lz4c1BbPa6WbCQWaG65SYaMQZkpyag4=
+
+Name: META-INF/com/android/build/gradle/app-metadata.properties
+SHA-256-Digest: qHQXYL1GMf2I6FfUPlhEJiBsr+3NOAx5jGYM4OpicGE=
+
+Name: classes.dex
+SHA-256-Digest: ObghW2ySk0SuDUJS3dS1GiamAqyWZyfvG3ZIJLSz71w=
+
+Name: okhttp3/internal/publicsuffix/publicsuffixes.gz
+SHA-256-Digest: vo2mhtIIs05LPwv5CqLgt2OClWQRMsPwyqgbA0mQMv8=
+
+Name: res/0a.xml
+SHA-256-Digest: xKU7FuLaBgTOyjNg7WJLO9b3dqGC2DocETpQ5lSfyY8=
+
+Name: res/4u.xml
+SHA-256-Digest: 9IYaJyf3iqSjCk3IIwix7GRdzOHteriqBegGaEtNvuc=
+
+Name: res/5X.png
+SHA-256-Digest: r73bTJnEjZDXpiYFJHGOJiqEj9JrFMmJSkYr/Ua2eQw=
+
+Name: res/Dd.png
+SHA-256-Digest: faqw2ULOrMgbSdEfmUplF37x4Rxf4hSImNTEHJdBja0=
+
+Name: res/Fw.png
+SHA-256-Digest: VzZN+opmRulDm95+KgDVYEZHGrOhj8nM2xnYjkkyj1M=
+
+Name: res/Ho.xml
+SHA-256-Digest: AOSOwoZ9nNt4ZdH/46CVaZSJ0RUMiCl0n9iXOPPn7vs=
+
+Name: res/O2.png
+SHA-256-Digest: iVyIxYUMLUSQpajxyj6zuWNRgIOhQDXdLg1gk6J0/ew=
+
+Name: res/WF.png
+SHA-256-Digest: +k06IGTM7oJR/uxX5qOPoSOaU35qCtjpPwYShV2YF2g=
+
+Name: res/h8.PNG
+SHA-256-Digest: xKGvwU6MqlR70lPtq5IBHlWem3T99kc88MEm5v3MFL4=
+
+Name: res/iG.png
+SHA-256-Digest: lhrHq3b6kfdzUDg1Y8beCYa6mtGvvReuRSB2lPhdCxU=
+
+Name: res/oO.png
+SHA-256-Digest: +k06IGTM7oJR/uxX5qOPoSOaU35qCtjpPwYShV2YF2g=
+
+Name: res/xM.png
+SHA-256-Digest: xDNVs/WVCnw3uw3Kis2ukHq+QOnWlLCES6JzabCtyGA=
+
+Name: resources.arsc
+SHA-256-Digest: Hn6hgHuB80gHkMMgUfgM7+L2mQpizOYxdWOjM2qrcv4=
+
