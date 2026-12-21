@@ -1,0 +1,61 @@
+package com.hcn.autocan.SimpleSoft.Jeep;
+
+import com.hcn.autocan.R;
+import com.hcn.autocan.SimpleSoft.Peugeot.PeugeotDataDecorder;
+import com.hcn.base.CanBaseData;
+import com.hcn.common.OpandoraKeyIndex;
+
+/* loaded from: classes13.dex */
+public class CanbusData_Jeep extends CanBaseData {
+    public static final int AutoClose = 20;
+    public static final int AutoDimHighBeams = 13;
+    public static final int AutoHeatSeat = 31;
+    public static final int AutoParkBrake = 46;
+    public static final int AutoUnlockExit = 17;
+    public static final int AutoWipers = 45;
+    public static final int AutomaticDoorLock = 16;
+    public static final int BlindSpotAlert = 43;
+    public static final int BrakeServiceMode = 47;
+    public static final int CameraActiveGuidelines = 36;
+    public static final int CameraFixedGuidelines = 37;
+    public static final int CorneringLights = 10;
+    public static final int DaytimeDrivingLights = 9;
+    public static final int Distance = 3;
+    public static final int ElectricTailgateAlert = 24;
+    public static final int EngineOffHeadlightOffDelay = 28;
+    public static final int EngineOffPowerDelay = 29;
+    public static final int FlashLightsWithLock = 8;
+    public static final int FlashLightsWithLock2 = 18;
+    public static final int ForwardCollisionWarning = 41;
+    public static final int ForwardCollisionWarningActiveBraking = 42;
+    public static final int FrontParkSenseVol = 33;
+    public static final int GreetingLights = 15;
+    public static final int HeadlightOffDelay = 6;
+    public static final int HeadlightSensitivity = 14;
+    public static final int HeadlightsWithWipers = 11;
+    public static final int HillStartAssist = 38;
+    public static final int IlluminationOnApproach = 7;
+    public static final int JeepFirstPressKeyUnlock = 19;
+    public static final int LaneSenseStrength = 40;
+    public static final int LaneSenseWarning = 39;
+    public static final int Language = 0;
+    public static final int LockFeedback = 22;
+    public static final int MirrorDimmer = 12;
+    public static final int Oil = 2;
+    public static final int ParkSense = 32;
+    public static final int PassiveEntry = 21;
+    public static final int PowerLifegateAlert = 25;
+    public static final int RearParkSenseBraking = 35;
+    public static final int RearParkSenseVol = 34;
+    public static final int RearviewMirror = 44;
+    public static final int RemoteDoorUnlock = 27;
+    public static final int RemoteStart = 26;
+    public static final int SeatsConvenient = 30;
+    public static final int SmartKeyPersonalization = 23;
+    public static final int Temperature = 5;
+    public static final int TirePressure = 4;
+    public static final int Unit = 1;
+    public int m_UnitTemp = 0;
+    public int m_EnvirmentTempeture = 0;
+    public int[][] itemData = {new int[]{0, R.string.Doblo_Language, 1, 0, 198, 0, 0, 13, R.string.EnglishCh, R.string.French, R.string.German, R.string.Spanish, R.string.Italian, R.string.Dutch, R.string.Polish, R.string.Portuguese, R.string.Turkish, R.string.Chinese, R.string.English, R.string.Brazil, R.string.Russian}, new int[]{1, R.string.Doblo_Unit, 1, 0, 198, 1, 0, 2, R.string.Doblo_American_system, R.string.Doblo_Metric_system}, new int[]{2, R.string.Doblo_Oil, 1, 0, 198, 5, 0, 4, R.string.L100km, R.string.kmL, R.string.mpgUS, R.string.mpgUK}, new int[]{3, R.string.Doblo_Distance, 1, 0, 198, 3, 0, 2, R.string.km, R.string.mile}, new int[]{4, R.string.Doblo_TirePressure, 1, 0, 198, 7, 0, 3, R.string.psi, R.string.kPa, R.string.bar}, new int[]{5, R.string.Doblo_Temperature, 1, 0, 198, 4, 0, 2, R.string.Centigrade, R.string.Fahrenheit}, new int[]{6, R.string.JeepLightDelayOff, 1, 0, 198, 32, 0, 4, R.string.honda_0seconds, R.string.Peugeot_30seconds, R.string.Peugeot_60seconds, R.string.honda_90seconds}, new int[]{7, R.string.JeepLightOnApproach, 1, 0, 198, 33, 0, 4, R.string.honda_0seconds, R.string.Peugeot_30seconds, R.string.Peugeot_60seconds, R.string.honda_90seconds}, new int[]{8, R.string.JeepLightFlash, 1, 0, 198, 35, 0, 2, R.string.OFF, R.string.ON}, new int[]{9, R.string.JeepDaytimeDrivingLights, 1, 0, 198, 36, 0, 2, R.string.OFF, R.string.ON}, new int[]{10, R.string.JeepLightCornering, 1, 0, 198, 37, 0, 2, R.string.OFF, R.string.ON}, new int[]{11, R.string.JeepLightWithWipers, 1, 0, 198, 38, 0, 2, R.string.OFF, R.string.ON}, new int[]{12, R.string.JeepLightMirrorDimmer, 1, 0, 198, 39, 0, 2, R.string.OFF, R.string.ON}, new int[]{13, R.string.JeepLightAutoDim, 1, 0, 198, 40, 0, 2, R.string.OFF, R.string.ON}, new int[]{14, R.string.JeepLightSensitivity, 1, 0, 198, 41, 0, 3, R.string.Jeep1, R.string.Jeep2, R.string.Jeep3}, new int[]{15, R.string.JeepLightGreeting, 1, 0, 198, 42, 0, 2, R.string.OFF, R.string.ON}, new int[]{16, R.string.JeepAutoDoorLock, 1, 0, 198, 48, 0, 2, R.string.OFF, R.string.ON}, new int[]{17, R.string.JeepUnlockExit, 1, 0, 198, 49, 0, 2, R.string.OFF, R.string.ON}, new int[]{18, R.string.JeepLightFlash2, 1, 0, 198, 50, 0, 2, R.string.OFF, R.string.ON}, new int[]{19, R.string.JeepFirstPressKeyUnlock, 1, 0, 198, 52, 0, 2, R.string.kmrAutoDoorE, R.string.kmrAutoDoor}, new int[]{20, R.string.JeepAutoClose, 1, 0, 198, 53, 0, 2, R.string.OFF, R.string.ON}, new int[]{21, R.string.JeepPassiveEntry, 1, 0, 198, 54, 0, 2, R.string.OFF, R.string.ON}, new int[]{22, R.string.JeepLockFeedback, 1, 0, 198, 55, 0, 3, R.string.OFF, R.string.JeepFirstPress, R.string.JeepSecondPress}, new int[]{23, R.string.JeepSmartKey, 1, 0, 198, 56, 0, 2, R.string.OFF, R.string.ON}, new int[]{24, R.string.JeepElectricTailAlert, 1, 0, 198, 57, 0, 2, R.string.OFF, R.string.ON}, new int[]{25, R.string.JeepPowerLifegateAlert, 1, 0, 198, 58, 0, 2, R.string.OFF, R.string.ON}, new int[]{26, R.string.JeepRemoteStart, 1, 0, 198, 59, 0, 2, R.string.OFF, R.string.ON}, new int[]{27, R.string.JeepRemoteDoorUnlock, 1, 0, 198, 60, 0, 2, R.string.kmrAutoDoorE, R.string.kmrAutoDoor}, new int[]{28, R.string.JeepEngineOffHeadlightOffDelay, 1, 0, 198, 64, 0, 4, R.string.honda_0seconds, R.string.Peugeot_30seconds, R.string.Peugeot_60seconds, R.string.honda_90seconds}, new int[]{29, R.string.JeepEngineOffPowerDelay, 1, 0, 198, 65, 0, 4, R.string.JeepPowerDelayZero, R.string.JeepPowerDelay45s, R.string.JeepPowerDelay5min, R.string.JeepPowerDelay10min}, new int[]{30, R.string.JeepSeatsConvenient, 1, 0, 198, 66, 0, 2, R.string.OFF, R.string.ON}, new int[]{31, R.string.JeepAutoHeatSeat, 1, 0, 198, 144, 0, 3, R.string.OFF, R.string.JeepRemote, R.string.JeepAllStart}, new int[]{32, R.string.JeepParkSense, 1, 0, 198, 160, 0, 2, R.string.JeepSoundOnly, R.string.JeepSoundDisplay}, new int[]{33, R.string.JeepFrontParkSenseVol, 1, 0, 198, 161, 0, 3, R.string.Weak, R.string.medium, R.string.strong}, new int[]{34, R.string.JeepRearParkSenseVol, 1, 0, 198, 162, 0, 3, R.string.Weak, R.string.medium, R.string.strong}, new int[]{35, R.string.JeepRearParkSenseBraking, 1, 0, 198, 163, 0, 2, R.string.OFF, R.string.ON}, new int[]{36, R.string.JeepCameraActiveGuidelines, 1, 0, 198, OpandoraKeyIndex.KEY_MUTE, 0, 2, R.string.OFF, R.string.ON}, new int[]{37, R.string.JeepCameraFixedGuidelines, 1, 0, 198, 165, 0, 2, R.string.OFF, R.string.ON}, new int[]{38, R.string.JeepHillStartAssist, 1, 0, 198, 166, 0, 2, R.string.OFF, R.string.ON}, new int[]{39, R.string.JeepLaneSenseWarning, 1, 0, 198, 169, 0, 3, R.string.JeepEarly, R.string.JeepNormal, R.string.JeepLate}, new int[]{40, R.string.JeepLaneSenseStrength, 1, 0, 198, 174, 0, 3, R.string.Weak, R.string.medium, R.string.strong}, new int[]{41, R.string.JeepForwardCollisionWarning, 1, 0, 198, PeugeotDataDecorder.SendType.CAR_REQ_AUDIO, 0, 2, R.string.near, R.string.far}, new int[]{42, R.string.JeepForwardCollisionActiveBraking, 1, 0, 198, 171, 0, 2, R.string.OFF, R.string.ON}, new int[]{43, R.string.JeepBlindSpotAlert, 1, 0, 198, 172, 0, 2, R.string.OFF, R.string.ON}, new int[]{44, R.string.JeepRearviewMirror, 1, 0, 198, 173, 0, 2, R.string.OFF, R.string.ON}, new int[]{45, R.string.JeepAutoWipers, 1, 0, 198, 175, 0, 2, R.string.OFF, R.string.ON}, new int[]{46, R.string.JeepAutoParkBrake, 1, 0, 198, 193, 0, 2, R.string.OFF, R.string.ON}, new int[]{47, R.string.JeepBrakeServiceMode, 1, 1, 198, 192, 0, 2, R.string.OFF, R.string.ON}};
+}

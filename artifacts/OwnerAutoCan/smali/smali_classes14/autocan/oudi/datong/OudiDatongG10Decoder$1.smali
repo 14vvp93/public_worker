@@ -1,0 +1,32 @@
+.class Lcom/hcn/autocan/oudi/datong/OudiDatongG10Decoder$1;
+.super Lcom/hcn/base/CanBaseData;
+.source "OudiDatongG10Decoder.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/hcn/autocan/oudi/datong/OudiDatongG10Decoder;-><init>(Landroid/content/Context;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field final synthetic this$0:Lcom/hcn/autocan/oudi/datong/OudiDatongG10Decoder;
+
+
+# direct methods
+.method constructor <init>(Lcom/hcn/autocan/oudi/datong/OudiDatongG10Decoder;)V
+    .locals 0
+    .param p1, "this$0"    # Lcom/hcn/autocan/oudi/datong/OudiDatongG10Decoder;
+
+    .line 23
+    iput-object p1, p0, Lcom/hcn/autocan/oudi/datong/OudiDatongG10Decoder$1;->this$0:Lcom/hcn/autocan/oudi/datong/OudiDatongG10Decoder;
+
+    invoke-direct {p0}, Lcom/hcn/base/CanBaseData;-><init>()V
+
+    return-void
+.end method

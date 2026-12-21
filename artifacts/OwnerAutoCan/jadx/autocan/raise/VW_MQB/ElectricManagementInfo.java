@@ -1,0 +1,53 @@
+package com.hcn.autocan.raise.VW_MQB;
+
+/* loaded from: classes10.dex */
+public class ElectricManagementInfo {
+    public static int tv_charge_electricity_visible = 0;
+    public static int night_charge_minute_step = 5;
+    public static int start_time_minute_step = 5;
+    public static int item1_is_select = 0;
+    public static int item1_update_status = 1;
+    public static int item1_start_time_hour = 0;
+    public static int item1_start_time_minute = 0;
+    public static int item1_repeat_mode = 0;
+    public static int item1_is_charge = 0;
+    public static int item1_is_air_control = 0;
+    public static int item1_is_night_charge_select = 0;
+    public static int item1_is_night_charge_electric = 0;
+    public static byte item1_repeat_weeks = 0;
+    public static int item1_night_start_time_hour = 0;
+    public static int item1_night_start_time_minute = 0;
+    public static int item1_night_end_time_hour = 0;
+    public static int item1_night_end_time_minute = 0;
+    public static int item1_charge_max = 0;
+    public static int item2_is_select = 0;
+    public static int item2_update_status = 1;
+    public static int item2_start_time_hour = 0;
+    public static int item2_start_time_minute = 0;
+    public static int item2_repeat_mode = 0;
+    public static int item2_is_charge = 0;
+    public static int item2_is_air_control = 0;
+    public static int item2_is_night_charge_select = 0;
+    public static int item2_is_night_charge_electric = 0;
+    public static byte item2_repeat_weeks = 0;
+    public static int item2_night_start_time_hour = 0;
+    public static int item2_night_start_time_minute = 0;
+    public static int item2_night_end_time_hour = 0;
+    public static int item2_night_end_time_minute = 0;
+    public static int item2_charge_max = 0;
+    public static int item3_is_select = 0;
+    public static int item3_update_status = 1;
+    public static int item3_start_time_hour = 0;
+    public static int item3_start_time_minute = 0;
+    public static int item3_repeat_mode = 0;
+    public static int item3_is_charge = 0;
+    public static int item3_is_air_control = 0;
+    public static int item3_is_night_charge_select = 0;
+    public static int item3_is_night_charge_electric = 0;
+    public static byte item3_repeat_weeks = 0;
+    public static int item3_night_start_time_hour = 0;
+    public static int item3_night_start_time_minute = 0;
+    public static int item3_night_end_time_hour = 0;
+    public static int item3_night_end_time_minute = 0;
+    public static int item3_charge_max = 0;
+}

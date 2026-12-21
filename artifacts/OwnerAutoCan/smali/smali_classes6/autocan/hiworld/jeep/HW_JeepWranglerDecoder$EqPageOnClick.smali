@@ -1,0 +1,679 @@
+.class Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;
+.super Ljava/lang/Object;
+.source "HW_JeepWranglerDecoder.java"
+
+# interfaces
+.implements Lcom/hcn/autocan/ui/eq/UIEQDataInfo$OnClickInterface;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = "EqPageOnClick"
+.end annotation
+
+
+# instance fields
+.field final synthetic this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+
+# direct methods
+.method constructor <init>(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)V
+    .locals 0
+    .param p1, "this$0"    # Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    .line 420
+    iput-object p1, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onClick(Landroid/view/View;)V
+    .locals 10
+    .param p1, "v"    # Landroid/view/View;
+
+    .line 423
+    const/4 v0, 0x4
+
+    new-array v1, v0, [B
+
+    .line 424
+    .local v1, "data":[B
+    const/4 v2, 0x0
+
+    const/4 v3, 0x2
+
+    aput-byte v3, v1, v2
+
+    .line 425
+    const/16 v2, -0x53
+
+    const/4 v4, 0x1
+
+    aput-byte v2, v1, v4
+
+    .line 426
+    invoke-virtual {p1}, Landroid/view/View;->getId()I
+
+    move-result v2
+
+    const/4 v5, 0x6
+
+    const/4 v6, 0x5
+
+    const/16 v7, 0x12
+
+    const/16 v8, 0x13
+
+    const/4 v9, 0x3
+
+    sparse-switch v2, :sswitch_data_0
+
+    goto/16 :goto_0
+
+    .line 435
+    :sswitch_0
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bCurrVol:B
+
+    if-lez v0, :cond_0
+
+    .line 436
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-object v2, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v2}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v2
+
+    iget-byte v2, v2, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bCurrVol:B
+
+    sub-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bCurrVol:B
+
+    .line 438
+    :cond_0
+    aput-byte v4, v1, v3
+
+    .line 439
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bCurrVol:B
+
+    aput-byte v0, v1, v9
+
+    .line 440
+    goto/16 :goto_0
+
+    .line 428
+    :sswitch_1
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bCurrVol:B
+
+    const/16 v2, 0x26
+
+    if-ge v0, v2, :cond_1
+
+    .line 429
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-object v2, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v2}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v2
+
+    iget-byte v2, v2, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bCurrVol:B
+
+    add-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bCurrVol:B
+
+    .line 431
+    :cond_1
+    aput-byte v4, v1, v3
+
+    .line 432
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bCurrVol:B
+
+    aput-byte v0, v1, v9
+
+    .line 433
+    goto/16 :goto_0
+
+    .line 505
+    :sswitch_2
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bTre:B
+
+    if-le v0, v4, :cond_2
+
+    .line 506
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bTre:B
+
+    sub-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bTre:B
+
+    .line 508
+    :cond_2
+    aput-byte v5, v1, v3
+
+    .line 509
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bTre:B
+
+    aput-byte v0, v1, v9
+
+    goto/16 :goto_0
+
+    .line 498
+    :sswitch_3
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bTre:B
+
+    if-ge v0, v8, :cond_3
+
+    .line 499
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bTre:B
+
+    add-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bTre:B
+
+    .line 501
+    :cond_3
+    aput-byte v5, v1, v3
+
+    .line 502
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bTre:B
+
+    aput-byte v0, v1, v9
+
+    .line 503
+    goto/16 :goto_0
+
+    .line 491
+    :sswitch_4
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bMid:B
+
+    if-le v0, v4, :cond_4
+
+    .line 492
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bMid:B
+
+    sub-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bMid:B
+
+    .line 494
+    :cond_4
+    aput-byte v6, v1, v3
+
+    .line 495
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bMid:B
+
+    aput-byte v0, v1, v9
+
+    .line 496
+    goto/16 :goto_0
+
+    .line 484
+    :sswitch_5
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bMid:B
+
+    if-ge v0, v8, :cond_5
+
+    .line 485
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bMid:B
+
+    add-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bMid:B
+
+    .line 487
+    :cond_5
+    aput-byte v6, v1, v3
+
+    .line 488
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bMid:B
+
+    aput-byte v0, v1, v9
+
+    .line 489
+    goto/16 :goto_0
+
+    .line 477
+    :sswitch_6
+    iget-object v2, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v2}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v2
+
+    iget-byte v2, v2, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBass:B
+
+    if-le v2, v4, :cond_6
+
+    .line 478
+    iget-object v2, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v2}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v2
+
+    iget-byte v5, v2, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBass:B
+
+    sub-int/2addr v5, v4
+
+    int-to-byte v4, v5
+
+    iput-byte v4, v2, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBass:B
+
+    .line 480
+    :cond_6
+    aput-byte v0, v1, v3
+
+    .line 481
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBass:B
+
+    aput-byte v0, v1, v9
+
+    .line 482
+    goto/16 :goto_0
+
+    .line 470
+    :sswitch_7
+    iget-object v2, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v2}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v2
+
+    iget-byte v2, v2, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBass:B
+
+    if-ge v2, v8, :cond_7
+
+    .line 471
+    iget-object v2, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v2}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v2
+
+    iget-byte v5, v2, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBass:B
+
+    add-int/2addr v5, v4
+
+    int-to-byte v4, v5
+
+    iput-byte v4, v2, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBass:B
+
+    .line 473
+    :cond_7
+    aput-byte v0, v1, v3
+
+    .line 474
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBass:B
+
+    aput-byte v0, v1, v9
+
+    .line 475
+    goto/16 :goto_0
+
+    .line 463
+    :sswitch_8
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bFad:B
+
+    if-lez v0, :cond_8
+
+    .line 464
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bFad:B
+
+    sub-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bFad:B
+
+    .line 466
+    :cond_8
+    aput-byte v9, v1, v3
+
+    .line 467
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bFad:B
+
+    add-int/2addr v0, v4
+
+    int-to-byte v0, v0
+
+    aput-byte v0, v1, v9
+
+    .line 468
+    goto :goto_0
+
+    .line 449
+    :sswitch_9
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBal:B
+
+    if-ge v0, v7, :cond_9
+
+    .line 450
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBal:B
+
+    add-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBal:B
+
+    .line 452
+    :cond_9
+    aput-byte v3, v1, v3
+
+    .line 453
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBal:B
+
+    add-int/2addr v0, v4
+
+    int-to-byte v0, v0
+
+    aput-byte v0, v1, v9
+
+    .line 454
+    goto :goto_0
+
+    .line 442
+    :sswitch_a
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBal:B
+
+    if-lez v0, :cond_a
+
+    .line 443
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBal:B
+
+    sub-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBal:B
+
+    .line 445
+    :cond_a
+    aput-byte v3, v1, v3
+
+    .line 446
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bBal:B
+
+    add-int/2addr v0, v4
+
+    int-to-byte v0, v0
+
+    aput-byte v0, v1, v9
+
+    .line 447
+    goto :goto_0
+
+    .line 456
+    :sswitch_b
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bFad:B
+
+    if-ge v0, v7, :cond_b
+
+    .line 457
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bFad:B
+
+    add-int/2addr v2, v4
+
+    int-to-byte v2, v2
+
+    iput-byte v2, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bFad:B
+
+    .line 459
+    :cond_b
+    aput-byte v9, v1, v3
+
+    .line 460
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    invoke-static {v0}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->access$000(Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;)Lcom/hcn/autocan/ui/eq/UIEQDataInfo;
+
+    move-result-object v0
+
+    iget-byte v0, v0, Lcom/hcn/autocan/ui/eq/UIEQDataInfo;->m_bFad:B
+
+    add-int/2addr v0, v4
+
+    int-to-byte v0, v0
+
+    aput-byte v0, v1, v9
+
+    .line 461
+    nop
+
+    .line 512
+    :goto_0
+    iget-object v0, p0, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder$EqPageOnClick;->this$0:Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;
+
+    array-length v2, v1
+
+    invoke-virtual {v0, v1, v2}, Lcom/hcn/autocan/hiworld/jeep/HW_JeepWranglerDecoder;->sendCmdToCan([BI)V
+
+    .line 513
+    return-void
+
+    nop
+
+    :sswitch_data_0
+    .sparse-switch
+        0x7f09041b -> :sswitch_b
+        0x7f09041c -> :sswitch_a
+        0x7f09041d -> :sswitch_9
+        0x7f09041f -> :sswitch_8
+        0x7f090420 -> :sswitch_7
+        0x7f090421 -> :sswitch_6
+        0x7f090496 -> :sswitch_5
+        0x7f090497 -> :sswitch_4
+        0x7f09051b -> :sswitch_3
+        0x7f09051c -> :sswitch_2
+        0x7f090527 -> :sswitch_1
+        0x7f090528 -> :sswitch_0
+    .end sparse-switch
+.end method
