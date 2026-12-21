@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="CanBoxNotUpdate">Can升級失敗:Can不能升級，沒有接受到Can的任何命令</string>
+    <string name="CanBoxTimeOut10S_reqaust">Can升級失敗:Can升級超時，沒有接受到Can盒允許升級命令</string>
+    <string name="CanBoxTimeOut10S_reqaustDate">Can升級失敗:獲取數據超時</string>
+    <string name="app_name">Can升級</string>
+    <string name="can_upgrade">Can升級</string>
+    <string name="can_upgrade_exit">退出</string>
+    <string name="can_upgrade_fail_info">" Can升級失敗，請重新升級。"</string>
+    <string name="can_upgrade_info">" 通過SD卡或USB升級Can
+ 注意：升級過程中不要斷電
+"</string>
+    <string name="can_upgradeing">CAN升級中,請等待 ...</string>
+    <string name="curversion">當前版本：</string>
+    <string name="dialog_cancel">取消</string>
+    <string name="dialog_ok">確定</string>
+    <string name="file_error">升級文件效驗錯誤，請重新拷貝升級文件！</string>
+    <string name="file_path">文件路徑：</string>
+    <string name="iapversion">IAP版本：</string>
+    <string name="mcu_upgrade">MCU升級</string>
+    <string name="mcu_upgrade_confirm_message">升級完成會自動重啟，是否確定升級？</string>
+    <string name="mcu_upgrade_info">" 通過SD卡或USB升級MCU
+ 注意：升級過程中不要斷電
+"</string>
+    <string name="mcu_upgradeing">MCU升級中,請等待 ...</string>
+    <string name="mcu_upgradeing_warning">升級過程中請不要操作機器</string>
+    <string name="no_files">升級文件不存在或者不支持Can升級</string>
+    <string name="raise_error_0">Can升級失敗:[0] 無</string>
+    <string name="raise_error_1">Can升級失敗:[1] 請求數據超時（5 秒）</string>
+    <string name="raise_error_2">Can升級失敗:[2] 幀格式錯誤1（長度不夠）</string>
+    <string name="raise_error_3">Can升級失敗:[3] 文件數據發生錯誤1</string>
+    <string name="raise_error_4">Can升級失敗:[4] 文件數據發生錯誤2</string>
+    <string name="raise_error_5">Can升級失敗:[5] 版本不匹配</string>
+    <string name="raise_error_6">Can升級失敗:[6] 文件數據發生錯誤3</string>
+    <string name="raise_error_7">Can升級失敗:[7] 文件數據發生錯誤4</string>
+    <string name="raise_error_8">Can升級失敗:[8] 文件數據發生錯誤5</string>
+    <string name="raise_error_9">Can升級失敗:[9] 文件數據發生錯誤6</string>
+    <string name="raise_error_a">Can升級失敗:[a] 文件數據發生錯誤7</string>
+    <string name="raise_error_b">Can升級失敗:[b] 內部燒錄失敗1</string>
+    <string name="raise_error_c">Can升級失敗:[c] 內部燒錄失敗2</string>
+    <string name="raise_error_d">Can升級失敗:[d] 文件數據發生錯誤8</string>
+    <string name="raise_error_e">Can升級失敗:[e] 地址超出範圍</string>
+    <string name="raise_error_f">Can升級失敗:[f] 無</string>
+    <string name="raise_error_notupdate">不可以被升級</string>
+    <string name="update_begin">準備升級</string>
+    <string name="update_error">錯誤：</string>
+    <string name="update_exit_reboot">退出成功，3秒後重啟</string>
+    <string name="update_fail">升級失敗！</string>
+    <string name="update_ing">升級中</string>
+    <string name="update_status">當前狀態：</string>
+    <string name="update_succeed">升級成功！</string>
+    <string name="update_succeed_reboot">升級成功，3秒後重啟</string>
+</resources>

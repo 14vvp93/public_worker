@@ -1,0 +1,283 @@
+# Updater implementation references
+
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/Utility.java:20:    public static final String CAN_RAISENAME = "/raise/";
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:45:                CanHiwordUpdate.this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:94:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:99:        CanUpGradeManager.getCanUpGradeManager().sendToCan(bArr, i);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:170:                this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:185:                    this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:188:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:205:                this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:223:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString2).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:234:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString3).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:249:        this.mhHandler.sendEmptyMessageDelayed(2, this.timeReady);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:251:        CanUpGradeManager.getCanUpGradeManager().cleanRevDate();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:256:        this.mhHandler.sendEmptyMessageDelayed(1, this.inittimeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanHiwordUpdate.java:264:        this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:49:                CanLZUpdate.this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:81:        this.mhHandler.sendEmptyMessageDelayed(1, this.inittimeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:112:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:127:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:164:                this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:165:                this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:176:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString2).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:179:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:192:        this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanLZUpdate.java:211:        CanUpGradeManager.getCanUpGradeManager().sendToCan(bArr2, i2);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:48:                CanSimpleSoftUpdate.this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:91:        this.mhHandler.sendEmptyMessageDelayed(1, this.inittimeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:99:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:104:            this.mSendHandler.sendEmptyMessageDelayed(1, 200L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:130:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:145:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:174:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:175:                    this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:188:                this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString2).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:203:        this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanSimpleSoftUpdate.java:222:        CanUpGradeManager.getCanUpGradeManager().sendToCan(bArr2, i2);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:19:public class CanUpGradeManager implements CanUpdateUnPack.UnpackCallBack {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:26:    public static final String CAN_RAISENAME = "/raise/";
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:46:    private static final String TAG = HCNConstants.TAG + "CanUpGradeManager_";
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:48:    public static final String[] FILE_FLASH_PATH = {"/storage/emulated/0", "/storage/udisk1", "/storage/udisk2", "/storage/udisk3", "/storage/udiskdev1", "/storage/udiskdev2"};
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:49:    private static CanUpGradeManager g_CanUpGradeManager = null;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:53:    private String mPortPath = "/dev/ttyS2";
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:70:    static /* synthetic */ int access$308(CanUpGradeManager canUpGradeManager) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:71:        int i = canUpGradeManager.sendRepeatTimes;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:72:        canUpGradeManager.sendRepeatTimes = i + 1;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:76:    public static CanUpGradeManager getCanUpGradeManager() {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:77:        if (g_CanUpGradeManager == null) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:78:            g_CanUpGradeManager = new CanUpGradeManager();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:80:        return g_CanUpGradeManager;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:101:        String string = Settings.System.getString(context.getContentResolver(), HConfig.can_type_settings);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:155:            strFindfile = findfile(null, "/raise/", ".upg");
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:233:            this.mPortPath = "/dev/ttyMT2";
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:235:            this.mPortPath = "/dev/ttyMT1";
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:237:            this.mPortPath = "/dev/ttyS2";
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:258:        this.mWorkHandler = new Handler(this.mWorkThread.getLooper()) { // from class: com.hcn.manager.CanUpGradeManager.1
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:264:                        if (CanUpGradeManager.this.mICanUpdatePrase != null) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:266:                            CanUpGradeManager.this.mICanUpdatePrase.parseData((byte[]) message.obj, message.arg1);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:269:                        Log.d(CanUpGradeManager.TAG, "ParseData ArrayIndexOutOfBoundsException");
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:280:        sendHandler.sendEmptyMessageDelayed(4, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:298:            Log.i(CanUpGradeManager.TAG, "Handler msg: " + message.what);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:301:                if (CanUpGradeManager.this.mMcuPackageDataList.size() != 0) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:302:                    CanUpGradeManager.this.sendRepeatTimes = 0;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:303:                    CanUpGradeManager canUpGradeManager = CanUpGradeManager.this;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:304:                    canUpGradeManager.mCurMcuPackageData = canUpGradeManager.mMcuPackageDataList.get(0);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:305:                    CanUpGradeManager canUpGradeManager2 = CanUpGradeManager.this;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:306:                    canUpGradeManager2.sendToCan(canUpGradeManager2.mCurMcuPackageData);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:307:                    Log.i(CanUpGradeManager.TAG, "Handler msg: sendToMCU");
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:308:                    CanUpGradeManager.this.removefirst();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:309:                    sendEmptyMessageDelayed(2, CanUpGradeManager.WaitACKTime);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:312:                CanUpGradeManager.this.mode = 4;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:313:                Log.i(CanUpGradeManager.TAG, "Handler msg:mMcuPackageDataList.size() == 0 SendSetUpIdel");
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:314:                sendEmptyMessageDelayed(4, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:318:                if (CanUpGradeManager.this.sendRepeatTimes >= 3) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:319:                    CanUpGradeManager.this.mCurMcuPackageData = null;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:320:                    CanUpGradeManager.this.sendRepeatTimes = 0;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:321:                    Log.i(CanUpGradeManager.TAG, "SendSetUpWaitACK sendRepeatTimes >= 3");
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:322:                    if (CanUpGradeManager.this.mMcuPackageDataList.size() > 0) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:323:                        sendEmptyMessage(0);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:325:                        sendEmptyMessageDelayed(4, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:328:                CanUpGradeManager.access$308(CanUpGradeManager.this);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:329:                if (CanUpGradeManager.this.mCurMcuPackageData == null) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:330:                    CanUpGradeManager.this.sendRepeatTimes = 0;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:333:                CanUpGradeManager canUpGradeManager3 = CanUpGradeManager.this;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:334:                canUpGradeManager3.sendToCan(canUpGradeManager3.mCurMcuPackageData);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:335:                sendEmptyMessageDelayed(2, CanUpGradeManager.WaitACKTime);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:339:                if (CanUpGradeManager.this.mSendHandler.hasMessages(2)) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:340:                    CanUpGradeManager.this.mSendHandler.removeMessages(2);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:342:                if (CanUpGradeManager.this.mSendHandler.hasMessages(4)) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:343:                    CanUpGradeManager.this.mSendHandler.removeMessages(4);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:345:                CanUpGradeManager.this.mSendHandler.sendEmptyMessage(0);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:351:            if (CanUpGradeManager.this.mMcuPackageDataList.size() == 0) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:352:                sendEmptyMessageDelayed(4, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:357:                sendEmptyMessage(0);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:381:                if (CanUpGradeManager.this.mSerialPort != null && CanUpGradeManager.this.mSerialPort.getInputStream() != null) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:382:                    int i = CanUpGradeManager.this.mSerialPort.getInputStream().read(CanUpGradeManager.this.m_ReadBuf);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:384:                    Utility.PrintfByteArrary(CanUpGradeManager.TAG, "ReadThread:", CanUpGradeManager.this.m_ReadBuf, i);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:388:                        if (i <= CanUpGradeManager.this.m_ReceiveBuf.length - CanUpGradeManager.this.m_iWritePos) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:389:                            System.arraycopy(CanUpGradeManager.this.m_ReadBuf, 0, CanUpGradeManager.this.m_ReceiveBuf, CanUpGradeManager.this.m_iWritePos, i);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:390:                            CanUpGradeManager.this.m_iWritePos += i;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:392:                            System.arraycopy(CanUpGradeManager.this.m_ReadBuf, 0, CanUpGradeManager.this.m_ReceiveBuf, CanUpGradeManager.this.m_iWritePos, CanUpGradeManager.this.m_ReceiveBuf.length - CanUpGradeManager.this.m_iWritePos);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:393:                            System.arraycopy(CanUpGradeManager.this.m_ReadBuf, CanUpGradeManager.this.m_ReceiveBuf.length - CanUpGradeManager.this.m_iWritePos, CanUpGradeManager.this.m_ReceiveBuf, 0, i - (CanUpGradeManager.this.m_ReceiveBuf.length - CanUpGradeManager.this.m_iWritePos));
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:394:                            CanUpGradeManager canUpGradeManager = CanUpGradeManager.this;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:395:                            canUpGradeManager.m_iWritePos = i - (canUpGradeManager.m_ReceiveBuf.length - CanUpGradeManager.this.m_iWritePos);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:397:                        if (CanUpGradeManager.this.m_iWritePos >= CanUpGradeManager.this.m_ReceiveBuf.length) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:398:                            CanUpGradeManager.this.m_iWritePos = 0;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:400:                        synchronized (CanUpGradeManager.this.m_ReceiveBuf) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:401:                            CanUpGradeManager.this.m_ReceiveBuf.notify();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:418:                synchronized (CanUpGradeManager.this.m_ReceiveBuf) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:420:                        CanUpGradeManager.this.m_ReceiveBuf.wait();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:426:                synchronized (CanUpGradeManager.this.mlock) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:427:                    while (CanUpGradeManager.this.m_iReadPos != CanUpGradeManager.this.m_iWritePos) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:428:                        CanUpGradeManager.this.mCanUpdateDataUnpack.UnPack(CanUpGradeManager.this.m_ReceiveBuf[CanUpGradeManager.this.m_iReadPos] & 255);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:429:                        CanUpGradeManager canUpGradeManager = CanUpGradeManager.this;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:430:                        canUpGradeManager.m_iReadPos = (canUpGradeManager.m_iReadPos + 1) % CanUpGradeManager.REV_BUF_LEN;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:455:                this.mSendHandler.sendEmptyMessage(0);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:515:            this.mSendHandler.sendEmptyMessage(3);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:523:            this.mWorkHandler.obtainMessage(1, i3, 0, bArr2).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:528:                this.mWorkHandler.obtainMessage(1, i3, 0, bArr2).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:549:                Log.i(CanUpGradeManager.TAG, str + "mData is null");
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanUpGradeManager.java:555:            Log.i(CanUpGradeManager.TAG, sb.toString());
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:53:                        CanRaiseUpdate.this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:62:                CanRaiseUpdate.this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString2).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:73:                    CanRaiseUpdate.this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString3).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:82:                CanRaiseUpdate.this.mhHandler.sendEmptyMessageDelayed(3, 100L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:87:                CanRaiseUpdate.this.mhHandler.sendEmptyMessageDelayed(4, 100L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:90:                CanRaiseUpdate.this.mhHandler.sendEmptyMessageDelayed(5, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:97:                        CanRaiseUpdate.this.mhHandler.sendEmptyMessageDelayed(2, 100L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:159:        this.mhHandler.sendEmptyMessageDelayed(1, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:168:        this.mhHandler.sendEmptyMessageDelayed(1, this.inittimeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:189:        CanUpGradeManager.getCanUpGradeManager().SendCanDataCommand(bArr2, i2);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:207:        CanUpGradeManager.getCanUpGradeManager().SendCanDataCommand(bArr, i3);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:242:                this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:246:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:250:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:254:                    this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:274:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:282:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:290:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:297:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:305:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:310:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:317:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:334:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:348:        this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanRaiseUpdate.java:362:        this.mhHandler.sendEmptyMessageDelayed(5, 100L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:45:                CanWYUpdate.this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:117:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:122:        CanUpGradeManager.getCanUpGradeManager().sendToCan(bArr, i);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:193:                this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:208:                    this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:211:                    this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:228:                this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:246:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString2).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:257:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString3).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:274:        CanUpGradeManager.getCanUpGradeManager().cleanRevDate();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:279:        this.mhHandler.sendEmptyMessageDelayed(1, this.inittimeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:293:        CanUpGradeManager.getCanUpGradeManager().sendToCan(bArr2, i2);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanWYUpdate.java:302:        this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:49:                CanBinaryUpdate.this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:81:        this.mhHandler.sendEmptyMessageDelayed(1, this.inittimeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:86:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:94:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:102:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:110:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:126:        this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:162:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:181:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:187:            this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:194:            this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:199:            this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:206:            this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString2).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:212:            this.mhHandler.sendEmptyMessageDelayed(0, this.timeout);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:226:        this.mUIHandler.obtainMessage(UIString.MSG_UI_UPDATE, uIString).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:235:        CanUpGradeManager.getCanUpGradeManager().sendToCan(bArr, i);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/manager/CanBinaryUpdate.java:249:        CanUpGradeManager.getCanUpGradeManager().SendCanDataCommand(bArr2, i2);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:25:import com.hcn.manager.CanUpGradeManager;
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:68:                    AutoCanUpgradeActivity.this.mHandler.sendEmptyMessageDelayed(UIString.MSG_CANBOX_DOWNLOAD, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:85:                    if (CanUpGradeManager.getCanUpGradeManager().findUpdateFile(null)) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:86:                        CanUpGradeManager.getCanUpGradeManager().updateReady(true);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:87:                        CanUpGradeManager.getCanUpGradeManager().startCanUpdate();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:90:                        CanUpGradeManager.getCanUpGradeManager().updateReady(false);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:134:        this.mHandler.sendEmptyMessageDelayed(UIString.MSG_UI_INIT, 2000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:139:        CanUpGradeManager.getCanUpGradeManager().init(this);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:140:        CanUpGradeManager.getCanUpGradeManager().setUIHandler(this.mHandler);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:141:        CanUpGradeManager.getCanUpGradeManager().RequestSomeInfo();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:196:                    this.mHandler.sendEmptyMessageDelayed(UIString.MSG_UI_UPDATE_OK, 0L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:210:                    this.mHandler.sendEmptyMessageDelayed(7, 3000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:237:                    if (CanUpGradeManager.getCanUpGradeManager().getCanPath() == null) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:240:                        this.mUpgrade_filepath.setText(getString(R.string.file_path) + CanUpGradeManager.getCanUpGradeManager().getCanPath());
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:276:                AutoCanUpgradeActivity.this.mHandler.sendEmptyMessageDelayed(UIString.MSG_CANBOX_DOWNLOAD, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:295:                CanUpGradeManager.getCanUpGradeManager().unInit();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:322:        CanUpGradeManager.getCanUpGradeManager().unInit();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:333:            if (intent.getAction().equals("android.intent.action.MEDIA_MOUNTED") && CanUpGradeManager.getCanUpGradeManager().findUpdateFile(null)) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:334:                CanUpGradeManager.getCanUpGradeManager().RequestSomeInfo();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:343:                if (CanUpGradeManager.getCanUpGradeManager().findUpdateFile(null)) {
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:344:                    CanUpGradeManager.getCanUpGradeManager().updateReady(true);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:345:                    CanUpGradeManager.getCanUpGradeManager().startCanUpdate();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:347:                    CanUpGradeManager.getCanUpGradeManager().updateReady(false);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:359:        this.mHandler.sendEmptyMessage(UIString.MSG_CHECK_NET);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:371:                    AutoCanUpgradeActivity.this.mHandler.sendEmptyMessage(UIString.MSG_UPDATE_CANBOX);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:377:                    AutoCanUpgradeActivity.this.mHandler.sendEmptyMessage(UIString.MSG_DOWNLOAD_FAILED);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:388:            this.mHandler.sendEmptyMessage(UIString.MSG_DOLOADING);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/canupgrade/AutoCanUpgradeActivity.java:391:            this.mHandler.sendEmptyMessage(UIString.MSG_NOT_SUPPORT_WIRELESS_UPDATE);
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/item/RaiseCanBox.java:25:        this.canBoxDownLoadPath = "http://www.hcn2000.com/uploadsoft/cheji/CanBox/raise/" + getCanBoxName();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/item/RaiseCanBox.java:32:        String str = "/mnt/sdcard/raise/" + getCanBoxName();
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/item/RaiseCanBox.java:55:        Boolean boolValueOf = Boolean.valueOf(FileUitls.getInstance().deleteFile(new File("/mnt/sdcard/raise/")));
+artifacts/AutoCanUpgrade/jadx/sources/com/hcn/item/RaiseCanBox.java:56:        Log.i(this.TAG, "delete dir /mnt/sdcard/raise/ flag  " + boolValueOf);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceInfo.java:21:            SourceInfo.this.mHandler.obtainMessage(1, musicInfo).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceInfo.java:26:            SourceInfo.this.mHandler.obtainMessage(2, str).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:193:                        SourceService.this.mFadeHandler.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:197:                            SourceService.this.mFadeHandler.obtainMessage(5, 1, 1).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:204:                    SourceService.this.mFadeHandler.obtainMessage(5, 1, 1).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:208:                    SourceService.this.mFadeHandler.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:215:                        SourceService.this.mFadeHandler.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:225:                        Message messageObtainMessage = SourceService.this.mFadeHandler.obtainMessage(1, state, 1);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:227:                        SourceService.this.mFadeHandler.sendMessageDelayed(messageObtainMessage, i);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:237:                        Message messageObtainMessage2 = SourceService.this.mFadeHandler.obtainMessage(1, intExtra3 <= 0 ? 7 : 0, 1);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:239:                        SourceService.this.mFadeHandler.sendMessageDelayed(messageObtainMessage2, i2);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:369:                    this.mFadeHandler.sendEmptyMessageDelayed(6, 1500L);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:439:                        this.mFadeHandler.sendMessageDelayed(this.mFadeHandler.obtainMessage(4, str3), 1500L);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:600:            this.mFadeHandler.sendMessageDelayed(this.mFadeHandler.obtainMessage(4, str2), 1500L);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:620:        this.mFadeHandler.sendEmptyMessageAtTime(2, this.mMixRecord.endat);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:641:            this.mFadeHandler.sendEmptyMessageAtTime(2, this.mMixRecord.endat);
+artifacts/AutoCanUpgrade/jadx/sources/android/sourceservice/SourceService.java:653:        this.mFadeHandler.sendEmptyMessageAtTime(3, this.mVoiceMixRecord.endat);
+artifacts/AutoCanUpgrade/jadx/sources/android/Configures/HConfig.java:55:    public static final String can_type_settings = "hcnhw/can_type_settings";
+artifacts/AutoCanUpgrade/jadx/sources/android/Configures/HConfig.java:125:        hashSet.add(can_type_settings);
+artifacts/AutoCanUpgrade/jadx/sources/android/Configures/HConfig.java:340:                HConfig.this.H.sendEmptyMessageDelayed(1, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:116:                        CarStatusService.this.mWorkingHandler.sendEmptyMessageDelayed(7, 5000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:142:            CarStatusService.this.mWorkingHandler.sendEmptyMessageDelayed(4, 10L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:186:                    CarStatusService.this.mWorkingHandler.sendEmptyMessage(4);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:187:                    CarStatusService.this.mWorkingHandler.sendEmptyMessage(1);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:188:                    CarStatusService.this.mWorkingHandler.sendEmptyMessageDelayed(10, 2000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:198:                    CarStatusService.this.mWorkingHandler.sendEmptyMessageDelayed(8, 300L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:306:        Message messageObtainMessage = this.mWorkingHandler.obtainMessage(6, i, callingPid);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:309:        this.mWorkingHandler.sendMessageDelayed(messageObtainMessage, i > 0 ? 300L : 0L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:370:                this.mWorkingHandler.sendMessageDelayed(this.mWorkingHandler.obtainMessage(2, i, 0), Settings.System.getInt(contentResolver, HConfig.screen_off_afteraccoff, 0));
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:371:                this.mWorkingHandler.sendEmptyMessageDelayed(5, Settings.System.getInt(contentResolver, HConfig.power_down_afteraccoff, 30000));
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:398:                this.mWorkingHandler.sendEmptyMessageDelayed(10, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:399:                this.mWorkingHandler.sendEmptyMessageDelayed(11, 600L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:426:        this.mWorkingHandler.sendEmptyMessageDelayed(7, 5000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:523:                    CarStatusService.this.mWorkingHandler.sendEmptyMessage(1);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:684:        this.mWorkingHandler.sendEmptyMessageDelayed(3, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:706:        this.mWorkingHandler.sendEmptyMessage(3);
+artifacts/AutoCanUpgrade/jadx/sources/android/carstatus/CarStatusService.java:769:        this.mWorkingHandler.sendMessageDelayed(this.mWorkingHandler.obtainMessage(9), 2000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:180:                    sendMessageDelayed(obtainMessage(2), 5000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:214:                    sendEmptyMessageDelayed(8, 250L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:825:                        McuService.this.H.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1094:                this.H.sendEmptyMessageDelayed(3, Math.max(10000, r0));
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1108:            this.H.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1118:            this.H.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1128:            this.H.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1146:                this.H.sendEmptyMessageDelayed(9, i);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1155:        this.H.sendEmptyMessageDelayed(4, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1451:            this.H.obtainMessage(1, String.format("src %d, adc %d(0x%x), state %d", Integer.valueOf(iParam), Integer.valueOf(iParam2), Integer.valueOf(iParam2), Byte.valueOf(bParam))).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1587:        this.H.obtainMessage(1, "MCU IAP mode").sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1698:                    this.H.obtainMessage(5, 1, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1734:                    this.H.obtainMessage(7, upperCase).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:1737:                    this.H.obtainMessage(7, "\n").sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:2021:        setCanType(Settings.System.getInt(contentResolver, HConfig.can_type_settings, 17));
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:2824:                        McuService.this.H.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:2839:            McuService.this.H.obtainMessage(5, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:3000:            r3.sendEmptyMessageDelayed(r5, r6)
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:3063:            this.H.obtainMessage(1, String.format(Locale.US, "type %s, %d, %d, state %d", i == 3 ? "Touch" : "Key", Integer.valueOf(i2), Integer.valueOf(i3), Integer.valueOf(i4))).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/McuService.java:3102:            this.H.obtainMessage(1, String.format(Locale.US, "adckey : 0x%04x", Integer.valueOf(i))).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/KeyButton.java:96:                        KeyButton.this.mHandler.sendMessageDelayed(KeyButton.this.mHandler.obtainMessage(0), KeyButton.this.mAttr.LongPressTimeout);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/KeyButton.java:107:                        KeyButton.this.mHandler.sendMessageDelayed(KeyButton.this.mHandler.obtainMessage(0), KeyButton.this.mAttr.Repeat);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/KeyButton.java:112:                            KeyButton.this.mHandler.sendMessageDelayed(KeyButton.this.mHandler.obtainMessage(0), KeyButton.this.mAttr.LongPressTimeout2);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/KeyButton.java:127:                        KeyButton.this.mHandler.sendMessageDelayed(KeyButton.this.mHandler.obtainMessage(0), KeyButton.this.mAttr.Repeat);
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/KeyButton.java:155:        stubHandler.sendMessage(stubHandler.obtainMessage(1, 1));
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/KeyButton.java:162:            stubHandler.sendMessage(stubHandler.obtainMessage(1, 1));
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/KeyButton.java:165:        stubHandler2.sendMessageDelayed(stubHandler2.obtainMessage(2, 5), Math.max(2, i));
+artifacts/AutoCanUpgrade/jadx/sources/android/carsource/KeyButton.java:172:            stubHandler.sendMessageDelayed(stubHandler.obtainMessage(1, 5), 2L);
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:128:                    RadioService.this.H.sendEmptyMessageDelayed(3, 100L);
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:129:                    RadioService.this.H.sendEmptyMessageDelayed(3, 200L);
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:130:                    RadioService.this.H.sendEmptyMessageDelayed(6, 300L);
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:147:                            sendEmptyMessageDelayed(3, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:170:        handler.sendEmptyMessageDelayed(2, 100L);
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:171:        handler.sendEmptyMessageDelayed(3, 1000L);
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:408:            this.H.obtainMessage(4, 0, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:411:            this.H.obtainMessage(4, 1, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:589:                            handler.obtainMessage(4, i, 0).sendToTarget();
+artifacts/AutoCanUpgrade/jadx/sources/android/radio/RadioService.java:741:            RadioService.this.H.sendEmptyMessageDelayed(5, 10L);

@@ -1,0 +1,37 @@
+.class public final Lcom/hcn/canupgrade/R$dimen;
+.super Ljava/lang/Object;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/hcn/canupgrade/R;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "dimen"
+.end annotation
+
+
+# static fields
+.field public static final activity_horizontal_margin:I = 0x7f020000
+
+.field public static final activity_vertical_margin:I = 0x7f020001
+
+.field public static final btn_function_style_layout_width:I = 0x7f020002
+
+.field public static final btn_function_style_textSize:I = 0x7f020003
+
+.field public static final upgrade_info_layout_marginStart:I = 0x7f020004
+
+.field public static final upgrade_info_textSize:I = 0x7f020005
+
+
+# direct methods
+.method private constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method

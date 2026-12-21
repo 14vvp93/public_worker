@@ -1,0 +1,25 @@
+Archive:  temp/AutoCanUpgrade.apk
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+    34000  2009-01-01 00:00   okhttp3/internal/publicsuffix/publicsuffixes.gz
+     9355  2009-01-01 00:00   res/5X.png
+     6760  2009-01-01 00:00   res/Dd.png
+    15591  2009-01-01 00:00   res/Fw.png
+     9347  2009-01-01 00:00   res/O2.png
+      336  2009-01-01 00:00   res/WF.png
+   344875  2009-01-01 00:00   res/h8.PNG
+    12774  2009-01-01 00:00   res/iG.png
+      336  2009-01-01 00:00   res/oO.png
+    17889  2009-01-01 00:00   res/xM.png
+   126780  2009-01-01 00:00   resources.arsc
+     4860  2009-01-01 00:00   AndroidManifest.xml
+       56  2009-01-01 00:00   META-INF/com/android/build/gradle/app-metadata.properties
+   633216  2009-01-01 00:00   classes.dex
+     3648  2009-01-01 00:00   res/0a.xml
+      264  2009-01-01 00:00   res/4u.xml
+      616  2009-01-01 00:00   res/Ho.xml
+     1652  2009-01-01 00:00   META-INF/CERT.SF
+     1722  2009-01-01 00:00   META-INF/CERT.RSA
+     1517  2009-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+  1225594                     20 files

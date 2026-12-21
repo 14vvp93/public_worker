@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="btn_can_upgrade" />
+    <item type="id" name="btn_can_upgrade_exit" />
+    <item type="id" name="btn_can_wireless_upgrade" />
+    <item type="id" name="progress" />
+    <item type="id" name="upgrade_errorinfo" />
+    <item type="id" name="upgrade_filepath" />
+    <item type="id" name="upgrade_iapversion" />
+    <item type="id" name="upgrade_info" />
+    <item type="id" name="upgrade_info_update" />
+    <item type="id" name="upgrade_status" />
+    <item type="id" name="upgrade_update_begin" />
+    <item type="id" name="upgrade_update_begin_ing" />
+    <item type="id" name="upgrade_version" />
+</resources>

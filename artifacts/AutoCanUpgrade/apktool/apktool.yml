@@ -1,0 +1,23 @@
+version: 2.11.1
+apkFileName: AutoCanUpgrade.apk
+isFrameworkApk: false
+usesFramework:
+  ids:
+  - 1
+  tag: null
+sdkInfo:
+  minSdkVersion: 27
+  targetSdkVersion: 28
+packageInfo:
+  forcedPackageId: 127
+  renameManifestPackage: null
+versionInfo:
+  versionCode: 3
+  versionName: 3.0.1.2026-03-02 12:14:06
+sharedLibrary: false
+sparseResources: false
+compactEntries: false
+doNotCompress:
+- arsc
+- png
+- okhttp3/internal/publicsuffix/publicsuffixes.gz

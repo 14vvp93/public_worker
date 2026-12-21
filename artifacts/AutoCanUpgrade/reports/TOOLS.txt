@@ -1,0 +1,2 @@
+JADX 1.5.2 exit=1
+Apktool 2.11.1
