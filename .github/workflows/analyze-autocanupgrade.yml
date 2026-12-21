@@ -1,0 +1,73 @@
+name: Analyze AutoCanUpgrade APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/analyze-autocanupgrade.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: analyze-autocanupgrade
+  cancel-in-progress: false
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Static decompilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=temp/AutoCanUpgrade.apk
+          out=artifacts/AutoCanUpgrade
+          work="$(mktemp -d)"
+          test -s "$apk"
+          mkdir -p "$out/reports"
+          sha256sum "$apk" > "$out/input.sha256"
+          unzip -l "$apk" > "$out/reports/APK_CONTENTS.txt"
+          curl -fsSL --retry 3 https://github.com/skylot/jadx/releases/download/v1.5.2/jadx-1.5.2.zip -o "$work/jadx.zip"
+          unzip -q "$work/jadx.zip" -d "$work/jadx"
+          curl -fsSL --retry 3 https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar -o "$work/apktool.jar"
+          set +e
+          "$work/jadx/bin/jadx" --show-bad-code --threads-count 2 -d "$out/jadx" "$apk" > "$out/reports/jadx.log" 2>&1
+          status=$?
+          set -e
+          test -d "$out/jadx/sources"
+          test -n "$(find "$out/jadx/sources" -name '*.java' -print -quit)"
+          printf 'JADX 1.5.2 exit=%s\nApktool 2.11.1\n' "$status" > "$out/reports/TOOLS.txt"
+          java -jar "$work/apktool.jar" d -f "$apk" -o "$out/apktool" > "$out/reports/apktool.log" 2>&1
+          find "$out" -type f | sort > "$out/reports/FILE_INDEX.txt"
+          {
+            echo '# Updater implementation references'
+            echo
+            grep -RniE --include='*.java' 'Handler msg:|CanUpGradeManager|can_type_settings|/storage/|/raise/|/rice/|/dev/tty|\\.upg|sendEmptyMessage|obtainMessage' "$out/jadx/sources" | cut -c1-500 || true
+          } > "$out/reports/UPDATER_REFERENCES.txt"
+          {
+            grep -RniF --include='*.smali' 'Handler msg:' "$out/apktool" || true
+            echo
+            find "$out/apktool" -iname '*CanUpGradeManager*' -print
+          } > "$out/reports/HANDLER_INDEX.txt"
+          {
+            echo '# AutoCanUpgrade static analysis'
+            echo
+            echo 'Original: temp/AutoCanUpgrade.apk. This APK was not executed.'
+            echo
+            echo '- jadx/: reconstructed Java, manifest and resources (may include decompilation errors; see logs).'
+            echo '- apktool/: decoded resources, smali, assets and native libraries if present.'
+            echo '- reports/: inventory, tool versions, logs and updater/Handler references.'
+            echo '- input.sha256: exact input fingerprint.'
+            echo
+            echo 'Smali is the authoritative bytecode when JADX output is incomplete.'
+          } > "$out/README.md"
+      - name: Save repository artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/AutoCanUpgrade
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Decode AutoCanUpgrade APK and index updater handler"
+          git push origin HEAD:main
