@@ -1,0 +1,58 @@
+name: Analyze owner AutoCan
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/analyze-owner-autocan.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode exact owner APK
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y p7zip-full
+          mkdir -p extracted
+          7z t temp/AutoCan.zip.001
+          7z x temp/AutoCan.zip.001 -oextracted
+          mapfile -t apks < <(find extracted -iname '*.apk' -type f)
+          test "${#apks[@]}" = 1
+          apk="${apks[0]}"
+          out=artifacts/OwnerAutoCan
+          mkdir -p "$out/reports"
+          sha256sum "$apk" | tee "$out/input.sha256"
+          unzip -l "$apk" > "$out/reports/APK_CONTENTS.txt"
+          curl -fsSL --retry 3 https://github.com/skylot/jadx/releases/download/v1.5.2/jadx-1.5.2.zip -o /tmp/jadx.zip
+          unzip -q /tmp/jadx.zip -d /tmp/jadx
+          curl -fsSL --retry 3 https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar -o /tmp/apktool.jar
+          status=0
+          /tmp/jadx/bin/jadx --no-res --show-bad-code --threads-count 2 -d /tmp/owner-jadx "$apk" > "$out/reports/jadx.log" 2>&1 || status=$?
+          echo "JADX exit=$status" | tee "$out/reports/tools.txt"
+          java -jar /tmp/apktool.jar d -f "$apk" -o /tmp/owner-apktool > "$out/reports/apktool.log" 2>&1
+          cp /tmp/owner-apktool/AndroidManifest.xml /tmp/owner-apktool/apktool.yml "$out/"
+          mkdir -p "$out/jadx" "$out/smali"
+          cp -r /tmp/owner-jadx/sources/com/hcn/autocan "$out/jadx/"
+          for d in /tmp/owner-apktool/smali*; do
+            if test -d "$d/com/hcn/autocan"; then
+              mkdir -p "$out/smali/$(basename "$d")"
+              cp -r "$d/com/hcn/autocan" "$out/smali/$(basename "$d")/"
+            fi
+          done
+          grep -RniE --include='*.java' 'onUnpackData\(|sendData\(|DATA_CTRL_SERVICE|dealDataCtrlByte|readDoorInfo\(' "$out/jadx" > "$out/reports/HOOK_REFERENCES.txt" || true
+      - name: Publish analysis branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/OwnerAutoCan
+          git commit -m "Decode owner AutoCan and index hook contract"
+          git push origin HEAD:refs/heads/research/owner-autocan-${GITHUB_RUN_ID}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owner-autocan-analysis
+          path: artifacts/OwnerAutoCan
