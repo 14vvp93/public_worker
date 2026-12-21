@@ -1,0 +1,28 @@
+name: Unpack owner AutoCan
+on:
+  push:
+    paths:
+      - '.github/workflows/unpack-owner-autocan.yml'
+      - 'temp/AutoCan.zip.*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract split archive
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y p7zip-full
+          mkdir -p extracted
+          7z t temp/AutoCan.zip.001
+          7z x temp/AutoCan.zip.001 -oextracted
+          find extracted -type f -printf '%p %s\n'
+          find extracted -iname '*.apk' -exec sha256sum {} +
+      - uses: actions/upload-artifact@v4
+        with:
+          name: owner-autocan-extracted
+          path: extracted/
+          if-no-files-found: error
